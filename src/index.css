@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* Confeita V2 — Editorial Warm Artisanal Patisserie Palette */
+  --color-canvas: #FAF7F2;
+  --color-surface: #FFFDF9;
+  --color-sand: #F3EDE4;
+  --color-sand-deep: #EAE1D5;
+
+  --color-border: rgba(31, 23, 20, 0.09);
+  --color-border-strong: rgba(31, 23, 20, 0.16);
+
+  --color-ink: #1F1714;
+  --color-ink-secondary: #61554E;
+  --color-ink-muted: #8C7E75;
+
+  /* Brand Primary — Framboesa Editorial */
+  --color-brand: #C92A4F;
+  --color-brand-hover: #AD2041;
+  --color-brand-soft: #FBECEF;
+
+  /* Semantic Tokens (Status & Badges Only) */
+  --color-ok: #1E6B52;
+  --color-ok-bg: #E7F3EE;
+  --color-warn: #B45309;
+  --color-warn-bg: #FEF3C7;
+  --color-alert: #B91C1C;
+  --color-alert-bg: #FEE2E2;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 84px;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    overflow-x: clip;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+  font-variation-settings: "opsz" 72, "SOFT" 45;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Scoped dynamic storefront theme helpers */
+.store-surface-soft {
+  background-color: var(--store-soft, #FBECEF);
+  transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.store-accent-text {
+  color: var(--store-accent, #C92A4F);
+  transition: color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.store-accent-btn {
+  background-color: var(--store-accent, #C92A4F);
+  transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1), transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.store-accent-btn:hover {
+  background-color: var(--store-accent-hover, #AD2041);
+}
+
+.store-accent-border {
+  border-color: var(--store-accent, #C92A4F);
+  transition: border-color 200ms cubic-bezier(0.16, 1, 0.3, 1), background-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes popConfirm {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-confirm {
+  animation: popConfirm 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-confirm {
+    animation: none;
+  }
+}

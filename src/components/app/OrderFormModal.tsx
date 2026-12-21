@@ -1,0 +1,496 @@
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { AlertTriangle, Check, Flame, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useConfeitaStore } from '../../store/confeitaStore';
+import {
+  addDaysIso,
+  computeDayCapacity,
+  type AppOrder,
+} from '../../utils/appEngine';
+import {
+  calculateDepositSplit,
+  detectAllergyAlerts,
+  formatBRL,
+  type DepositPercent,
+} from '../../utils/confeita';
+
+interface OrderFormModalProps {
+  open: boolean;
+  editingOrder?: AppOrder | null;
+  prefillCustomer?: { name: string; phone: string } | null;
+  onClose: () => void;
+  onSaved?: (order: AppOrder) => void;
+}
+
+export function OrderFormModal({
+  open,
+  editingOrder,
+  prefillCustomer,
+  onClose,
+  onSaved,
+}: OrderFormModalProps) {
+  const { todayIso, profile, products, orders, createOrder, updateOrder, showToast } =
+    useConfeitaStore();
+
+  const [customerName, setCustomerName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [productId, setProductId] = useState<string>('');
+  const [productName, setProductName] = useState('');
+  const [sizeLabel, setSizeLabel] = useState('');
+  const [batter, setBatter] = useState('');
+  const [filling, setFilling] = useState('');
+  const [priceReais, setPriceReais] = useState('165,00');
+  const [depositPercent, setDepositPercent] = useState<DepositPercent>(profile.depositPercent);
+  const [deliveryDate, setDeliveryDate] = useState(addDaysIso(todayIso, 1));
+  const [time, setTime] = useState('15:00');
+  const [fulfillment, setFulfillment] = useState<'Retirada' | 'Entrega'>('Retirada');
+  const [address, setAddress] = useState('');
+  const [notes, setNotes] = useState('');
+  const [alreadyPaidDeposit, setAlreadyPaidDeposit] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    if (editingOrder) {
+      setCustomerName(editingOrder.customerName);
+      setPhone(editingOrder.phone);
+      setProductId(editingOrder.productId ?? '');
+      setProductName(editingOrder.productName);
+      setSizeLabel(editingOrder.sizeLabel);
+      setBatter(editingOrder.batter ?? '');
+      setFilling(editingOrder.filling ?? '');
+      setPriceReais((editingOrder.totalCents / 100).toFixed(2).replace('.', ','));
+      setDepositPercent(editingOrder.depositPercent);
+      setDeliveryDate(editingOrder.deliveryDate);
+      setTime(editingOrder.time);
+      setFulfillment(editingOrder.fulfillment);
+      setAddress(editingOrder.address ?? '');
+      setNotes(editingOrder.notes);
+      setAlreadyPaidDeposit(false);
+    } else {
+      const firstProd = products[0];
+      setCustomerName(prefillCustomer?.name ?? '');
+      setPhone(prefillCustomer?.phone ?? '');
+      setProductId(firstProd?.id ?? '');
+      setProductName(firstProd?.name ?? '');
+      setSizeLabel(firstProd?.sizes[0]?.label ?? 'Padrão');
+      setBatter(firstProd?.batters[0] ?? '');
+      setFilling(firstProd?.fillings[0] ?? '');
+      setPriceReais(
+        firstProd
+          ? (firstProd.basePriceCents / 100).toFixed(2).replace('.', ',')
+          : '165,00'
+      );
+      setDepositPercent(profile.depositPercent);
+      setDeliveryDate(addDaysIso(todayIso, 2));
+      setTime('15:00');
+      setFulfillment('Retirada');
+      setAddress('');
+      setNotes('');
+      setAlreadyPaidDeposit(false);
+    }
+  }, [open, editingOrder, prefillCustomer, products, profile.depositPercent, todayIso]);
+
+  const totalCents = useMemo(() => {
+    const num = Number.parseFloat(priceReais.replace(/[^\d,.-]/g, '').replace(',', '.'));
+    return Number.isFinite(num) && num > 0 ? Math.round(num * 100) : 0;
+  }, [priceReais]);
+
+  const split = useMemo(
+    () => calculateDepositSplit(totalCents, depositPercent),
+    [totalCents, depositPercent]
+  );
+
+  const capacity = useMemo(
+    () => computeDayCapacity(deliveryDate, orders, profile),
+    [deliveryDate, orders, profile]
+  );
+
+  const liveAllergies = useMemo(() => detectAllergyAlerts(notes), [notes]);
+
+  function handleSelectProduct(id: string) {
+    setProductId(id);
+    const prod = products.find((p) => p.id === id);
+    if (!prod) return;
+    setProductName(prod.name);
+    setSizeLabel(prod.sizes[0]?.label ?? 'Padrão');
+    setBatter(prod.batters[0] ?? '');
+    setFilling(prod.fillings[0] ?? '');
+    setPriceReais((prod.basePriceCents / 100).toFixed(2).replace('.', ','));
+  }
+
+  function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!customerName.trim() || !productName.trim() || totalCents <= 0) return;
+
+    if (editingOrder) {
+      updateOrder(editingOrder.id, {
+        customerName: customerName.trim(),
+        phone: phone.trim() || '(11) 99999-0000',
+        productId: productId || undefined,
+        productName: productName.trim(),
+        sizeLabel: sizeLabel.trim() || 'Padrão',
+        batter: batter.trim() || undefined,
+        filling: filling.trim() || undefined,
+        deliveryDate,
+        time,
+        fulfillment,
+        address: fulfillment === 'Entrega' ? address.trim() : undefined,
+        totalCents,
+        depositPercent,
+        notes: notes.trim(),
+      });
+      showToast(`Pedido ${editingOrder.code} atualizado!`);
+      onClose();
+      return;
+    }
+
+    const created = createOrder({
+      source: 'manual',
+      customerName: customerName.trim(),
+      phone: phone.trim() || '(11) 99999-0000',
+      productId: productId || undefined,
+      productName: productName.trim(),
+      sizeLabel: sizeLabel.trim() || 'Padrão',
+      batter: batter.trim() || undefined,
+      filling: filling.trim() || undefined,
+      deliveryDate,
+      time,
+      fulfillment,
+      address: fulfillment === 'Entrega' ? address.trim() : undefined,
+      totalCents,
+      depositPercent,
+      status: 'Confirmado',
+      notes: notes.trim(),
+      initialPaidCents: alreadyPaidDeposit ? split.depositCents : 0,
+    });
+    showToast(`Comanda ${created.code} criada na agenda!`);
+    onSaved?.(created);
+    onClose();
+  }
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="order-form-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+        >
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={onClose}
+            className="fixed inset-0 bg-[#1F1714]/45 backdrop-blur-[2px]"
+          />
+
+          <motion.div
+            initial={{ opacity: 0, scale: 0.97, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.97, y: 12 }}
+            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            className="relative z-10 w-full max-w-xl max-h-[90vh] bg-[#FFFDF9] border border-[#1F1714]/[0.12] rounded-3xl shadow-2xl flex flex-col overflow-hidden"
+          >
+            <div className="px-6 py-4 border-b border-[#1F1714]/[0.09] flex items-center justify-between gap-4 shrink-0">
+              <div>
+                <p className="text-xs font-semibold text-[#8C7E75]">
+                  {editingOrder ? `Editando ${editingOrder.code}` : 'Lançamento manual'}
+                </p>
+                <h2
+                  id="order-form-title"
+                  className="font-display text-2xl font-medium tracking-[-0.02em] text-[#1F1714]"
+                >
+                  {editingOrder ? 'Editar encomenda' : 'Nova encomenda'}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Fechar formulário"
+                className="w-10 h-10 rounded-full bg-[#F3EDE4] hover:bg-[#1F1714] text-[#61554E] hover:text-[#FFFDF9] flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form
+              onSubmit={handleSubmit}
+              className="flex-1 overflow-y-auto px-6 py-5 space-y-4"
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-[#61554E]">
+                    Nome da cliente *
+                  </label>
+                  <input
+                    required
+                    type="text"
+                    value={customerName}
+                    onChange={(e) => setCustomerName(e.target.value)}
+                    placeholder="Ex: Ana Paula Silva"
+                    className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714]"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-[#61554E]">
+                    WhatsApp
+                  </label>
+                  <input
+                    type="tel"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="(11) 98765-4321"
+                    className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] tabular-nums focus:outline-none focus:border-[#1F1714]"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-[#61554E]">
+                  Puxar do seu cardápio
+                </label>
+                <select
+                  value={productId}
+                  onChange={(e) => handleSelectProduct(e.target.value)}
+                  className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714]"
+                >
+                  <option value="">Personalizado (digitar abaixo)</option>
+                  {products.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name} — {formatBRL(p.basePriceCents)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-[#61554E]">
+                    Produto *
+                  </label>
+                  <input
+                    required
+                    type="text"
+                    value={productName}
+                    onChange={(e) => setProductName(e.target.value)}
+                    placeholder="Bolo Ninho com Morango"
+                    className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714]"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-[#61554E]">
+                    Tamanho / Quantidade
+                  </label>
+                  <input
+                    type="text"
+                    value={sizeLabel}
+                    onChange={(e) => setSizeLabel(e.target.value)}
+                    placeholder="2 kg (20 fatias)"
+                    className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714]"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-[#61554E]">
+                    Massa / Base
+                  </label>
+                  <input
+                    type="text"
+                    value={batter}
+                    onChange={(e) => setBatter(e.target.value)}
+                    placeholder="Baunilha amanteigada"
+                    className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714]"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-[#61554E]">
+                    Recheio
+                  </label>
+                  <input
+                    type="text"
+                    value={filling}
+                    onChange={(e) => setFilling(e.target.value)}
+                    placeholder="Ninho com morangos frescos"
+                    className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714]"
+                  />
+                </div>
+              </div>
+
+              {/* Date, Time & Live Capacity Pill */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-[#61554E]">
+                    Data de entrega / retirada *
+                  </label>
+                  <input
+                    required
+                    type="date"
+                    value={deliveryDate}
+                    onChange={(e) => setDeliveryDate(e.target.value)}
+                    className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] tabular-nums focus:outline-none focus:border-[#1F1714]"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-[#61554E]">
+                    Horário
+                  </label>
+                  <input
+                    type="time"
+                    value={time}
+                    onChange={(e) => setTime(e.target.value)}
+                    className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] tabular-nums focus:outline-none focus:border-[#1F1714]"
+                  />
+                </div>
+              </div>
+
+              <div
+                className={`rounded-xl px-3.5 py-2.5 text-xs font-medium flex items-center justify-between gap-2 tabular-nums ${
+                  capacity.closed || capacity.full
+                    ? 'bg-[#FEE2E2] text-[#B91C1C]'
+                    : capacity.nearlyFull
+                      ? 'bg-[#FEF3C7] text-[#B45309]'
+                      : 'bg-[#E7F3EE] text-[#1E6B52]'
+                }`}
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <Flame className="w-3.5 h-3.5 shrink-0" />
+                  <span>
+                    {capacity.closed
+                      ? 'Este dia está marcado como folga na sua agenda.'
+                      : capacity.full
+                        ? `Forno lotado (${capacity.booked}/${capacity.limit} vagas). Você ainda pode encaixar manualmente.`
+                        : `Termômetro do forno: ${capacity.booked}/${capacity.limit} vagas ocupadas neste dia.`}
+                  </span>
+                </span>
+              </div>
+
+              {/* Fulfillment */}
+              <div className="space-y-2">
+                <span className="text-xs font-semibold text-[#61554E]">
+                  Modalidade
+                </span>
+                <div className="grid grid-cols-2 gap-2">
+                  {(['Retirada', 'Entrega'] as const).map((mode) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      onClick={() => setFulfillment(mode)}
+                      className={`min-h-[42px] rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                        fulfillment === mode
+                          ? 'bg-[#1F1714] text-[#FFFDF9]'
+                          : 'bg-[#F3EDE4] text-[#61554E]'
+                      }`}
+                    >
+                      {mode}
+                    </button>
+                  ))}
+                </div>
+                {fulfillment === 'Entrega' && (
+                  <input
+                    type="text"
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    placeholder="Rua, número, complemento e bairro"
+                    className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714]"
+                  />
+                )}
+              </div>
+
+              {/* Price & Deposit Split */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-[#61554E]">
+                    Valor total (R$) *
+                  </label>
+                  <input
+                    required
+                    type="text"
+                    value={priceReais}
+                    onChange={(e) => setPriceReais(e.target.value)}
+                    className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-sm font-semibold text-[#1F1714] tabular-nums focus:outline-none focus:border-[#1F1714]"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <span className="text-xs font-semibold text-[#61554E]">
+                    Sinal no Pix ({formatBRL(split.depositCents)})
+                  </span>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {([30, 50, 100] as const).map((pct) => (
+                      <button
+                        key={pct}
+                        type="button"
+                        onClick={() => setDepositPercent(pct)}
+                        className={`min-h-[44px] rounded-xl text-xs font-semibold tabular-nums transition-colors cursor-pointer ${
+                          depositPercent === pct
+                            ? 'bg-[#1F1714] text-[#FFFDF9]'
+                            : 'bg-[#F3EDE4] text-[#61554E]'
+                        }`}
+                      >
+                        {pct}%
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {!editingOrder && (
+                <label className="flex items-center gap-2.5 p-3 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.09] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={alreadyPaidDeposit}
+                    onChange={(e) => setAlreadyPaidDeposit(e.target.checked)}
+                    className="w-4 h-4 accent-[#1E6B52]"
+                  />
+                  <span className="text-xs font-medium text-[#1F1714] tabular-nums">
+                    Já recebi e conferi o sinal de {formatBRL(split.depositCents)} no Pix
+                  </span>
+                </label>
+              )}
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-[#61554E]">
+                  Observações, frase do bolo ou alergias
+                </label>
+                <textarea
+                  rows={2}
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Ex: Sem lactose, alergia a nozes, topo dourado..."
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714]"
+                />
+                {liveAllergies.length > 0 && (
+                  <p className="text-xs font-semibold text-[#B91C1C] flex items-center gap-1.5">
+                    <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                    <span>
+                      Alerta vermelho automático ativado para: {liveAllergies.join(', ')}
+                    </span>
+                  </p>
+                )}
+              </div>
+
+              <div className="pt-2 flex items-center justify-end gap-2.5">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="min-h-[44px] px-5 rounded-full bg-[#F3EDE4] text-[#61554E] hover:text-[#1F1714] text-sm font-semibold cursor-pointer"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  className="min-h-[44px] px-6 rounded-full bg-[#C92A4F] hover:bg-[#AD2041] text-[#FFFDF9] text-sm font-semibold shadow-[0_6px_18px_rgba(201,42,79,0.25)] inline-flex items-center gap-2 cursor-pointer"
+                >
+                  <Check className="w-4 h-4" />
+                  <span>{editingOrder ? 'Salvar alterações' : 'Criar comanda'}</span>
+                </button>
+              </div>
+            </form>
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>
+  );
+}

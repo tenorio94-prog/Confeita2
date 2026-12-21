@@ -1,0 +1,333 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Hardened Primitives ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSlug(slug) {
+      return slug is string && slug.size() >= 2 && slug.size() <= 64 && slug.matches('^[a-z0-9\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function getStorefront(slug) {
+      return get(/databases/$(database)/documents/storefronts/$(slug));
+    }
+
+    function storefrontExists(slug) {
+      return exists(/databases/$(database)/documents/storefronts/$(slug));
+    }
+
+    function isStorefrontOwner(slug) {
+      return storefrontExists(slug) && getStorefront(slug).data.ownerId == request.auth.uid;
+    }
+
+    // --- Validation Blueprints (Synchronized with firebase-blueprint.json) ---
+
+    function isValidUserAccount(data) {
+      return data.keys().hasAll([
+          'ownerId', 'email', 'slug', 'whatsappTone', 'plan',
+          'nextOrderNum', 'seeded', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'email', 'slug', 'whatsappTone', 'plan',
+          'nextOrderNum', 'seeded', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 120
+        && isValidSlug(data.slug)
+        && data.whatsappTone in ['carinhoso', 'direto']
+        && data.plan in ['gratis', 'mensal', 'anual']
+        && data.nextOrderNum is int && data.nextOrderNum >= 1000 && data.nextOrderNum <= 9999999
+        && data.seeded is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStorefront(data, slug) {
+      return data.keys().hasAll([
+          'ownerId', 'slug', 'atelierName', 'bio', 'instagram', 'whatsapp',
+          'pixKey', 'pixRecipient', 'paletteId', 'depositPercent',
+          'minLeadHours', 'dailyLimit', 'closedWeekdays', 'blockedDates',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'slug', 'atelierName', 'bio', 'instagram', 'whatsapp',
+          'pixKey', 'pixRecipient', 'paletteId', 'depositPercent',
+          'minLeadHours', 'dailyLimit', 'closedWeekdays', 'blockedDates',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidSlug(data.slug)
+        && data.slug == slug
+        && data.atelierName is string && data.atelierName.size() >= 2 && data.atelierName.size() <= 80
+        && data.bio is string && data.bio.size() <= 400
+        && data.instagram is string && data.instagram.size() <= 60
+        && data.whatsapp is string && data.whatsapp.size() <= 30
+        && data.pixKey is string && data.pixKey.size() <= 120
+        && data.pixRecipient is string && data.pixRecipient.size() <= 80
+        && data.paletteId in ['morango', 'pistache', 'cacau', 'maracuja']
+        && data.depositPercent in [30, 50, 100]
+        && data.minLeadHours in [24, 48, 72]
+        && data.dailyLimit is int && data.dailyLimit >= 1 && data.dailyLimit <= 30
+        && data.closedWeekdays is list && data.closedWeekdays.size() <= 7
+        && (data.closedWeekdays.size() == 0 || data.closedWeekdays[0] is int)
+        && data.blockedDates is list && data.blockedDates.size() <= 60
+        && (data.blockedDates.size() == 0 || (data.blockedDates[0] is string && data.blockedDates[0].size() == 10))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+          'ownerId', 'name', 'category', 'subtitle', 'basePriceCents',
+          'image', 'alt', 'active', 'sizes', 'batters', 'fillings',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'name', 'category', 'subtitle', 'basePriceCents',
+          'image', 'alt', 'active', 'sizes', 'batters', 'fillings',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 60
+        && data.subtitle is string && data.subtitle.size() <= 260
+        && data.basePriceCents is int && data.basePriceCents >= 100 && data.basePriceCents <= 5000000
+        && data.image is string && data.image.size() >= 1 && data.image.size() <= 300
+        && data.alt is string && data.alt.size() <= 220
+        && data.active is bool
+        && data.sizes is list && data.sizes.size() >= 1 && data.sizes.size() <= 10
+        && data.sizes[0] is map
+        && data.sizes[0].keys().hasOnly(['label', 'addCents'])
+        && data.sizes[0].label is string && data.sizes[0].label.size() >= 1 && data.sizes[0].label.size() <= 80
+        && data.sizes[0].addCents is int && data.sizes[0].addCents >= 0 && data.sizes[0].addCents <= 5000000
+        && data.batters is list && data.batters.size() <= 12
+        && (data.batters.size() == 0 || (data.batters[0] is string && data.batters[0].size() <= 80))
+        && data.fillings is list && data.fillings.size() <= 12
+        && (data.fillings.size() == 0 || (data.fillings[0] is string && data.fillings[0].size() <= 100))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+          'ownerId', 'customerUid', 'code', 'source', 'customerName', 'phone',
+          'productId', 'productName', 'sizeLabel', 'batter', 'filling', 'extras',
+          'deliveryDate', 'time', 'fulfillment', 'address', 'totalCents',
+          'depositPercent', 'status', 'notes', 'confirmedPaidCents',
+          'reportedPaidCents', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'customerUid', 'code', 'source', 'customerName', 'phone',
+          'productId', 'productName', 'sizeLabel', 'batter', 'filling', 'extras',
+          'deliveryDate', 'time', 'fulfillment', 'address', 'totalCents',
+          'depositPercent', 'status', 'notes', 'confirmedPaidCents',
+          'reportedPaidCents', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && isValidId(data.customerUid)
+        && data.code is string && data.code.size() >= 3 && data.code.size() <= 24 && data.code.matches('^#CF-[0-9]{1,8}$')
+        && data.source in ['link', 'manual']
+        && data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 100
+        && data.phone is string && data.phone.size() >= 4 && data.phone.size() <= 30
+        && data.productId is string && data.productId.size() <= 128
+        && data.productName is string && data.productName.size() >= 1 && data.productName.size() <= 120
+        && data.sizeLabel is string && data.sizeLabel.size() >= 1 && data.sizeLabel.size() <= 80
+        && data.batter is string && data.batter.size() <= 80
+        && data.filling is string && data.filling.size() <= 100
+        && data.extras is list && data.extras.size() <= 10
+        && (data.extras.size() == 0 || (data.extras[0] is string && data.extras[0].size() <= 80))
+        && data.deliveryDate is string && data.deliveryDate.size() == 10 && data.deliveryDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.time is string && data.time.size() == 5 && data.time.matches('^[0-9]{2}:[0-9]{2}$')
+        && data.fulfillment in ['Entrega', 'Retirada']
+        && data.address is string && data.address.size() <= 220
+        && data.totalCents is int && data.totalCents >= 100 && data.totalCents <= 5000000
+        && data.depositPercent in [30, 50, 100]
+        && data.status in ['Solicitado', 'Confirmado', 'Em produção', 'Pronto', 'Entregue', 'Cancelado']
+        && data.notes is string && data.notes.size() <= 500
+        && data.confirmedPaidCents is int && data.confirmedPaidCents >= 0 && data.confirmedPaidCents <= data.totalCents
+        && data.reportedPaidCents is int && data.reportedPaidCents >= 0 && data.reportedPaidCents <= data.totalCents
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // 1. Private Baker Account (Strict Owner PII Isolation)
+    match /users/{userId} {
+      allow get: if isVerifiedUser() && isValidId(userId) && userId == request.auth.uid;
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && isValidUserAccount(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && isValidUserAccount(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'whatsappTone', 'plan', 'nextOrderNum', 'seeded', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // 2. Public Storefronts (Single-doc public get by slug; owner-scoped list/write)
+    match /storefronts/{slug} {
+      allow get: if isValidSlug(slug);
+      allow list: if isVerifiedUser() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidSlug(slug)
+        && isValidStorefront(incoming(), slug)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidSlug(slug)
+        && isValidStorefront(incoming(), slug)
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().slug == existing().slug
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'atelierName', 'bio', 'instagram', 'whatsapp', 'pixKey', 'pixRecipient',
+          'paletteId', 'depositPercent', 'minLeadHours', 'dailyLimit',
+          'closedWeekdays', 'blockedDates', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser()
+        && isValidSlug(slug)
+        && existing().ownerId == request.auth.uid;
+
+      // 3. Catalog Products (Master Gate to parent storefront)
+      match /products/{productId} {
+        allow get: if isValidSlug(slug) && isValidId(productId)
+          && (existing().active == true || (isVerifiedUser() && existing().ownerId == request.auth.uid));
+        allow list: if isValidSlug(slug)
+          && (resource.data.active == true || (isVerifiedUser() && resource.data.ownerId == request.auth.uid));
+        allow create: if isVerifiedUser()
+          && isValidSlug(slug)
+          && isValidId(productId)
+          && isValidProduct(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && isStorefrontOwner(slug);
+        allow update: if isVerifiedUser()
+          && isValidSlug(slug)
+          && isValidId(productId)
+          && isValidProduct(incoming())
+          && existing().ownerId == request.auth.uid
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'category', 'subtitle', 'basePriceCents', 'image',
+            'alt', 'active', 'sizes', 'batters', 'fillings', 'updatedAt'
+          ])
+          && isStorefrontOwner(slug);
+        allow delete: if isVerifiedUser()
+          && isValidSlug(slug)
+          && isValidId(productId)
+          && existing().ownerId == request.auth.uid
+          && isStorefrontOwner(slug);
+      }
+
+      // 4. Orders (Master Gate + Tiered Baker/Customer Access + Terminal State Lock)
+      match /orders/{orderId} {
+        allow get: if isVerifiedUser()
+          && isValidSlug(slug)
+          && isValidId(orderId)
+          && (existing().ownerId == request.auth.uid || existing().customerUid == request.auth.uid);
+        allow list: if isVerifiedUser()
+          && isValidSlug(slug)
+          && (resource.data.ownerId == request.auth.uid || resource.data.customerUid == request.auth.uid);
+        allow create: if isVerifiedUser()
+          && isValidSlug(slug)
+          && isValidId(orderId)
+          && isValidOrder(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && storefrontExists(slug)
+          && incoming().ownerId == getStorefront(slug).data.ownerId
+          && (
+            // Tier 1: Baker creating manual order
+            (incoming().ownerId == request.auth.uid && incoming().customerUid == request.auth.uid)
+            ||
+            // Tier 2: Verified customer creating link order (must start Solicitado with zero confirmed paid)
+            (
+              incoming().source == 'link'
+              && incoming().customerUid == request.auth.uid
+              && incoming().status == 'Solicitado'
+              && incoming().confirmedPaidCents == 0
+              && incoming().reportedPaidCents == 0
+            )
+          );
+        allow update: if isVerifiedUser()
+          && isValidSlug(slug)
+          && isValidId(orderId)
+          && isValidOrder(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().customerUid == existing().customerUid
+          && incoming().code == existing().code
+          && incoming().source == existing().source
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && existing().status != 'Entregue'
+          && existing().status != 'Cancelado'
+          && (
+            // Tier 1 Action A: Baker updates status / payments / order details
+            (
+              existing().ownerId == request.auth.uid
+              && isStorefrontOwner(slug)
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'customerName', 'phone', 'productId', 'productName', 'sizeLabel',
+                'batter', 'filling', 'extras', 'deliveryDate', 'time', 'fulfillment',
+                'address', 'totalCents', 'depositPercent', 'status', 'notes',
+                'confirmedPaidCents', 'reportedPaidCents', 'updatedAt'
+              ])
+            )
+            ||
+            // Tier 2 Action B: Customer reports Pix payment ("Já fiz o Pix")
+            (
+              existing().customerUid == request.auth.uid
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'reportedPaidCents', 'updatedAt'
+              ])
+              && incoming().reportedPaidCents > existing().reportedPaidCents
+            )
+          );
+        allow delete: if false;
+      }
+    }
+  }
+}

@@ -1,0 +1,733 @@
+import { useState } from 'react';
+import {
+  AlertTriangle,
+  ArrowRight,
+  CalendarOff,
+  Check,
+  ChevronDown,
+  Clock,
+  MessageSquareDashed,
+  Mic,
+  Wallet,
+} from 'lucide-react';
+import { motion } from 'motion/react';
+import { InteractiveStudio } from '../components/InteractiveStudio';
+import { ResilientImage } from '../components/ResilientImage';
+import {
+  BAKER_STORIES,
+  BEFORE_AFTER_ROWS,
+  CATALOG_ITEMS,
+  FAQ_ENTRIES,
+  IMAGES,
+  PRICING_TIERS,
+} from '../data/confeitaData';
+import { useConfeitaStore } from '../store/confeitaStore';
+import { formatBRL } from '../utils/confeita';
+import { AppLink, useRouter } from '../utils/router';
+
+const PAIN_ICONS = [Clock, Mic, CalendarOff, Wallet];
+
+export function LandingPage() {
+  const { profile, updateProfile } = useConfeitaStore();
+  const { navigate } = useRouter();
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+
+  function goToSignup(plan: 'gratis' | 'mensal' | 'anual' = 'gratis') {
+    navigate(`/cadastro?plano=${plan}`);
+  }
+
+  return (
+    <div className="min-h-screen bg-[#FAF7F2] text-[#1F1714] selection:bg-[#FBECEF] selection:text-[#C92A4F]">
+      {/* A. Navbar Fixa — Leve, Translúcida, 3 Zonas */}
+      <header className="sticky top-0 z-40 h-16 bg-[#FAF7F2]/85 backdrop-blur-md border-b border-[#1F1714]/[0.07]">
+        <div className="max-w-6xl mx-auto h-full px-5 sm:px-8 flex items-center justify-between gap-6">
+          <a
+            href="#inicio"
+            className="font-display font-semibold text-[1.6rem] tracking-[-0.03em] text-[#1F1714] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C92A4F]"
+          >
+            confeita<span className="text-[#C92A4F]">.</span>
+          </a>
+
+          <nav
+            aria-label="Navegação principal"
+            className="hidden md:flex items-center gap-7 text-sm font-medium text-[#61554E]"
+          >
+            <a
+              href="#vitrine"
+              className="hover:text-[#1F1714] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+            >
+              Vitrine
+            </a>
+            <a
+              href="#simulador"
+              className="hover:text-[#1F1714] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+            >
+              Simulador
+            </a>
+            <a
+              href="#planos"
+              className="hover:text-[#1F1714] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+            >
+              Planos
+            </a>
+            <AppLink
+              to="/demo"
+              className="hover:text-[#1F1714] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+            >
+              Ver painel demo
+            </AppLink>
+          </nav>
+
+          <div className="flex items-center gap-3 shrink-0">
+            <AppLink
+              to="/entrar"
+              className="hidden sm:inline-flex text-sm font-semibold text-[#61554E] hover:text-[#1F1714] transition-colors whitespace-nowrap"
+            >
+              Entrar
+            </AppLink>
+            <button
+              type="button"
+              onClick={() => goToSignup('gratis')}
+              className="min-h-[42px] px-5 py-2 rounded-full bg-[#C92A4F] hover:bg-[#AD2041] text-[#FFFDF9] text-xs sm:text-sm font-semibold shadow-[0_4px_14px_rgba(201,42,79,0.22)] transition-colors duration-200 cursor-pointer whitespace-nowrap shrink-0"
+            >
+              Começar grátis
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main id="inicio">
+        {/* B. Hero — Dobra Inicial Editorial com Prova Viva */}
+        <section className="pt-10 pb-16 lg:pt-16 lg:pb-24 bg-[#FAF7F2]">
+          <div className="max-w-6xl mx-auto px-5 sm:px-8 space-y-16 lg:space-y-24">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
+              <div className="lg:col-span-6 flex flex-col justify-center space-y-6 py-2">
+                <div>
+                  <span className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-[#F3EDE4] text-[#61554E] border border-[#1F1714]/[0.08] text-xs font-medium">
+                    Cardápio online · Agenda de entregas · Pix no WhatsApp
+                  </span>
+                </div>
+
+                <h1 className="font-display text-[2.65rem] sm:text-[3.5rem] lg:text-[4.15rem] font-medium tracking-[-0.025em] leading-[1.08] text-[#1F1714]">
+                  Sua cliente pede pelo link. Você só liga o{' '}
+                  <em className="italic font-normal text-[#C92A4F]">forno</em>.
+                </h1>
+
+                <p className="text-base sm:text-[17px] leading-relaxed text-[#61554E] max-w-[33rem]">
+                  Chega de mandar tabela de preços no WhatsApp às 11 da noite.
+                  Monte um cardápio editorial para a bio do Instagram, trave os
+                  dias lotados e cobre 50% no Pix em 1 toque.
+                </p>
+
+                <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => navigate('/demo')}
+                    className="w-full sm:w-auto min-h-[50px] px-7 py-3 rounded-full bg-[#C92A4F] hover:bg-[#AD2041] text-[#FFFDF9] text-sm font-semibold shadow-[0_8px_22px_rgba(201,42,79,0.24)] inline-flex items-center justify-center gap-2.5 transition-colors duration-200 cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    <span>Explorar o painel completo</span>
+                    <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/p/${profile.slug}`)}
+                    className="min-h-[44px] inline-flex items-center justify-center sm:justify-start gap-1.5 text-sm font-semibold text-[#1F1714] hover:text-[#C92A4F] transition-colors cursor-pointer whitespace-nowrap shrink-0 group"
+                  >
+                    <span>Ver vitrine da cliente</span>
+                    <ArrowRight
+                      className="w-4 h-4 text-[#8C7E75] group-hover:text-[#C92A4F] group-hover:translate-x-0.5 transition-all"
+                      aria-hidden="true"
+                    />
+                  </button>
+                </div>
+
+                <p className="text-xs text-[#8C7E75] tabular-nums">
+                  Até 10 encomendas/mês grátis para sempre · Sem cartão · Zero comissão por bolo
+                </p>
+              </div>
+
+              {/* Hero Photography + 2 Floating Light-Glass Proof Micro-Cards */}
+              <div className="lg:col-span-6">
+                <div className="relative h-full min-h-[360px] sm:min-h-[450px] lg:min-h-[520px] rounded-3xl overflow-hidden border border-[#1F1714]/[0.08] shadow-[0_28px_70px_-24px_rgba(31,23,20,0.22)] bg-[#F3EDE4]">
+                  <ResilientImage
+                    src={IMAGES.heroStudio}
+                    alt="Confeiteira brasileira sorrindo em cozinha iluminada colocando morangos frescos em um bolo alto de chantininho com macarons"
+                    fallbackTitle="Confeita"
+                    className="w-full h-full object-cover object-center"
+                  />
+
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1F1714]/20 via-transparent to-[#1F1714]/10"
+                  />
+
+                  <motion.div
+                    initial={{ opacity: 0, y: -8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                    className="absolute top-3.5 left-3.5 sm:top-5 sm:left-5 max-w-[calc(100%-1.75rem)] rounded-2xl bg-[#FFFDF9]/92 backdrop-blur-md shadow-xl border border-white/60 px-3.5 py-2.5 flex items-center gap-2.5"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="w-2.5 h-2.5 rounded-full bg-[#B45309] shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-[#1F1714] tabular-nums whitespace-nowrap">
+                        Sábado · 4/4 vagas
+                      </p>
+                    </div>
+                    <span className="px-2 py-0.5 rounded-full bg-[#FEE2E2] text-[#B91C1C] text-[10px] font-semibold whitespace-nowrap shrink-0">
+                      Agenda travada
+                    </span>
+                  </motion.div>
+
+                  <motion.div
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.35, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+                    className="absolute bottom-3.5 right-3.5 sm:bottom-5 sm:right-5 max-w-[calc(100%-1.75rem)] rounded-2xl bg-[#FFFDF9]/92 backdrop-blur-md shadow-xl border border-white/60 px-3.5 py-3 space-y-1.5"
+                  >
+                    <p className="text-xs font-semibold text-[#1F1714] whitespace-nowrap">
+                      Novo pedido · Bolo Ninho
+                    </p>
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#E7F3EE] text-[#1E6B52] text-[11px] font-semibold tabular-nums whitespace-nowrap">
+                        <Check className="w-3 h-3 stroke-[2.5]" aria-hidden="true" />
+                        Pix 50% confirmado
+                      </span>
+                      <span className="text-xs font-bold text-[#1F1714] tabular-nums whitespace-nowrap">
+                        R$ 82,50
+                      </span>
+                    </div>
+                  </motion.div>
+                </div>
+              </div>
+            </div>
+
+            {/* C. Vitrine / Galeria de Doces — Editorial de Cardápio */}
+            <div id="vitrine" className="pt-12 border-t border-[#1F1714]/[0.09] space-y-8">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div className="space-y-1.5">
+                  <p className="text-xs font-semibold text-[#8C7E75]">
+                    Editorial de cardápio
+                  </p>
+                  <h2 className="font-display text-2xl sm:text-[2rem] font-medium tracking-[-0.025em] leading-[1.1] text-[#1F1714]">
+                    Um cardápio que valoriza cada doce que você{' '}
+                    <em className="italic font-normal text-[#C92A4F]">faz</em>.
+                  </h2>
+                </div>
+                <AppLink
+                  to={`/p/${profile.slug}`}
+                  className="min-h-[40px] inline-flex items-center gap-1.5 text-sm font-semibold text-[#1F1714] hover:text-[#C92A4F] transition-colors whitespace-nowrap shrink-0 group"
+                >
+                  <span>Abrir vitrine real de demonstração</span>
+                  <ArrowRight
+                    className="w-4 h-4 text-[#8C7E75] group-hover:text-[#C92A4F] group-hover:translate-x-0.5 transition-all"
+                    aria-hidden="true"
+                  />
+                </AppLink>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-7">
+                {CATALOG_ITEMS.map((item) => (
+                  <article key={item.id} className="group space-y-3.5">
+                    <div className="relative aspect-[4/3] rounded-2xl overflow-hidden border border-[#1F1714]/[0.09] bg-[#F3EDE4]">
+                      <ResilientImage
+                        src={item.image}
+                        alt={item.alt}
+                        fallbackTitle={item.name}
+                        className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                      />
+                      <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#FFFDF9]/90 backdrop-blur-sm border border-[#1F1714]/[0.08] text-[11px] font-medium text-[#61554E]">
+                        {item.category}
+                      </span>
+                    </div>
+                    <div className="space-y-1 px-0.5">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <h3 className="font-display text-[1.1rem] font-medium tracking-[-0.015em] text-[#1F1714] leading-snug">
+                          {item.name}
+                        </h3>
+                        <span className="text-sm font-bold text-[#1F1714] tabular-nums whitespace-nowrap shrink-0">
+                          {formatBRL(item.basePriceCents)}
+                        </span>
+                      </div>
+                      <p className="text-xs leading-relaxed text-[#61554E] line-clamp-2">
+                        {item.subtitle}
+                      </p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* D. Simulador Interativo */}
+        <InteractiveStudio
+          atelierName={profile.atelierName}
+          onAtelierNameChange={(next) => updateProfile({ atelierName: next })}
+          onOpenAccount={goToSignup}
+        />
+
+        {/* E. Sem o Confeita vs Com o Confeita */}
+        <section
+          id="antes-depois"
+          aria-labelledby="antes-depois-heading"
+          className="py-20 lg:py-28 bg-[#FAF7F2]"
+        >
+          <div className="max-w-6xl mx-auto px-5 sm:px-8 space-y-12">
+            <div className="max-w-2xl space-y-3.5">
+              <p className="text-xs font-semibold text-[#8C7E75]">
+                Rotina real de quem trabalha sob encomenda
+              </p>
+              <h2
+                id="antes-depois-heading"
+                className="font-display text-3xl sm:text-[2.65rem] font-medium tracking-[-0.025em] leading-[1.08] text-[#1F1714]"
+              >
+                O que muda na sua semana no dia que o link vai pra{' '}
+                <em className="italic font-normal text-[#C92A4F]">bio</em>.
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-7 lg:gap-8 items-stretch">
+              <div className="rounded-3xl bg-[#F3EDE4] border border-[#1F1714]/[0.09] p-6 sm:p-8 flex flex-col justify-between gap-7">
+                <div className="space-y-6">
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-semibold text-[#8C7E75]">
+                        No improviso do WhatsApp
+                      </p>
+                      <h3 className="font-display text-2xl font-medium tracking-[-0.02em] text-[#1F1714] mt-0.5">
+                        Sem o Confeita
+                      </h3>
+                    </div>
+                    <MessageSquareDashed
+                      className="w-5 h-5 text-[#8C7E75] shrink-0"
+                      aria-hidden="true"
+                    />
+                  </div>
+
+                  <div
+                    aria-label="Exemplo de mensagens desorganizadas no WhatsApp"
+                    className="rounded-2xl bg-[#FAF7F2]/80 border border-[#1F1714]/[0.08] p-4 space-y-2.5"
+                  >
+                    <div className="max-w-[88%] rounded-2xl rounded-tl-sm bg-[#FFFDF9] border border-[#1F1714]/[0.08] px-3.5 py-2.5 space-y-1.5">
+                      <div className="flex items-center justify-between gap-2 text-[11px] text-[#8C7E75] tabular-nums">
+                        <span className="inline-flex items-center gap-1.5 font-semibold text-[#61554E]">
+                          <Mic className="w-3 h-3 text-[#B45309]" aria-hidden="true" />
+                          <span>Áudio · 1:42</span>
+                        </span>
+                        <span>23:14</span>
+                      </div>
+                      <div className="flex items-center gap-1 h-3" aria-hidden="true">
+                        {[38, 72, 54, 95, 42, 84, 65, 92, 48, 76, 35, 68, 86, 52, 40, 62].map(
+                          (h, i) => (
+                            <span
+                              key={i}
+                              style={{ height: `${h}%` }}
+                              className="flex-1 rounded-full bg-[#1F1714]/20"
+                            />
+                          )
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="max-w-[92%] rounded-2xl rounded-tl-sm bg-[#FFFDF9] border border-[#1F1714]/[0.08] px-3.5 py-2.5">
+                      <p className="text-xs text-[#1F1714] leading-relaxed">
+                        “Esqueci de avisar que tenho alergia a nozes, dá tempo de
+                        trocar o recheio? Qual o Pix mesmo?”
+                      </p>
+                      <p className="text-[10px] text-[#8C7E75] text-right tabular-nums mt-1">
+                        23:16
+                      </p>
+                    </div>
+                  </div>
+
+                  <ul className="space-y-4">
+                    {BEFORE_AFTER_ROWS.map((row, idx) => {
+                      const Icon = PAIN_ICONS[idx] ?? Clock;
+                      return (
+                        <li
+                          key={row.before}
+                          className="flex items-start gap-3 text-sm sm:text-[15px] leading-relaxed text-[#61554E]"
+                        >
+                          <Icon
+                            aria-hidden="true"
+                            className="w-4 h-4 text-[#8C7E75] shrink-0 mt-1"
+                          />
+                          <span>{row.before}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              </div>
+
+              <div className="rounded-3xl bg-[#FFFDF9] border border-[#1F1714]/[0.14] shadow-[0_20px_50px_-28px_rgba(31,23,20,0.18)] p-6 sm:p-8 flex flex-col justify-between gap-7">
+                <div className="space-y-6">
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-semibold text-[#C92A4F]">
+                        Organizado em 2 minutos
+                      </p>
+                      <h3 className="font-display text-2xl font-medium tracking-[-0.02em] text-[#1F1714] mt-0.5">
+                        Com o Confeita
+                      </h3>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-full bg-[#E7F3EE] text-[#1E6B52] text-[11px] font-semibold whitespace-nowrap shrink-0">
+                      Pronto pra produzir
+                    </span>
+                  </div>
+
+                  <div
+                    aria-label="Exemplo de comanda organizada no Confeita"
+                    className="rounded-2xl bg-[#FAF7F2] border border-[#1F1714]/[0.09] p-4 space-y-3"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="text-xs text-[#61554E] tabular-nums">
+                        <span className="font-bold text-[#1F1714]">#CF-1042</span> · Sáb
+                        às 15:00 · Retirada
+                      </div>
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#E7F3EE] text-[#1E6B52] text-[11px] font-semibold tabular-nums">
+                        <Check className="w-3 h-3 stroke-[2.5]" aria-hidden="true" />
+                        50% Pix pago
+                      </span>
+                    </div>
+
+                    <div className="flex items-baseline justify-between gap-3">
+                      <p className="font-display text-base font-medium text-[#1F1714]">
+                        Bolo Ninho com Morango · 2 kg
+                      </p>
+                      <span className="text-xs font-bold text-[#1F1714] tabular-nums shrink-0">
+                        R$ 210,00
+                      </span>
+                    </div>
+
+                    <div className="px-3 py-1.5 rounded-xl bg-[#FEE2E2] text-[#B91C1C] text-xs font-semibold flex items-center gap-2">
+                      <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span>Alerta automático · Alergia a nozes</span>
+                    </div>
+                  </div>
+
+                  <ul className="space-y-4">
+                    {BEFORE_AFTER_ROWS.map((row) => (
+                      <li
+                        key={row.after}
+                        className="flex items-start gap-3 text-sm sm:text-[15px] leading-relaxed text-[#1F1714] font-medium"
+                      >
+                        <span className="w-5 h-5 rounded-full bg-[#E7F3EE] text-[#1E6B52] flex items-center justify-center shrink-0 mt-0.5">
+                          <Check
+                            aria-hidden="true"
+                            className="w-3 h-3 stroke-[2.6]"
+                          />
+                        </span>
+                        <span>{row.after}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Editorial Baker Stories Strip */}
+        <section
+          aria-labelledby="historias-heading"
+          className="py-20 lg:py-24 bg-[#F3EDE4] border-y border-[#1F1714]/[0.09]"
+        >
+          <div className="max-w-6xl mx-auto px-5 sm:px-8 space-y-12">
+            <div className="max-w-2xl space-y-3">
+              <p className="text-xs font-semibold text-[#8C7E75]">
+                Quem usa na cozinha de verdade
+              </p>
+              <h2
+                id="historias-heading"
+                className="font-display text-3xl sm:text-[2.5rem] font-medium tracking-[-0.025em] leading-[1.08] text-[#1F1714]"
+              >
+                Mais tempo decorando bolos, menos tempo caçando{' '}
+                <em className="italic font-normal text-[#C92A4F]">áudio</em>.
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+              {BAKER_STORIES.map((story) => (
+                <figure
+                  key={story.name}
+                  className="bg-[#FFFDF9] rounded-3xl border border-[#1F1714]/[0.09] p-6 sm:p-7 flex flex-col justify-between gap-6"
+                >
+                  <div className="space-y-4">
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#E7F3EE] text-[#1E6B52] text-[11px] font-semibold tabular-nums">
+                      {story.outcome}
+                    </span>
+                    <blockquote className="text-sm sm:text-[15px] leading-relaxed text-[#1F1714]">
+                      “{story.quote}”
+                    </blockquote>
+                  </div>
+                  <figcaption className="pt-4 border-t border-[#1F1714]/[0.08]">
+                    <p className="font-display text-base font-medium text-[#1F1714]">
+                      {story.name}
+                    </p>
+                    <p className="text-xs text-[#8C7E75] mt-0.5">
+                      {story.atelier} · {story.city}
+                    </p>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Editorial Pricing */}
+        <section
+          id="planos"
+          aria-labelledby="planos-heading"
+          className="py-20 lg:py-28 bg-[#FAF7F2]"
+        >
+          <div className="max-w-6xl mx-auto px-5 sm:px-8 space-y-14">
+            <div className="max-w-2xl space-y-3.5">
+              <p className="text-xs font-semibold text-[#8C7E75]">
+                Zero taxa sobre suas vendas
+              </p>
+              <h2
+                id="planos-heading"
+                className="font-display text-3xl sm:text-[2.65rem] font-medium tracking-[-0.025em] leading-[1.08] text-[#1F1714]"
+              >
+                Comece de graça e só pague quando a agenda{' '}
+                <em className="italic font-normal text-[#C92A4F]">encher</em>.
+              </h2>
+              <p className="text-base text-[#61554E]">
+                Sem fidelidade e sem surpresa na fatura. Escolha o que combina
+                com o ritmo da sua confeitaria hoje.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch">
+              {PRICING_TIERS.map((tier) => {
+                const isFeatured = Boolean(tier.featured);
+                return (
+                  <article
+                    key={tier.id}
+                    className={`rounded-3xl p-7 sm:p-8 flex flex-col justify-between gap-8 border ${
+                      isFeatured
+                        ? 'bg-[#1F1714] text-[#FFFDF9] border-[#1F1714] shadow-[0_24px_60px_-24px_rgba(31,23,20,0.35)]'
+                        : 'bg-[#FFFDF9] text-[#1F1714] border-[#1F1714]/[0.09]'
+                    }`}
+                  >
+                    <div className="space-y-6">
+                      <div className="space-y-1.5">
+                        <p
+                          className={`text-xs font-semibold ${
+                            isFeatured ? 'text-[#F6C8D2]' : 'text-[#C92A4F]'
+                          }`}
+                        >
+                          {tier.kicker}
+                        </p>
+                        <h3 className="font-display text-2xl font-medium tracking-[-0.02em]">
+                          {tier.name}
+                        </h3>
+                      </div>
+
+                      <div className="space-y-1 tabular-nums">
+                        <div className="flex items-baseline gap-2">
+                          <span className="font-display text-4xl font-semibold tracking-[-0.03em]">
+                            {tier.price}
+                          </span>
+                          <span
+                            className={`text-sm ${
+                              isFeatured ? 'text-[#FFFDF9]/75' : 'text-[#8C7E75]'
+                            }`}
+                          >
+                            {tier.period}
+                          </span>
+                          {tier.originalPrice && (
+                            <span className="text-sm line-through text-[#FFFDF9]/45 ml-1">
+                              {tier.originalPrice}
+                            </span>
+                          )}
+                        </div>
+                        <p
+                          className={`text-xs ${
+                            isFeatured ? 'text-[#FFFDF9]/75' : 'text-[#8C7E75]'
+                          }`}
+                        >
+                          {tier.billingNote}
+                        </p>
+                      </div>
+
+                      <p
+                        className={`text-sm leading-relaxed ${
+                          isFeatured ? 'text-[#FFFDF9]/85' : 'text-[#61554E]'
+                        }`}
+                      >
+                        {tier.summary}
+                      </p>
+
+                      <ul
+                        className={`space-y-3 pt-5 border-t text-sm ${
+                          isFeatured
+                            ? 'border-[#FFFDF9]/15 text-[#FFFDF9]/95'
+                            : 'border-[#1F1714]/[0.08] text-[#1F1714]'
+                        }`}
+                      >
+                        {tier.features.map((feat) => (
+                          <li key={feat} className="flex items-start gap-2.5">
+                            <Check
+                              aria-hidden="true"
+                              className={`w-4 h-4 shrink-0 mt-0.5 stroke-[2.3] ${
+                                isFeatured ? 'text-[#E7F3EE]' : 'text-[#1E6B52]'
+                              }`}
+                            />
+                            <span>{feat}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => goToSignup(tier.id)}
+                      className={`w-full min-h-[48px] px-5 py-3 rounded-full text-sm font-semibold transition-colors duration-200 cursor-pointer whitespace-nowrap ${
+                        isFeatured
+                          ? 'bg-[#C92A4F] hover:bg-[#AD2041] text-[#FFFDF9] shadow-[0_6px_18px_rgba(201,42,79,0.3)]'
+                          : 'bg-[#F3EDE4] hover:bg-[#1F1714] text-[#1F1714] hover:text-[#FFFDF9]'
+                      }`}
+                    >
+                      {tier.ctaLabel}
+                    </button>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* FAQ */}
+        <section
+          aria-labelledby="faq-heading"
+          className="py-16 lg:py-24 bg-[#F3EDE4] border-t border-[#1F1714]/[0.09]"
+        >
+          <div className="max-w-4xl mx-auto px-5 sm:px-8 space-y-10">
+            <div className="space-y-2.5">
+              <p className="text-xs font-semibold text-[#8C7E75]">
+                Dúvidas rápidas
+              </p>
+              <h2
+                id="faq-heading"
+                className="font-display text-3xl sm:text-[2.4rem] font-medium tracking-[-0.025em] leading-[1.1] text-[#1F1714]"
+              >
+                Sem letra miúda antes de começar.
+              </h2>
+            </div>
+
+            <div className="divide-y divide-[#1F1714]/[0.12] border-y border-[#1F1714]/[0.12]">
+              {FAQ_ENTRIES.map((faq, idx) => {
+                const isOpen = openFaqIndex === idx;
+                return (
+                  <div key={faq.question}>
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                      className="w-full min-h-[58px] py-5 flex items-center justify-between gap-4 text-left cursor-pointer group"
+                    >
+                      <span className="font-display text-lg sm:text-xl font-medium tracking-[-0.015em] text-[#1F1714] group-hover:text-[#C92A4F] transition-colors">
+                        {faq.question}
+                      </span>
+                      <ChevronDown
+                        aria-hidden="true"
+                        className={`w-5 h-5 text-[#61554E] shrink-0 transition-transform duration-200 ${
+                          isOpen ? 'rotate-180 text-[#C92A4F]' : ''
+                        }`}
+                      />
+                    </button>
+                    {isOpen && (
+                      <p className="pb-6 pr-8 text-sm sm:text-base leading-relaxed text-[#61554E]">
+                        {faq.answer}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* Final CTA */}
+        <section className="py-16 lg:py-24 bg-[#FAF7F2]">
+          <div className="max-w-6xl mx-auto px-5 sm:px-8">
+            <div className="rounded-3xl bg-[#FFFDF9] border border-[#1F1714]/[0.1] shadow-[0_20px_54px_-28px_rgba(31,23,20,0.14)] p-8 sm:p-12 lg:p-14 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+              <div className="space-y-4 max-w-2xl">
+                <p className="text-xs font-semibold text-[#C92A4F]">
+                  Pronto em menos de 2 minutos
+                </p>
+                <h2 className="font-display text-3xl sm:text-[2.5rem] font-medium tracking-[-0.025em] leading-[1.08] text-[#1F1714]">
+                  Coloque seu cardápio na bio hoje e receba o próximo pedido sem{' '}
+                  <em className="italic font-normal text-[#C92A4F]">correria</em>.
+                </h2>
+                <p className="text-base text-[#61554E]">
+                  Grátis até 10 encomendas por mês, sem cartão e com a sua chave
+                  Pix direto no WhatsApp.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => goToSignup('gratis')}
+                  className="w-full sm:w-auto min-h-[50px] px-7 py-3 rounded-full bg-[#C92A4F] hover:bg-[#AD2041] text-[#FFFDF9] text-sm font-semibold shadow-[0_8px_22px_rgba(201,42,79,0.24)] inline-flex items-center justify-center gap-2 transition-colors duration-200 cursor-pointer whitespace-nowrap"
+                >
+                  <span>Criar minha conta grátis</span>
+                  <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* Quiet Editorial Warm Footer */}
+      <footer className="py-10 border-t border-[#1F1714]/[0.09] bg-[#FAF7F2]">
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+          <div className="space-y-1">
+            <a
+              href="#inicio"
+              className="font-display font-semibold text-xl tracking-[-0.03em] text-[#1F1714]"
+            >
+              confeita<span className="text-[#C92A4F]">.</span>
+            </a>
+            <p className="text-xs text-[#8C7E75]">
+              © 2026 Confeita · Cardápio online e agenda para confeiteiras artesanais.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-6 text-xs font-medium text-[#61554E]">
+            <AppLink
+              to="/demo"
+              className="hover:text-[#1F1714] transition-colors whitespace-nowrap"
+            >
+              Painel demo
+            </AppLink>
+            <AppLink
+              to={`/p/${profile.slug}`}
+              className="hover:text-[#1F1714] transition-colors whitespace-nowrap"
+            >
+              Vitrine de exemplo
+            </AppLink>
+            <AppLink
+              to="/meu-pedido/CF-1042"
+              className="hover:text-[#1F1714] transition-colors whitespace-nowrap"
+            >
+              Acompanhar pedido
+            </AppLink>
+            <AppLink
+              to="/privacidade"
+              className="hover:text-[#1F1714] transition-colors whitespace-nowrap"
+            >
+              Privacidade
+            </AppLink>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
