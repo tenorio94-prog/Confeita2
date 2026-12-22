@@ -90,7 +90,7 @@ export function LandingPage() {
               onClick={() => goToSignup('gratis')}
               className="min-h-[42px] px-5 py-2 rounded-full bg-[#C92A4F] hover:bg-[#AD2041] text-[#FFFDF9] text-xs sm:text-sm font-semibold shadow-[0_4px_14px_rgba(201,42,79,0.22)] transition-colors duration-200 cursor-pointer whitespace-nowrap shrink-0"
             >
-              Começar grátis
+              Criar meu link
             </button>
           </div>
         </div>
@@ -109,31 +109,31 @@ export function LandingPage() {
                 </div>
 
                 <h1 className="font-display text-[2.65rem] sm:text-[3.5rem] lg:text-[4.15rem] font-medium tracking-[-0.025em] leading-[1.08] text-[#1F1714]">
-                  Sua cliente pede pelo link. Você só liga o{' '}
-                  <em className="italic font-normal text-[#C92A4F]">forno</em>.
+                  Do pedido ao bolo, tem um{' '}
+                  <em className="italic font-normal text-[#C92A4F]">link</em> no meio.
                 </h1>
 
                 <p className="text-base sm:text-[17px] leading-relaxed text-[#61554E] max-w-[33rem]">
-                  Chega de mandar tabela de preços no WhatsApp às 11 da noite.
-                  Monte um cardápio editorial para a bio do Instagram, trave os
-                  dias lotados e cobre 50% no Pix em 1 toque.
+                  A cliente abre o link da sua bio, escolhe sabor, tamanho e data,
+                  paga o sinal no Pix — e você recebe a comanda pronta. Só precisa
+                  saber de uma coisa: a hora de assar.
                 </p>
 
                 <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 pt-1">
                   <button
                     type="button"
-                    onClick={() => navigate('/demo')}
+                    onClick={() => goToSignup('gratis')}
                     className="w-full sm:w-auto min-h-[50px] px-7 py-3 rounded-full bg-[#C92A4F] hover:bg-[#AD2041] text-[#FFFDF9] text-sm font-semibold shadow-[0_8px_22px_rgba(201,42,79,0.24)] inline-flex items-center justify-center gap-2.5 transition-colors duration-200 cursor-pointer whitespace-nowrap shrink-0"
                   >
-                    <span>Explorar o painel completo</span>
+                    <span>Quero meu link</span>
                     <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
                   </button>
                   <button
                     type="button"
-                    onClick={() => navigate(`/p/${profile.slug}`)}
+                    onClick={() => navigate('/demo')}
                     className="min-h-[44px] inline-flex items-center justify-center sm:justify-start gap-1.5 text-sm font-semibold text-[#1F1714] hover:text-[#C92A4F] transition-colors cursor-pointer whitespace-nowrap shrink-0 group"
                   >
-                    <span>Ver vitrine da cliente</span>
+                    <span>Ver painel demo</span>
                     <ArrowRight
                       className="w-4 h-4 text-[#8C7E75] group-hover:text-[#C92A4F] group-hover:translate-x-0.5 transition-all"
                       aria-hidden="true"
@@ -141,8 +141,8 @@ export function LandingPage() {
                   </button>
                 </div>
 
-                <p className="text-xs text-[#8C7E75] tabular-nums">
-                  Até 10 encomendas/mês grátis para sempre · Sem cartão · Zero comissão por bolo
+                <p className="text-xs leading-relaxed text-[#8C7E75] tabular-nums">
+                  Grátis até 10 encomendas por mês · Sem cartão · O Pix cai inteiro na sua conta
                 </p>
               </div>
 
@@ -204,23 +204,28 @@ export function LandingPage() {
               </div>
             </div>
 
-            {/* C. Vitrine / Galeria de Doces — Editorial de Cardápio */}
+            {/* C. Vitrine / Galeria de Doces */}
             <div id="vitrine" className="pt-12 border-t border-[#1F1714]/[0.09] space-y-8">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                <div className="space-y-1.5">
+                <div className="space-y-2 max-w-2xl">
                   <p className="text-xs font-semibold text-[#8C7E75]">
                     Editorial de cardápio
                   </p>
-                  <h2 className="font-display text-2xl sm:text-[2rem] font-medium tracking-[-0.025em] leading-[1.1] text-[#1F1714]">
-                    Um cardápio que valoriza cada doce que você{' '}
-                    <em className="italic font-normal text-[#C92A4F]">faz</em>.
+                  <h2 className="font-display text-2xl sm:text-[2.15rem] font-medium tracking-[-0.025em] leading-[1.1] text-[#1F1714]">
+                    Sua vitrine agora fica aberta{' '}
+                    <em className="italic font-normal text-[#C92A4F]">vinte e quatro horas</em>.
                   </h2>
+                  <p className="text-sm sm:text-[15px] leading-relaxed text-[#61554E]">
+                    Cardápio com suas fotos, seus sabores e o seu preço — organizado
+                    pela categoria que você decide. Nada de print de planilha nem
+                    tabela esquecida no story.
+                  </p>
                 </div>
                 <AppLink
                   to={`/p/${profile.slug}`}
                   className="min-h-[40px] inline-flex items-center gap-1.5 text-sm font-semibold text-[#1F1714] hover:text-[#C92A4F] transition-colors whitespace-nowrap shrink-0 group"
                 >
-                  <span>Abrir vitrine real de demonstração</span>
+                  <span>Ver uma vitrine de exemplo</span>
                   <ArrowRight
                     className="w-4 h-4 text-[#8C7E75] group-hover:text-[#C92A4F] group-hover:translate-x-0.5 transition-all"
                     aria-hidden="true"
@@ -254,6 +259,11 @@ export function LandingPage() {
                       <p className="text-xs leading-relaxed text-[#61554E] line-clamp-2">
                         {item.subtitle}
                       </p>
+                      {item.highlight && (
+                        <p className="text-xs font-medium text-[#8C7E75] pt-0.5">
+                          {item.highlight}
+                        </p>
+                      )}
                     </div>
                   </article>
                 ))}
@@ -269,7 +279,7 @@ export function LandingPage() {
           onOpenAccount={goToSignup}
         />
 
-        {/* E. Sem o Confeita vs Com o Confeita */}
+        {/* E. Do jeito antigo vs Com o Confeita */}
         <section
           id="antes-depois"
           aria-labelledby="antes-depois-heading"
@@ -284,9 +294,15 @@ export function LandingPage() {
                 id="antes-depois-heading"
                 className="font-display text-3xl sm:text-[2.65rem] font-medium tracking-[-0.025em] leading-[1.08] text-[#1F1714]"
               >
-                O que muda na sua semana no dia que o link vai pra{' '}
-                <em className="italic font-normal text-[#C92A4F]">bio</em>.
+                Sábado, dez da noite.{' '}
+                <em className="italic font-normal text-[#C92A4F]">Seu telefone toca</em>.
               </h2>
+              <p className="text-base leading-relaxed text-[#61554E]">
+                Sem o Confeita, é alguém perguntando quanto custa um bolo de Ninho
+                de 2 kg, se dá pra retirar no domingo e qual é o Pix. Com o Confeita,
+                é a notificação de um pedido novo com tudo escolhido — e a chave Pix
+                que você cadastrou.
+              </p>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-7 lg:gap-8 items-stretch">
@@ -298,7 +314,7 @@ export function LandingPage() {
                         No improviso do WhatsApp
                       </p>
                       <h3 className="font-display text-2xl font-medium tracking-[-0.02em] text-[#1F1714] mt-0.5">
-                        Sem o Confeita
+                        Do jeito antigo
                       </h3>
                     </div>
                     <MessageSquareDashed
@@ -368,14 +384,14 @@ export function LandingPage() {
                   <div className="flex items-center justify-between gap-3">
                     <div>
                       <p className="text-xs font-semibold text-[#C92A4F]">
-                        Organizado em 2 minutos
+                        Link na bio
                       </p>
                       <h3 className="font-display text-2xl font-medium tracking-[-0.02em] text-[#1F1714] mt-0.5">
                         Com o Confeita
                       </h3>
                     </div>
                     <span className="px-2.5 py-1 rounded-full bg-[#E7F3EE] text-[#1E6B52] text-[11px] font-semibold whitespace-nowrap shrink-0">
-                      Pronto pra produzir
+                      Comanda fechada
                     </span>
                   </div>
 
@@ -429,6 +445,17 @@ export function LandingPage() {
                 </div>
               </div>
             </div>
+
+            <div className="flex justify-start">
+              <button
+                type="button"
+                onClick={() => goToSignup('gratis')}
+                className="min-h-[48px] px-7 py-3 rounded-full bg-[#1F1714] hover:bg-[#352924] text-[#FFFDF9] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors duration-200 cursor-pointer whitespace-nowrap"
+              >
+                <span>Eu quero isso</span>
+                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </section>
 
@@ -446,9 +473,12 @@ export function LandingPage() {
                 id="historias-heading"
                 className="font-display text-3xl sm:text-[2.5rem] font-medium tracking-[-0.025em] leading-[1.08] text-[#1F1714]"
               >
-                Mais tempo decorando bolos, menos tempo caçando{' '}
-                <em className="italic font-normal text-[#C92A4F]">áudio</em>.
+                Quem já tirou o{' '}
+                <em className="italic font-normal text-[#C92A4F]">caderninho</em> da bancada.
               </h2>
+              <p className="text-base text-[#61554E]">
+                Enquanto você decora, o atendimento roda sozinho.
+              </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
@@ -470,12 +500,16 @@ export function LandingPage() {
                       {story.name}
                     </p>
                     <p className="text-xs text-[#8C7E75] mt-0.5">
-                      {story.atelier} · {story.city}
+                      {story.atelier}, {story.city}
                     </p>
                   </figcaption>
                 </figure>
               ))}
             </div>
+
+            <p className="text-xs text-[#8C7E75]">
+              Resultados relatados pelas primeiras confeitarias usuárias. Valores aproximados.*
+            </p>
           </div>
         </section>
 
@@ -494,12 +528,12 @@ export function LandingPage() {
                 id="planos-heading"
                 className="font-display text-3xl sm:text-[2.65rem] font-medium tracking-[-0.025em] leading-[1.08] text-[#1F1714]"
               >
-                Comece de graça e só pague quando a agenda{' '}
-                <em className="italic font-normal text-[#C92A4F]">encher</em>.
+                Começa de graça. Quando o calendário pesar,{' '}
+                <em className="italic font-normal text-[#C92A4F]">você decide</em>.
               </h2>
               <p className="text-base text-[#61554E]">
-                Sem fidelidade e sem surpresa na fatura. Escolha o que combina
-                com o ritmo da sua confeitaria hoje.
+                Sem fidelidade, sem pegadinha na fatura. Se parar de usar, continua
+                dona dos seus dados.
               </p>
             </div>
 
@@ -611,20 +645,19 @@ export function LandingPage() {
         >
           <div className="max-w-4xl mx-auto px-5 sm:px-8 space-y-10">
             <div className="space-y-2.5">
-              <p className="text-xs font-semibold text-[#8C7E75]">
-                Dúvidas rápidas
-              </p>
               <h2
                 id="faq-heading"
                 className="font-display text-3xl sm:text-[2.4rem] font-medium tracking-[-0.025em] leading-[1.1] text-[#1F1714]"
               >
-                Sem letra miúda antes de começar.
+                Dúvidas que as confeiteiras mandam no{' '}
+                <em className="italic font-normal text-[#C92A4F]">direct</em>.
               </h2>
             </div>
 
             <div className="divide-y divide-[#1F1714]/[0.12] border-y border-[#1F1714]/[0.12]">
               {FAQ_ENTRIES.map((faq, idx) => {
                 const isOpen = openFaqIndex === idx;
+                const paragraphs = faq.answer.split('\n\n');
                 return (
                   <div key={faq.question}>
                     <button
@@ -644,9 +677,16 @@ export function LandingPage() {
                       />
                     </button>
                     {isOpen && (
-                      <p className="pb-6 pr-8 text-sm sm:text-base leading-relaxed text-[#61554E]">
-                        {faq.answer}
-                      </p>
+                      <div className="pb-6 pr-8 space-y-2 text-sm sm:text-base leading-relaxed text-[#61554E]">
+                        {paragraphs.map((paragraph, pIdx) => (
+                          <p
+                            key={pIdx}
+                            className={pIdx === 0 ? 'font-semibold text-[#1F1714]' : undefined}
+                          >
+                            {paragraph}
+                          </p>
+                        ))}
+                      </div>
                     )}
                   </div>
                 );
@@ -660,16 +700,16 @@ export function LandingPage() {
           <div className="max-w-6xl mx-auto px-5 sm:px-8">
             <div className="rounded-3xl bg-[#FFFDF9] border border-[#1F1714]/[0.1] shadow-[0_20px_54px_-28px_rgba(31,23,20,0.14)] p-8 sm:p-12 lg:p-14 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
               <div className="space-y-4 max-w-2xl">
-                <p className="text-xs font-semibold text-[#C92A4F]">
-                  Pronto em menos de 2 minutos
-                </p>
                 <h2 className="font-display text-3xl sm:text-[2.5rem] font-medium tracking-[-0.025em] leading-[1.08] text-[#1F1714]">
-                  Coloque seu cardápio na bio hoje e receba o próximo pedido sem{' '}
-                  <em className="italic font-normal text-[#C92A4F]">correria</em>.
+                  Próximo pedido pode cair antes de você terminar esse{' '}
+                  <em className="italic font-normal text-[#C92A4F]">café</em>.
                 </h2>
                 <p className="text-base text-[#61554E]">
-                  Grátis até 10 encomendas por mês, sem cartão e com a sua chave
-                  Pix direto no WhatsApp.
+                  Link na bio em dois minutos, até 10 encomendas por mês no R$ 0, Pix
+                  caindo direto na sua chave.
+                </p>
+                <p className="text-xs text-[#8C7E75]">
+                  Sem cartão · Dados seus, exportáveis em JSON quando quiser.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-3 shrink-0">
@@ -678,7 +718,7 @@ export function LandingPage() {
                   onClick={() => goToSignup('gratis')}
                   className="w-full sm:w-auto min-h-[50px] px-7 py-3 rounded-full bg-[#C92A4F] hover:bg-[#AD2041] text-[#FFFDF9] text-sm font-semibold shadow-[0_8px_22px_rgba(201,42,79,0.24)] inline-flex items-center justify-center gap-2 transition-colors duration-200 cursor-pointer whitespace-nowrap"
                 >
-                  <span>Criar minha conta grátis</span>
+                  <span>Quero meu link grátis</span>
                   <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
                 </button>
               </div>

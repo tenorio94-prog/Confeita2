@@ -182,19 +182,20 @@ export function InteractiveStudio({
       <div className="max-w-6xl mx-auto px-5 sm:px-8 lg:pr-28 xl:pr-24 space-y-12">
         {/* Editorial Section Header */}
         <div className="max-w-2xl space-y-3.5">
-          <p className="text-xs font-semibold tracking-wide text-[#61554E]">
+          <p className="text-xs font-semibold text-[#8C7E75]">
             Teste interativo · Sem criar conta
           </p>
           <h2
             id="studio-heading"
             className="font-display text-3xl sm:text-[2.65rem] font-medium tracking-[-0.025em] leading-[1.08] text-[#1F1714]"
           >
-            Experimente o link da sua doceria{' '}
-            <em className="italic font-normal text-[#C92A4F]">ao vivo</em>.
+            Brinca com o seu nome ali.{' '}
+            <em className="italic font-normal text-[#C92A4F]">É sério</em>.
           </h2>
           <p className="text-base leading-relaxed text-[#61554E]">
-            Personalize com o seu nome, troque a paleta da vitrine e veja os dois
-            lados funcionando: o cardápio da cliente e o seu painel de encomendas.
+            Digite o nome da sua confeitaria, escolha uma cor e veja o link
+            funcionando nos dois lados: o cardápio que a cliente vê e o painel
+            que chega pra você. Sem cadastro, sem tutorial.
           </p>
         </div>
 
@@ -290,10 +291,10 @@ export function InteractiveStudio({
             <div className="space-y-2.5">
               <div className="flex items-baseline justify-between gap-2">
                 <span className="text-xs font-semibold text-[#1F1714]">
-                  Cor da sua vitrine
+                  Cor da vitrine
                 </span>
                 <span className="text-xs text-[#8C7E75]">
-                  Aplicada só no cardápio
+                  Só muda no cardápio
                 </span>
               </div>
               <div
@@ -380,14 +381,17 @@ export function InteractiveStudio({
                 onClick={() => onOpenAccount('gratis')}
                 className="w-full min-h-[48px] px-6 py-3 rounded-full bg-[#C92A4F] hover:bg-[#AD2041] text-[#FFFDF9] text-sm font-semibold shadow-[0_6px_18px_rgba(201,42,79,0.22)] inline-flex items-center justify-center gap-2 transition-colors duration-200 cursor-pointer whitespace-nowrap"
               >
-                <span>Quero esse link na minha bio</span>
+                <span>Gerar meu teste</span>
                 <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               </button>
             </div>
           </div>
 
           {/* Right: Device / Safari Mini-Browser Preview Frame */}
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-7 space-y-2.5">
+            <p className="text-xs font-medium text-[#61554E] px-1">
+              Ao vivo — igualzinho ao que sua cliente vai ver.
+            </p>
             <div className="rounded-[28px] border-[6px] border-[#1F1714]/90 shadow-[0_24px_60px_rgba(31,23,20,0.16)] bg-[#FFFDF9] overflow-hidden">
               {/* Safari-mobile Style Top Chrome */}
               <div className="px-4 sm:px-5 py-3 bg-[#FAF7F2] border-b border-[#1F1714]/[0.09] flex items-center justify-between gap-3">

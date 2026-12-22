@@ -77,6 +77,7 @@ export interface CatalogItem {
   name: string;
   category: string;
   subtitle: string;
+  highlight?: string;
   basePriceCents: number;
   image: string;
   alt: string;
@@ -91,6 +92,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     name: 'Bolo Ninho com Morango',
     category: 'Bolos de festa',
     subtitle: 'Chantininho aerado, morangos frescos e calda artesanal',
+    highlight: 'O campeão de pedidos.',
     basePriceCents: 16500,
     image: IMAGES.boloMorango,
     alt: 'Bolo de Ninho com Morango coberto com rosetas de chantininho branco, calda vermelha e morangos frescos',
@@ -107,6 +109,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     name: 'Caixa 16 Brigadeiros Gourmet',
     category: 'Docinhos',
     subtitle: 'Belga meio amargo, pistache siciliano, morango e crème brûlée',
+    highlight: 'Pra quem vai levar um presente.',
     basePriceCents: 8200,
     image: IMAGES.brigadeirosBox,
     alt: 'Caixa presente em verde pistache e branco com dezesseis brigadeiros gourmet variados',
@@ -123,6 +126,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     name: 'Bento Cake Personalizado',
     category: 'Presentes',
     subtitle: 'Mini bolo 450g na marmitinha branca com frase sob medida',
+    highlight: 'Frase sua, na marmitinha.',
     basePriceCents: 7200,
     image: IMAGES.bentoCake,
     alt: 'Bento cake de buttercream amarelo suave com corações cor-de-rosa dentro de marmitinha branca aberta',
@@ -138,6 +142,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     name: 'Torta de Pistache e Framboesa',
     category: 'Tortas & sobremesas',
     subtitle: 'Ganache de pistache torrado, massa sablée e framboesas frescas',
+    highlight: 'Sabor de ocasião especial.',
     basePriceCents: 15800,
     image: IMAGES.tortaPistache,
     alt: 'Torta artesanal de pistache verde vibrante coberta com framboesas frescas sobre prato branco',
@@ -241,20 +246,20 @@ export interface ComparisonRow {
 
 export const BEFORE_AFTER_ROWS: ComparisonRow[] = [
   {
-    before: 'Mandar foto da tabela de preços toda vez que alguém chama no WhatsApp à noite.',
-    after: 'Um link lindo na bio do Instagram com fotos, tamanhos, massas e preços sempre em dia.',
+    before: 'Alguém manda print do seu story antigo perguntando se o preço ainda é aquele.',
+    after: 'A cliente monta o pedido sozinha no cardápio atualizado e o resumo chega pra você com sabor, tamanho e data.',
   },
   {
-    before: 'Procurar no meio de 20 áudios qual era o recheio e se a cliente tinha alergia.',
-    after: 'Comanda completa com cada escolha organizada e faixa vermelha automática para alergias.',
+    before: 'Vinte áudios pra descobrir depois qual era o recheio e se tinha alergia.',
+    after: 'Alergia marcada em vermelho no topo da comanda, antes de você ligar a batedeira.',
   },
   {
-    before: 'Anotar no caderninho e perceber tarde demais que já aceitou bolos demais no sábado.',
-    after: 'Limite diário de vagas: lotou o sábado, o cardápio trava a data sozinho para você.',
+    before: 'Caderno de encomendas aberto no sábado à noite, quando já é tarde pra recusar.',
+    after: 'A vaga travada no calendário avisa "sábado lotou" enquanto ainda dá tempo de organizar a produção.',
   },
   {
-    before: 'Ficar sem jeito de cobrar o sinal ou esquecer quanto falta receber na retirada.',
-    after: 'Sinal de 50% calculado na hora direto na sua chave Pix e aviso de bolo pronto em 1 toque.',
+    before: 'Sinal cobrado com jeitinho, metade esquecida na hora da entrega.',
+    after: 'Cinquenta por cento do valor pago na hora do pedido, direto na sua chave Pix.',
   },
 ];
 
@@ -269,27 +274,27 @@ export interface BakerStory {
 export const BAKER_STORIES: BakerStory[] = [
   {
     quote:
-      'Antes eu passava o domingo inteiro respondendo preço no WhatsApp. Hoje a cliente entra pelo link da bio, monta o bolo sozinha e já me manda tudo mastigado.',
-    outcome: 'Menos 3h por semana no atendimento',
+      'Agora elas mandam tudo prontinho. Eu só chego, confiro e decoro.',
+    outcome: 'Economia de umas 3 horas por semana*',
     name: 'Marina Vasconcelos',
     atelier: 'Doce Flor Boleria',
-    city: 'Campinas, SP',
+    city: 'Campinas (SP)',
   },
   {
     quote:
-      'Minhas clientes elogiam a beleza do cardápio antes mesmo do bolo chegar. E a trava de sábado acabou com aquele aperto de aceitar encomenda acima do meu limite.',
-    outcome: '100% dos sinais de 50% conferidos no Pix',
+      'Adoram o visual do cardápio — e eu adoro a trava de sábado. Acabou aceitar encomenda além do que eu aguento.',
+    outcome: 'Todo sinal de 50% entra conferido*',
     name: 'Letícia Prado',
     atelier: 'Prado Confeitaria',
-    city: 'Belo Horizonte, MG',
+    city: 'Belo Horizonte (MG)',
   },
   {
     quote:
-      'Quando uma mãe escreveu "sem lactose" nas observações, o alerta vermelho no topo da comanda me salvou na correria de sexta. Não largo mais.',
-    outcome: '38 encomendas/mês sem caderninho',
+      'Uma mãe escreveu "sem lactose" nas observações e aquele aviso vermelho me salvou na sexta à noite. Foi amor à primeira vista.',
+    outcome: '38 encomendas num mês, nenhuma no caderno*',
     name: 'Renata Queiroz',
     atelier: 'Queiroz Bolos Artesanais',
-    city: 'Curitiba, PR',
+    city: 'Curitiba (PR)',
   },
 ];
 
@@ -310,35 +315,35 @@ export interface PricingTier {
 export const PRICING_TIERS: PricingTier[] = [
   {
     id: 'gratis',
-    kicker: 'Para começar hoje',
-    name: 'Plano Grátis',
+    kicker: 'Para começar',
+    name: 'Plano Inicial',
     price: 'R$ 0',
     period: '/mês',
-    billingNote: 'Grátis para sempre · sem cartão',
-    summary: 'Perfeito para colocar seu link no Instagram e testar nas próximas encomendas.',
+    billingNote: 'Sem cartão · sem prazo pra testar',
+    summary: 'Pra colocar o link na bio e sentir como funciona.',
     features: [
       'Até 10 encomendas por mês',
       'Cardápio online com fotos e sua cor',
       'Trava automática de vagas por dia',
       'Pedido pronto e Pix no WhatsApp',
     ],
-    ctaLabel: 'Começar grátis',
+    ctaLabel: 'Começar de graça',
   },
   {
     id: 'mensal',
-    kicker: 'Pague mês a mês',
+    kicker: 'Mês a mês',
     name: 'Profissional Mensal',
     price: 'R$ 49,90',
     period: '/mês',
-    billingNote: '7 dias grátis · cancele quando quiser',
-    summary: 'Para quem tem produção semanal cheia e prefere não assumir plano anual.',
+    billingNote: '7 dias antes de cobrar · cancela quando quiser',
+    summary: 'Pra produção semanal cheia, sem assumir compromisso anual.',
     features: [
       'Encomendas ilimitadas no mês',
       'Alertas automáticos de alergia',
       'Histórico de clientes e sabores favoritos',
       'Avisos de bolo pronto em 1 toque',
     ],
-    ctaLabel: 'Testar 7 dias grátis',
+    ctaLabel: 'Assinar mensal',
   },
   {
     id: 'anual',
@@ -348,14 +353,14 @@ export const PRICING_TIERS: PricingTier[] = [
     period: '/mês',
     originalPrice: 'R$ 49,90',
     billingNote: 'R$ 238,80/ano · economize R$ 360',
-    summary: 'Tudo liberado o ano inteiro por menos do que o preço de 1 bento cake por mês.',
+    summary: 'Tudo liberado o ano inteiro — menos que um bento cake por mês.',
     features: [
       'Encomendas ilimitadas o ano todo',
       'Cardápio com fotos e sabores ilimitados',
       'Caixa da semana, alertas e histórico',
-      '7 dias grátis antes de cobrar',
+      '7 dias antes de cobrar',
     ],
-    ctaLabel: 'Testar anual 7 dias grátis',
+    ctaLabel: 'Assinar anual',
     featured: true,
   },
 ];
@@ -367,23 +372,33 @@ export interface FaqEntry {
 
 export const FAQ_ENTRIES: FaqEntry[] = [
   {
-    question: 'Preciso ter CNPJ para usar o Confeita?',
+    question: 'Preciso ter CNPJ?',
     answer:
-      'Não! Você pode começar hoje usando seu CPF e sua chave Pix pessoal ou da confeitaria. O Confeita foi feito para quem produz em casa e para ateliês estruturados.',
+      'Não.\n\nPode começar com CPF e sua chave Pix pessoal ou da confeitaria. O Confeita serve tanto pra quem produz na cozinha de casa quanto pra ateliê com equipe.',
   },
   {
-    question: 'Vocês cobram comissão por bolo vendido ou seguram meu Pix?',
+    question: 'E se eu tiver mais de 10 encomendas no mês?',
     answer:
-      'Zero comissão e zero intermediação. Quando a cliente fecha o pedido, o Confeita calcula os 50% e manda a sua própria chave Pix direto no WhatsApp — o valor cai na hora na sua conta.',
+      'A gente avisa antes de bater o limite.\n\nO plano de R$ 0/mês cobre até 10 encomendas sem pedir cartão. Quando sua agenda passar disso, você decide se quer migrar pro Profissional para liberar pedidos ilimitados — nada é cobrado sem você confirmar.',
   },
   {
-    question: 'Minha cliente precisa baixar algum aplicativo?',
+    question: 'Meus clientes precisam baixar algum app?',
     answer:
-      'Não. Ela clica no link da sua bio do Instagram ou do WhatsApp, escolhe o bolo no navegador do celular e já envia a comanda pronta para você.',
+      'Não.\n\nO cardápio abre num link, direto do Instagram ou do WhatsApp, igual você manda hoje — só que bonito e funcional no navegador do celular.',
   },
   {
-    question: 'E se eu quiser ficar só no plano grátis ou cancelar depois?',
+    question: 'Uso outra plataforma. Dá pra migrar?',
     answer:
-      'Fique à vontade! O plano grátis dá até 10 encomendas por mês para sempre, sem pedir cartão. Nos planos pagos você testa 7 dias grátis e cancela em 1 clique se não quiser continuar.',
+      'Ainda não temos importação automática.\n\nEm compensação, cadastrar fotos, tamanhos, massas e recheios leva poucos minutos direto no painel — e você exporta todo o seu backup em JSON pela aba Ajustes quando quiser.',
+  },
+  {
+    question: 'Como funciona o período de teste e o cancelamento?',
+    answer:
+      'Sete dias antes de cobrar.\n\nNos planos Profissionais você testa tudo por 7 dias e pode cancelar quando quiser, sem multa e sem burocracia, mantendo acesso até o fim do período já pago.',
+  },
+  {
+    question: 'Funciona pra salgado também?',
+    answer:
+      'Sim.\n\nVale pra bolo, doce, torta, salgado, pão de mel — tudo que tem receita, prazo de antecedência e preço por tamanho ou quantidade.',
   },
 ];
