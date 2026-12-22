@@ -42,12 +42,14 @@ test('resolvePitangaRouteConfig adapts role, bubble copy, and emotional state pe
   const auth = resolvePitangaRouteConfig('/cadastro', sampleContext);
   assert.equal(auth.role, 'auth');
   assert.equal(auth.defaultState, 'curious');
-  assert.match(auth.bubbleText, /10 pedidos\/mês, sem cartão/);
+  assert.equal(auth.showBubbleDelayMs, null);
+  assert.equal(auth.bubbleText, '');
 
   const panelCalm = resolvePitangaRouteConfig('/painel', sampleContext);
   assert.equal(panelCalm.role, 'panel');
   assert.equal(panelCalm.hasBottomNav, true);
   assert.equal(panelCalm.defaultState, 'idle');
+  assert.equal(panelCalm.showBubbleDelayMs, null);
 
   const panelHot = resolvePitangaRouteConfig('/painel', {
     ...sampleContext,

@@ -282,19 +282,19 @@ export function AccountPage({ initialMode = 'signup' }: AccountPageProps) {
               loading="eager"
               className="w-full h-full object-cover"
             />
-            <div className="absolute bottom-3.5 left-3.5 right-3.5 rounded-xl bg-[#FEFCF9]/95 backdrop-blur-md border border-[#1F1714]/[0.09] px-4 py-3 flex items-center justify-between gap-3">
-              <div className="min-w-0">
+            <div className="absolute bottom-3.5 left-3.5 right-3.5 rounded-xl bg-[#FEFCF9]/95 backdrop-blur-md border border-[#1F1714]/[0.09] px-4 py-3 flex items-start justify-between gap-3">
+              <div className="min-w-0 space-y-0.5">
                 <p
                   data-testid="card-storefront-url"
-                  className="text-xs font-semibold text-[#1F1714] truncate"
+                  className="text-xs font-semibold text-[#1F1714] break-all sm:break-normal"
                 >
                   {storefrontDisplayUrl}
                 </p>
-                <p className="text-[11px] text-[#61554E] truncate">
+                <p className="text-[11px] leading-snug text-[#61554E]">
                   Salvo na nuvem em tempo real para usar no celular e no computador
                 </p>
               </div>
-              <span className="px-2.5 py-1 rounded-md bg-[#E7F3EE] text-[#1E6B52] text-[11px] font-semibold whitespace-nowrap shrink-0">
+              <span className="px-2.5 py-1 rounded-md bg-[#E7F3EE] text-[#1E6B52] text-[11px] font-semibold whitespace-nowrap shrink-0 mt-0.5">
                 Pronta para a bio
               </span>
             </div>
@@ -331,7 +331,7 @@ export function AccountPage({ initialMode = 'signup' }: AccountPageProps) {
       </div>
 
       {/* Right Auth Column */}
-      <div className="lg:col-span-6 flex flex-col justify-between p-5 sm:p-8 lg:px-10 lg:py-8 xl:px-14 xl:py-9 bg-[#FEFCF9]">
+      <div className="lg:col-span-6 flex flex-col justify-between p-5 pb-24 sm:p-8 sm:pb-24 lg:px-10 lg:py-8 lg:pb-16 xl:px-14 xl:py-9 xl:pb-16 bg-[#FEFCF9]">
         {/* Mobile Header (desktop already displays logo & back link on the editorial panel) */}
         <div className="flex items-center justify-between lg:hidden">
           <AppLink
@@ -461,6 +461,7 @@ export function AccountPage({ initialMode = 'signup' }: AccountPageProps) {
                     id="signup-atelier"
                     name="atelierName"
                     type="text"
+                    required
                     autoComplete="organization"
                     placeholder="Ex.: Doceria da Marina"
                     value={atelierName}
@@ -503,6 +504,7 @@ export function AccountPage({ initialMode = 'signup' }: AccountPageProps) {
                   id="auth-email"
                   name="email"
                   type="email"
+                  required
                   autoComplete="email"
                   inputMode="email"
                   placeholder="voce@suaconfeitaria.com.br"
@@ -562,6 +564,8 @@ export function AccountPage({ initialMode = 'signup' }: AccountPageProps) {
                       id="auth-password"
                       name="password"
                       type={showPassword ? 'text' : 'password'}
+                      required
+                      minLength={6}
                       autoComplete={
                         mode === 'signup' ? 'new-password' : 'current-password'
                       }

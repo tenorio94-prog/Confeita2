@@ -134,17 +134,17 @@ export function OrderDetailSheet({ order, onClose, onEdit }: OrderDetailSheetPro
     >
       <Drawer.Portal>
         <Drawer.Overlay className="fixed inset-0 z-50 bg-[#1F1714]/45 backdrop-blur-[2px]" />
-        <Drawer.Content className="fixed inset-x-0 bottom-0 z-50 mx-auto max-w-xl max-h-[92vh] bg-[#FEFCF9] border-t border-x border-[#1F1714]/[0.1] rounded-t-2xl flex flex-col outline-none">
+        <Drawer.Content className="fixed inset-x-0 bottom-0 z-50 mx-auto max-w-xl max-h-[94dvh] bg-[#FEFCF9] border-t border-x border-[#1F1714]/[0.1] rounded-t-2xl flex flex-col outline-none">
           {/* Drag Handle */}
-          <div className="pt-2.5 pb-1 flex justify-center shrink-0">
+          <div className="pt-2 pb-0.5 flex justify-center shrink-0">
             <div className="w-10 h-1 rounded-full bg-[#1F1714]/15" />
           </div>
 
           {order && balance && moneyTag ? (
             <>
               {/* Header */}
-              <div className="px-5 sm:px-6 pb-4 pt-1 border-b border-[#1F1714]/[0.08] flex items-start justify-between gap-4 shrink-0">
-                <div className="min-w-0 space-y-1">
+              <div className="px-5 sm:px-6 pb-3 pt-1 border-b border-[#1F1714]/[0.08] flex items-start justify-between gap-4 shrink-0">
+                <div className="min-w-0 space-y-0.5">
                   <p className="text-xs tabular-nums flex flex-wrap items-center gap-1.5 text-[#887B73]">
                     <span className="font-bold text-[#1F1714]">{order.code}</span>
                     <span aria-hidden="true">·</span>
@@ -164,7 +164,7 @@ export function OrderDetailSheet({ order, onClose, onEdit }: OrderDetailSheetPro
                       {moneyTag.label}
                     </span>
                   </p>
-                  <Drawer.Title className="font-display text-2xl font-medium tracking-[-0.02em] text-[#1F1714] truncate">
+                  <Drawer.Title className="font-display text-2xl font-medium tracking-[-0.02em] text-[#1F1714] truncate leading-tight">
                     {order.customerName}
                   </Drawer.Title>
                   <Drawer.Description className="text-xs text-[#5C504A] tabular-nums">
@@ -184,9 +184,9 @@ export function OrderDetailSheet({ order, onClose, onEdit }: OrderDetailSheetPro
               </div>
 
               {/* Scrollable Body */}
-              <div className="flex-1 overflow-y-auto px-5 sm:px-6 py-5 space-y-4">
+              <div className="flex-1 overflow-y-auto px-5 sm:px-6 py-3.5 space-y-3">
                 {allergies.length > 0 && (
-                  <div className="rounded-xl bg-[#FEE2E2] border border-[#B91C1C]/20 p-3.5 flex items-start gap-2.5">
+                  <div className="rounded-xl bg-[#FEE2E2] border border-[#B91C1C]/20 px-3.5 py-2.5 flex items-start gap-2.5">
                     <Warning
                       className="w-4 h-4 text-[#B91C1C] shrink-0 mt-0.5"
                       weight="fill"
@@ -204,14 +204,14 @@ export function OrderDetailSheet({ order, onClose, onEdit }: OrderDetailSheetPro
                 )}
 
                 {/* Kitchen Stepper */}
-                <section className="rounded-xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] p-4 space-y-3">
+                <section className="rounded-xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] p-3.5 space-y-2.5">
                   <div className="flex items-center justify-between gap-2 text-xs">
                     <span className="font-semibold text-[#5C504A]">Etapa na cozinha</span>
                     {order.status === 'Cancelado' && (
                       <span className="font-semibold text-[#B91C1C]">Cancelado</span>
                     )}
                   </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+                  <div className="flex flex-wrap gap-1.5">
                     {FLOW_STEPS.map((st) => {
                       const active = order.status === st;
                       return (
@@ -219,7 +219,7 @@ export function OrderDetailSheet({ order, onClose, onEdit }: OrderDetailSheetPro
                           key={st}
                           type="button"
                           onClick={() => updateOrderStatus(order.id, st)}
-                          className={`min-h-[38px] px-2 rounded-[10px] border text-xs font-semibold transition-colors cursor-pointer text-center ${
+                          className={`flex-1 min-w-fit h-[36px] px-2.5 rounded-[10px] border text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer inline-flex items-center justify-center ${
                             active
                               ? 'bg-[#1F1714] text-[#FEFCF9] border-[#1F1714]'
                               : 'bg-[#FEFCF9] text-[#5C504A] border-[#1F1714]/[0.09] hover:border-[#1F1714]/30 hover:text-[#1F1714]'
@@ -234,7 +234,7 @@ export function OrderDetailSheet({ order, onClose, onEdit }: OrderDetailSheetPro
 
                 {/* Comanda Details */}
                 <section className="rounded-xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] divide-y divide-[#1F1714]/[0.07] text-xs">
-                  <div className="p-4 flex items-baseline justify-between gap-3">
+                  <div className="px-3.5 py-2.5 flex items-baseline justify-between gap-3">
                     <h3 className="font-display text-base font-medium text-[#1F1714]">
                       {order.productName}
                     </h3>
@@ -243,7 +243,7 @@ export function OrderDetailSheet({ order, onClose, onEdit }: OrderDetailSheetPro
                     </span>
                   </div>
 
-                  <dl className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <dl className="px-3.5 py-2.5 grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-2">
                     <div>
                       <dt className="text-[#887B73]">Tamanho</dt>
                       <dd className="font-semibold text-[#1F1714] mt-0.5">
@@ -276,24 +276,24 @@ export function OrderDetailSheet({ order, onClose, onEdit }: OrderDetailSheetPro
                   </dl>
 
                   {order.fulfillment === 'Entrega' && order.address && (
-                    <div className="p-4 flex items-start gap-2 text-[#5C504A]">
+                    <div className="px-3.5 py-2.5 flex items-start gap-2 text-[#5C504A]">
                       <MapPin className="w-4 h-4 text-[#887B73] shrink-0 mt-0.5" />
                       <span>{order.address}</span>
                     </div>
                   )}
 
                   {order.notes && (
-                    <div className="p-4 bg-[#F5F0E8]/45 space-y-1">
+                    <div className="px-3.5 py-2.5 bg-[#F5F0E8]/45 space-y-0.5">
                       <p className="text-[11px] font-semibold text-[#887B73]">
                         Observações
                       </p>
-                      <p className="text-[#1F1714] leading-relaxed">{order.notes}</p>
+                      <p className="text-[#1F1714] leading-snug">{order.notes}</p>
                     </div>
                   )}
                 </section>
 
                 {/* Pix & Animated Balance */}
-                <section className="rounded-xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] p-4 space-y-3.5">
+                <section className="rounded-xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] p-3.5 space-y-2.5">
                   <div className="flex items-center justify-between gap-2 text-xs">
                     <span className="font-semibold text-[#5C504A]">Pix e pagamentos</span>
                     <span className="text-[11px] text-[#887B73] tabular-nums">
@@ -302,21 +302,21 @@ export function OrderDetailSheet({ order, onClose, onEdit }: OrderDetailSheetPro
                   </div>
 
                   <div className="grid grid-cols-3 gap-2 tabular-nums">
-                    <div className="rounded-[10px] bg-[#FEFCF9] border border-[#1F1714]/[0.08] p-2.5">
+                    <div className="rounded-[10px] bg-[#FEFCF9] border border-[#1F1714]/[0.08] px-2.5 py-2">
                       <p className="text-[11px] text-[#887B73]">Total</p>
                       <CurrencyFlow
                         cents={balance.totalCents}
                         className="text-sm font-bold text-[#1F1714] block mt-0.5"
                       />
                     </div>
-                    <div className="rounded-[10px] bg-[#E7F3EE]/55 border border-[#1E6B52]/15 p-2.5">
+                    <div className="rounded-[10px] bg-[#E7F3EE]/55 border border-[#1E6B52]/15 px-2.5 py-2">
                       <p className="text-[11px] text-[#1E6B52]">Conferido</p>
                       <CurrencyFlow
                         cents={balance.confirmedCents}
                         className="text-sm font-bold text-[#1E6B52] block mt-0.5"
                       />
                     </div>
-                    <div className="rounded-[10px] bg-[#FEFCF9] border border-[#1F1714]/[0.08] p-2.5">
+                    <div className="rounded-[10px] bg-[#FEFCF9] border border-[#1F1714]/[0.08] px-2.5 py-2">
                       <p className="text-[11px] text-[#887B73]">Falta</p>
                       <CurrencyFlow
                         cents={balance.dueCents}
@@ -326,7 +326,7 @@ export function OrderDetailSheet({ order, onClose, onEdit }: OrderDetailSheetPro
                   </div>
 
                   {balance.reportedCents > 0 && (
-                    <div className="rounded-[10px] bg-[#FEF3C7]/75 border border-[#B45309]/20 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div className="rounded-[10px] bg-[#FEF3C7]/75 border border-[#B45309]/20 px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                       <div className="text-xs">
                         <p className="font-bold text-[#B45309] tabular-nums">
                           Cliente avisou Pix de {formatBRL(balance.reportedCents)}
@@ -338,7 +338,7 @@ export function OrderDetailSheet({ order, onClose, onEdit }: OrderDetailSheetPro
                       <button
                         type="button"
                         onClick={() => confirmReportedPayments(order.id)}
-                        className="min-h-[38px] px-3.5 rounded-[10px] bg-[#1E6B52] hover:bg-[#16523F] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+                        className="min-h-[36px] px-3.5 rounded-[10px] bg-[#1E6B52] hover:bg-[#16523F] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
                       >
                         <CheckCircle className="w-4 h-4" weight="bold" />
                         <span>Conferir Pix</span>

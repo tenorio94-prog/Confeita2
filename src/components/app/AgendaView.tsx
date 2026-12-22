@@ -351,7 +351,7 @@ export function AgendaView({ onSelectOrder, onNewOrder }: AgendaViewProps) {
 
       {/* Main Feed: Production List OR Amie-Inspired Calm Timeline */}
       {productionMode ? (
-        <section aria-label="Lista de produção da cozinha" className="space-y-4">
+        <section aria-label="Lista de produção da cozinha" className="space-y-4 pb-32">
           {productionGroups.length === 0 ? (
             <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] p-10 text-center space-y-2">
               <p className="font-display text-xl text-[#1F1714]">
@@ -451,7 +451,7 @@ export function AgendaView({ onSelectOrder, onNewOrder }: AgendaViewProps) {
           )}
         </section>
       ) : (
-        <section aria-label="Timeline de encomendas" className="space-y-6">
+        <section aria-label="Timeline de encomendas" className="space-y-6 pb-32">
           {timelineGroups.length === 0 ? (
             <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] p-10 text-center space-y-4">
               <div className="space-y-1">

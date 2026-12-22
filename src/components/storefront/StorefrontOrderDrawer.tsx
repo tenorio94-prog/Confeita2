@@ -89,7 +89,7 @@ export function StorefrontOrderDrawer({
   const [customerName, setCustomerName] = useState('');
   const [phone, setPhone] = useState('');
   const [notes, setNotes] = useState('');
-  const [lgpdConsent, setLgpdConsent] = useState(true);
+  const [lgpdConsent, setLgpdConsent] = useState(false);
   const [formError, setFormError] = useState('');
   const [confirmedOrder, setConfirmedOrder] = useState<AppOrder | null>(null);
   const [copiedPix, setCopiedPix] = useState(false);
@@ -108,7 +108,7 @@ export function StorefrontOrderDrawer({
     setCustomerName('');
     setPhone('');
     setNotes('');
-    setLgpdConsent(true);
+    setLgpdConsent(false);
     setFormError('');
     setConfirmedOrder(null);
     setCopiedPix(false);

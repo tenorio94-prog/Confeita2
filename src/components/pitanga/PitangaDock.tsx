@@ -15,6 +15,10 @@ import {
 } from '@phosphor-icons/react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Drawer } from 'vaul';
+import {
+  PitangaErrorBoundary,
+  PitangaSvgFallback,
+} from './PitangaErrorBoundary';
 import { PitangaOnboardingFlow } from './PitangaOnboardingFlow';
 import { PitangaPanelToolCard } from './PitangaPanelTools';
 import { usePitanga } from './PitangaProvider';
@@ -120,13 +124,19 @@ function PitangaPanelContent({
         <div className="flex items-center gap-2.5 min-w-0">
           {showCompactAvatar && (
             <div className="w-[52px] h-[52px] shrink-0 -my-1 flex items-center justify-center">
-              <Suspense fallback={<PitangaFallbackCircle size={46} />}>
-                <LazyPitanga3D
-                  state={state}
-                  collarColor={collarColor}
-                  size={52}
-                />
-              </Suspense>
+              <PitangaErrorBoundary size={52} collarColor={collarColor} state={state}>
+                <Suspense
+                  fallback={
+                    <PitangaSvgFallback size={52} collarColor={collarColor} state={state} />
+                  }
+                >
+                  <LazyPitanga3D
+                    state={state}
+                    collarColor={collarColor}
+                    size={52}
+                  />
+                </Suspense>
+              </PitangaErrorBoundary>
             </div>
           )}
           <div className="min-w-0">
@@ -274,8 +284,10 @@ export function PitangaDock() {
     collarColor,
     isVisible,
     hasBottomNav,
+    routeRole,
     isOpen,
     isSleeping,
+    pendingCount,
     bubbleVisible,
     bubbleText,
     openChat,
@@ -286,6 +298,9 @@ export function PitangaDock() {
 
   const isDesktop = useIsDesktop();
   const [hydrated, setHydrated] = useState(false);
+  const [landingRevealed, setLandingRevealed] = useState(() =>
+    typeof window !== 'undefined' ? window.scrollY > 140 : false
+  );
 
   // Defer 3D chunk hydration slightly after initial paint for zero FCP impact
   useEffect(() => {
@@ -293,7 +308,30 @@ export function PitangaDock() {
     return () => window.clearTimeout(id);
   }, []);
 
+  // On landing (/), wait until scrollY > 140 so the first mobile fold stays 100% clear
+  useEffect(() => {
+    if (routeRole !== 'landing') {
+      setLandingRevealed(true);
+      return;
+    }
+
+    const syncScroll = () => {
+      if (window.scrollY > 140) {
+        setLandingRevealed(true);
+      } else if (!isOpen) {
+        setLandingRevealed(false);
+      }
+    };
+
+    syncScroll();
+    window.addEventListener('scroll', syncScroll, { passive: true });
+    return () => window.removeEventListener('scroll', syncScroll);
+  }, [routeRole, isOpen]);
+
   if (!isVisible) return null;
+
+  const showDockOnRoute = routeRole !== 'landing' || landingRevealed || isOpen;
+  if (!showDockOnRoute) return null;
 
   const dockSize = isDesktop ? 88 : 68;
   const bottomOffsetClass = hasBottomNav
@@ -388,7 +426,12 @@ export function PitangaDock() {
         </AnimatePresence>
 
         {showDockCanvas && (
-          <div className="pointer-events-auto relative">
+          <motion.div
+            initial={{ opacity: 0, y: 10, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            className="pointer-events-auto relative flex flex-col items-center"
+          >
             <button
               type="button"
               onClick={() => {
@@ -408,32 +451,73 @@ export function PitangaDock() {
                     : 'Abrir assistente Pitanga'
               }
               aria-expanded={isOpen}
-              style={{ width: dockSize, height: dockSize }}
-              className="relative rounded-full bg-transparent flex items-center justify-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C92A4F] transition-transform active:scale-95"
+              className="group relative flex flex-col items-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C92A4F] rounded-2xl transition-transform active:scale-95"
             >
-              {hydrated ? (
-                <Suspense fallback={<PitangaFallbackCircle size={dockSize} />}>
-                  <LazyPitanga3D
-                    state={state}
-                    collarColor={collarColor}
-                    size={dockSize}
-                    className="pointer-events-none"
-                  />
-                </Suspense>
-              ) : (
-                <PitangaFallbackCircle size={dockSize} />
-              )}
-
-              {isSleeping && (
+              <span
+                style={{ width: dockSize, height: dockSize }}
+                className="relative flex items-center justify-center drop-shadow-[0_10px_14px_rgba(31,23,20,0.16)]"
+              >
                 <span
                   aria-hidden="true"
-                  className="absolute -top-0.5 right-0.5 px-1.5 py-0.5 rounded-md bg-[#FEFCF9] border border-[#1F1714]/[0.12] text-[10px] font-semibold text-[#61554E] leading-none"
+                  className="pointer-events-none absolute bottom-1 inset-x-3 h-3 rounded-full bg-[#1F1714]/[0.14] blur-[5px]"
+                />
+                {hydrated ? (
+                  <PitangaErrorBoundary
+                    size={dockSize}
+                    collarColor={collarColor}
+                    state={state}
+                  >
+                    <Suspense
+                      fallback={
+                        <PitangaSvgFallback
+                          size={dockSize}
+                          collarColor={collarColor}
+                          state={state}
+                        />
+                      }
+                    >
+                      <LazyPitanga3D
+                        state={state}
+                        collarColor={collarColor}
+                        size={dockSize}
+                        className="pointer-events-none"
+                      />
+                    </Suspense>
+                  </PitangaErrorBoundary>
+                ) : (
+                  <PitangaFallbackCircle size={dockSize} />
+                )}
+
+                {isSleeping && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -top-0.5 right-0.5 px-1.5 py-0.5 rounded-md bg-[#FEFCF9] border border-[#1F1714]/[0.12] text-[10px] font-semibold text-[#61554E] leading-none"
+                  >
+                    zzz
+                  </span>
+                )}
+
+                {!isSleeping && !isOpen && routeRole === 'panel' && pendingCount > 0 && (
+                  <span
+                    data-testid="pitanga-pending-badge"
+                    aria-label={`${pendingCount} pendências aguardando`}
+                    className="absolute top-0.5 right-0.5 min-w-[20px] h-5 px-1.5 rounded-full bg-[#C92A4F] text-[#FEFCF9] border-2 border-[#FEFCF9] text-[10px] font-bold tabular-nums inline-flex items-center justify-center shadow-sm"
+                  >
+                    {pendingCount}
+                  </span>
+                )}
+              </span>
+
+              {!isOpen && (
+                <span
+                  data-testid="pitanga-help-badge"
+                  className="-mt-1.5 px-2.5 py-0.5 rounded-full bg-[#FEFCF9] border border-[#1F1714]/[0.12] shadow-[0_4px_12px_-4px_rgba(31,23,20,0.18)] text-[10px] font-semibold tracking-[0.01em] text-[#1F1714] group-hover:border-[#C92A4F]/45 group-hover:text-[#C92A4F] transition-colors leading-tight"
                 >
-                  zzz
+                  {isSleeping ? 'Acordar' : 'Ajuda'}
                 </span>
               )}
             </button>
-          </div>
+          </motion.div>
         )}
       </div>
     </>

@@ -50,6 +50,7 @@ interface PitangaContextValue {
   mode: PitangaViewMode;
   isSleeping: boolean;
   isThinking: boolean;
+  pendingCount: number;
   bubbleVisible: boolean;
   bubbleText: string;
   messages: PitangaMessage[];
@@ -230,9 +231,15 @@ export function PitangaProvider({ children }: { children: ReactNode }) {
     }
   }, [routeConfig.role, search, cloudSynced, products.length, onboardingKeySuffix]);
 
-  // Contextual bubble timing: on landing wait for scroll + 2s; on other routes gentle delay
+  // Contextual bubble timing: skip when showBubbleDelayMs is null; on landing wait for scroll + 2s
   useEffect(() => {
-    if (!routeConfig.visible || isSleeping || isOpen || bubbleDismissedRef.current) {
+    if (
+      !routeConfig.visible ||
+      routeConfig.showBubbleDelayMs === null ||
+      isSleeping ||
+      isOpen ||
+      bubbleDismissedRef.current
+    ) {
       return;
     }
 
@@ -256,7 +263,7 @@ export function PitangaProvider({ children }: { children: ReactNode }) {
     }
 
     const onScroll = () => {
-      if (!scrollArmed && window.scrollY > 80) {
+      if (!scrollArmed && window.scrollY > 140) {
         scrollArmed = true;
         scheduleReveal();
         return;
@@ -568,6 +575,7 @@ export function PitangaProvider({ children }: { children: ReactNode }) {
       mode,
       isSleeping,
       isThinking,
+      pendingCount: liveContext.pendingCount,
       bubbleVisible: bubbleVisible && !isOpen && !isSleeping,
       bubbleText: customBubbleText ?? routeConfig.bubbleText,
       messages: messagesByRole[routeConfig.role] ?? [],
@@ -600,6 +608,7 @@ export function PitangaProvider({ children }: { children: ReactNode }) {
       mode,
       isSleeping,
       isThinking,
+      liveContext.pendingCount,
       bubbleVisible,
       customBubbleText,
       messagesByRole,

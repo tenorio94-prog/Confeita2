@@ -135,9 +135,9 @@ export function resolvePitangaRouteConfig(
       visible: true,
       hasBottomNav: false,
       defaultState: 'curious',
-      showBubbleDelayMs: 1200,
+      showBubbleDelayMs: null,
       requiresScrollForBubble: false,
-      bubbleText: 'Plano grátis para sempre até 10 pedidos/mês, sem cartão.',
+      bubbleText: '',
       greeting:
         'Tô por aqui acompanhando seu cadastro! Se ficar com qualquer dúvida sobre plano, Pix ou como funciona o link da bio, é só perguntar.',
       quickChips: [
@@ -168,7 +168,7 @@ export function resolvePitangaRouteConfig(
     visible: true,
     hasBottomNav: true,
     defaultState: isOvenHot ? 'alert' : 'idle',
-    showBubbleDelayMs: 1400,
+    showBubbleDelayMs: null,
     requiresScrollForBubble: false,
     bubbleText: panelBubble,
     greeting: `Oi! Estou acompanhando a cozinha da ${live.atelierName}. Escolha um atalho abaixo ou me diga o que você precisa fazer agora.`,

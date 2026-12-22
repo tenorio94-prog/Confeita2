@@ -191,7 +191,7 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex-1 min-w-0 flex flex-col pb-24 lg:pb-10">
+      <div className="flex-1 min-w-0 flex flex-col pb-32 lg:pb-28">
         {/* Clean Single-Row Top Bar */}
         <header className="sticky top-0 z-30 bg-[#FEFCF9]/92 backdrop-blur-md border-b border-[#1F1714]/[0.08]">
           <div className="max-w-4xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">

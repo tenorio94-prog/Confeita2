@@ -245,14 +245,17 @@ export function InteractiveStudio({
 
             {/* Atelier Name */}
             <div className="space-y-2">
-              <div className="flex items-baseline justify-between gap-2">
+              <div className="flex flex-col gap-1">
                 <label
                   htmlFor="atelier-name-input"
                   className="text-xs font-semibold text-[#1F1714]"
                 >
                   Nome da sua confeitaria
                 </label>
-                <span className="text-xs text-[#8C7E75] tabular-nums truncate">
+                <span
+                  data-testid="studio-config-url"
+                  className="text-xs text-[#8C7E75] tabular-nums break-all sm:break-normal"
+                >
                   {resolveBrandDomain()}/p/{slug}
                 </span>
               </div>
@@ -391,11 +394,11 @@ export function InteractiveStudio({
                   <span className="w-2.5 h-2.5 rounded-full bg-[#1F1714]/15" />
                 </div>
 
-                <div className="flex-1 min-w-0 max-w-md mx-auto flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFFDF9] border border-[#1F1714]/[0.09] text-xs font-medium text-[#61554E]">
+                <div className="flex-1 min-w-0 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFFDF9] border border-[#1F1714]/[0.09] text-xs font-medium text-[#61554E]">
                   <Lock className="w-3 h-3 text-[#8C7E75] shrink-0" aria-hidden="true" />
                   <span
                     data-testid="preview-url"
-                    className="truncate tabular-nums text-[#1F1714] font-semibold"
+                    className="truncate sm:overflow-visible sm:whitespace-nowrap tabular-nums text-[#1F1714] font-semibold"
                   >
                     {studioMode === 'vitrine'
                       ? `${resolveBrandDomain()}/p/${slug}`

@@ -103,8 +103,8 @@ export function LandingPage() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
               <div className="lg:col-span-6 flex flex-col justify-center space-y-6 py-2">
                 <div>
-                  <span className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-[#F3EDE4] text-[#61554E] border border-[#1F1714]/[0.08] text-xs font-medium">
-                    Cardápio online · Agenda de entregas · Pix no WhatsApp
+                  <span className="inline-flex items-center px-3 py-1.5 rounded-full bg-[#F3EDE4] text-[#61554E] border border-[#1F1714]/[0.08] text-[11px] sm:text-xs font-medium whitespace-nowrap">
+                    Cardápio online · Agenda · Pix no WhatsApp
                   </span>
                 </div>
 
@@ -686,7 +686,7 @@ export function LandingPage() {
       </main>
 
       {/* Quiet Editorial Warm Footer */}
-      <footer className="py-10 border-t border-[#1F1714]/[0.09] bg-[#FAF7F2]">
+      <footer className="pt-10 pb-24 lg:pb-24 border-t border-[#1F1714]/[0.09] bg-[#FAF7F2]">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div className="space-y-1">
             <a
