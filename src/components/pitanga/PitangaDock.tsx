@@ -47,7 +47,7 @@ function useIsDesktop() {
 
 function PitangaFallbackCircle({
   size,
-  collarColor = '#E64825',
+  collarColor = '#E24A24',
   state = 'idle',
 }: {
   size: number;
@@ -130,7 +130,7 @@ function PitangaPanelContent({
       <div className="px-4 py-3 border-b border-[#1F1714]/[0.09] flex items-center justify-between gap-2 shrink-0 bg-[#FEFCF9]">
         <div className="flex items-center gap-2.5 min-w-0">
           {showCompactAvatar && (
-            <div className="w-[50px] h-[50px] shrink-0 -my-1 rounded-full bg-[#FEFCF9] border border-[#1F1714]/[0.09] flex items-center justify-center overflow-hidden">
+            <div className="w-[50px] h-[50px] shrink-0 -my-1 rounded-full bg-[radial-gradient(circle_at_50%_42%,#FAF6F0_0%,#EDE5DA_100%)] border border-[#1F1714]/[0.11] flex items-center justify-center overflow-hidden">
               <PitangaErrorBoundary size={48} collarColor={collarColor} state={state}>
                 <Suspense
                   fallback={
@@ -305,6 +305,7 @@ export function PitangaDock() {
 
   const isDesktop = useIsDesktop();
   const [hydrated, setHydrated] = useState(false);
+  const [dockHovered, setDockHovered] = useState(false);
   const [landingRevealed, setLandingRevealed] = useState(() =>
     typeof window !== 'undefined' ? window.scrollY > 140 : false
   );
@@ -340,8 +341,8 @@ export function PitangaDock() {
   const showDockOnRoute = routeRole !== 'landing' || landingRevealed || isOpen;
   if (!showDockOnRoute) return null;
 
-  const dockSize = isDesktop ? 76 : 64;
-  const mascotRenderSize = isDesktop ? 68 : 56;
+  const dockSize = isDesktop ? 82 : 68;
+  const mascotRenderSize = isDesktop ? 76 : 62;
   const bottomOffsetClass = hasBottomNav
     ? 'bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-5'
     : 'bottom-[calc(1rem+env(safe-area-inset-bottom))] md:bottom-5';
@@ -362,7 +363,7 @@ export function PitangaDock() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.97 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed right-5 bottom-[114px] z-40 w-[392px] h-auto max-h-[75vh] rounded-2xl bg-[#FEFCF9] border border-[#1F1714]/[0.11] shadow-[0_18px_48px_-20px_rgba(31,23,20,0.22)] overflow-hidden flex flex-col justify-start"
+            className="fixed right-5 bottom-[120px] z-40 w-[392px] h-auto max-h-[75vh] rounded-2xl bg-[#FEFCF9] border border-[#1F1714]/[0.11] shadow-[0_18px_48px_-20px_rgba(31,23,20,0.22)] overflow-hidden flex flex-col justify-start"
           >
             <PitangaPanelContent />
           </motion.aside>
@@ -442,6 +443,8 @@ export function PitangaDock() {
           >
             <button
               type="button"
+              onMouseEnter={() => setDockHovered(true)}
+              onMouseLeave={() => setDockHovered(false)}
               onClick={() => {
                 if (isSleeping) {
                   wakeUp();
@@ -461,10 +464,10 @@ export function PitangaDock() {
               aria-expanded={isOpen}
               className="group relative flex flex-col items-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-2 rounded-full transition-transform active:scale-95"
             >
-              {/* Standardized tactile warm-porcelain medallion across all routes & states */}
+              {/* Standardized tactile warm-porcelain medallion with subtle studio radial backdrop so ivory wool pops */}
               <span
                 style={{ width: dockSize, height: dockSize }}
-                className="relative rounded-full bg-[#FEFCF9]/95 border border-[#1F1714]/[0.11] shadow-[0_10px_24px_-10px_rgba(31,23,20,0.22)] flex items-center justify-center transition-colors group-hover:border-[#1F1714]/25"
+                className="relative rounded-full bg-[radial-gradient(circle_at_50%_42%,#FAF6F0_0%,#EDE5DA_100%)] border border-[#1F1714]/[0.12] shadow-[0_12px_26px_-10px_rgba(31,23,20,0.24)] flex items-center justify-center transition-colors group-hover:border-[#1F1714]/25"
               >
                 {hydrated ? (
                   <PitangaErrorBoundary
@@ -485,6 +488,7 @@ export function PitangaDock() {
                         state={state}
                         collarColor={collarColor}
                         size={mascotRenderSize}
+                        hovered={dockHovered}
                         className="pointer-events-none"
                       />
                     </Suspense>

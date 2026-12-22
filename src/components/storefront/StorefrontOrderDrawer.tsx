@@ -50,6 +50,10 @@ interface StorefrontOrderDrawerProps {
   product: StoreProduct | null;
   profile: AtelierProfile;
   orders: AppOrder[];
+  remoteStorefront?: {
+    slug: string;
+    ownerId: string;
+  };
   onClose: () => void;
 }
 
@@ -57,6 +61,7 @@ export function StorefrontOrderDrawer({
   product,
   profile,
   orders,
+  remoteStorefront,
   onClose,
 }: StorefrontOrderDrawerProps) {
   const { todayIso, createOrder, showToast } = useConfeitaStore();
@@ -169,25 +174,28 @@ export function StorefrontOrderDrawer({
     }
 
     setFormError('');
-    const created = createOrder({
-      source: 'link',
-      customerName: customerName.trim(),
-      phone: phone.trim(),
-      productId: product.id,
-      productName: product.name,
-      sizeLabel: chosenSize?.label ?? 'Tamanho padrão',
-      batter: batter || undefined,
-      filling: filling || undefined,
-      extras: selectedExtras.length > 0 ? selectedExtras : undefined,
-      deliveryDate,
-      time,
-      fulfillment,
-      address: fulfillment === 'Entrega' ? address.trim() : undefined,
-      totalCents,
-      depositPercent: profile.depositPercent,
-      status: 'Solicitado',
-      notes: notes.trim(),
-    });
+    const created = createOrder(
+      {
+        source: 'link',
+        customerName: customerName.trim(),
+        phone: phone.trim(),
+        productId: product.id,
+        productName: product.name,
+        sizeLabel: chosenSize?.label ?? 'Tamanho padrão',
+        batter: batter || undefined,
+        filling: filling || undefined,
+        extras: selectedExtras.length > 0 ? selectedExtras : undefined,
+        deliveryDate,
+        time,
+        fulfillment,
+        address: fulfillment === 'Entrega' ? address.trim() : undefined,
+        totalCents,
+        depositPercent: profile.depositPercent,
+        status: 'Solicitado',
+        notes: notes.trim(),
+      },
+      remoteStorefront
+    );
 
     setConfirmedOrder(created);
     showToast(`Pedido ${created.code} enviado para ${profile.atelierName}!`);

@@ -11,7 +11,7 @@ interface PitangaSvgFallbackProps {
 
 export function PitangaSvgFallback({
   size = 88,
-  collarColor = '#C63B19',
+  collarColor = '#E24A24',
   state = 'idle',
   className = '',
   onClick,
@@ -34,71 +34,71 @@ export function PitangaSvgFallback({
         aria-hidden="true"
       >
         <defs>
-          <radialGradient id="pitangaCream" cx="38%" cy="32%" r="68%">
-            <stop offset="0%" stopColor="#FFFDF8" />
-            <stop offset="68%" stopColor="#F6ECDC" />
-            <stop offset="100%" stopColor="#E4D4BE" />
+          <radialGradient id="pitangaWool" cx="40%" cy="32%" r="68%">
+            <stop offset="0%" stopColor="#FCFBF8" />
+            <stop offset="68%" stopColor="#F2EDE4" />
+            <stop offset="100%" stopColor="#DDD5C8" />
           </radialGradient>
         </defs>
-        {/* Subtle contact shadow */}
-        <ellipse cx="50" cy="88" rx="22" ry="5" fill="#1F1714" fillOpacity="0.14" />
-        {/* Warm cream meringue swirl silhouette */}
+        {/* Grounded soft studio contact shadow */}
+        <ellipse cx="50" cy="89" rx="23" ry="5" fill="#1F1714" fillOpacity="0.16" />
+        {/* Chubby scalloped warm-ivory wool silhouette curling gracefully right */}
         <path
-          d="M52 14C59 19 64 27 61 34C69 39 75 50 75 63C75 76 64 84 50 84C36 84 25 76 25 63C25 49 32 38 41 31C46 26 48 19 52 14Z"
-          fill="url(#pitangaCream)"
-          stroke="#D7C4AC"
-          strokeWidth="1.5"
+          d="M67 14C56 17 47 24 41 32C30 37 21 48 21 63C21 77 33 86 50 86C67 86 79 77 79 63C79 51 72 41 64 35C69 28 74 19 67 14Z"
+          fill="url(#pitangaWool)"
+          stroke="#CFC7BA"
+          strokeWidth="1.4"
         />
-        {/* Subtle scalloped vertical highlight */}
+        {/* Subtle scalloped side highlight */}
         <path
-          d="M44 34C38 44 35 55 36 68"
+          d="M36 42C30 50 28 58 29 66"
           stroke="#FFFFFF"
-          strokeOpacity="0.65"
-          strokeWidth="2.5"
+          strokeOpacity="0.72"
+          strokeWidth="2.4"
           strokeLinecap="round"
         />
-        {/* Signature collar band */}
+        {/* Thick plush vermilion-coral collar band with visible ivory base underneath */}
         <path
-          d="M27 67C34 71.5 42 73 50 73C58 73 66 71.5 73 67L71.5 74.5C65 78.5 57.5 80 50 80C42.5 80 35 78.5 28.5 74.5L27 67Z"
+          d="M22.5 64.5C31.5 69.5 40.5 71.5 50 71.5C59.5 71.5 68.5 69.5 77.5 64.5L75.8 74.2C67.2 79 58.6 81 50 81C41.4 81 32.8 79 24.2 74.2L22.5 64.5Z"
           fill={collarColor}
         />
-        {/* Eyes by state */}
+        {/* Iconic minimalist eyes (no mouth) */}
         {state === 'celebrating' ? (
           <>
             <path
-              d="M37 58C38.5 54 43 54 44.5 58"
-              stroke="#151110"
-              strokeWidth="2.6"
+              d="M36.5 56C38.2 51.2 43.2 51.2 44.8 56"
+              stroke="#14100E"
+              strokeWidth="2.5"
               strokeLinecap="round"
             />
             <path
-              d="M55.5 58C57 54 61.5 54 63 58"
-              stroke="#151110"
-              strokeWidth="2.6"
+              d="M55.2 56C56.8 51.2 61.8 51.2 63.5 56"
+              stroke="#14100E"
+              strokeWidth="2.5"
               strokeLinecap="round"
             />
           </>
         ) : state === 'sleeping' ? (
           <>
             <path
-              d="M37 56C38.5 59.5 43 59.5 44.5 56"
-              stroke="#151110"
-              strokeWidth="2.5"
+              d="M36.5 54C38.2 58.2 43.2 58.2 44.8 54"
+              stroke="#14100E"
+              strokeWidth="2.4"
               strokeLinecap="round"
             />
             <path
-              d="M55.5 56C57 59.5 61.5 59.5 63 56"
-              stroke="#151110"
-              strokeWidth="2.5"
+              d="M55.2 54C56.8 58.2 61.8 58.2 63.5 54"
+              stroke="#14100E"
+              strokeWidth="2.4"
               strokeLinecap="round"
             />
           </>
         ) : (
           <>
-            <rect x="38" y="51" width="5.5" height="10" rx="2.75" fill="#151110" />
-            <circle cx="39.8" cy="54" r="1.1" fill="#FFFFFF" />
-            <rect x="56.5" y="51" width="5.5" height="10" rx="2.75" fill="#151110" />
-            <circle cx="58.3" cy="54" r="1.1" fill="#FFFFFF" />
+            <rect x="37" y="47.5" width="6.4" height="13.5" rx="3.2" fill="#0D0A09" />
+            <rect x="38.6" y="50.5" width="1.6" height="6.2" rx="0.8" fill="#FFFFFF" />
+            <rect x="56.6" y="47.5" width="6.4" height="13.5" rx="3.2" fill="#0D0A09" />
+            <rect x="58.2" y="50.5" width="1.6" height="6.2" rx="0.8" fill="#FFFFFF" />
           </>
         )}
       </svg>

@@ -30,10 +30,10 @@ export interface PitangaLiveContext {
   tone: 'carinhoso' | 'direto';
 }
 
-export const PITANGA_DEFAULT_COLLAR = '#C63B19';
+export const PITANGA_DEFAULT_COLLAR = '#E24A24';
 
 export const PITANGA_COLLAR_PALETTE: Record<string, string> = {
-  terracota: '#C63B19',
+  terracota: '#E24A24',
   framboesa: '#C92A4F',
   morango: '#C92A4F',
   'azul-louca': '#2E5A88',

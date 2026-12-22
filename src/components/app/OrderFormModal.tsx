@@ -1,5 +1,12 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { AlertTriangle, Check, ChevronLeft, ChevronRight, Flame, X } from 'lucide-react';
+import {
+  CaretLeft as ChevronLeft,
+  CaretRight as ChevronRight,
+  Check,
+  Flame,
+  Warning as AlertTriangle,
+  X,
+} from '@phosphor-icons/react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useConfeitaStore } from '../../store/confeitaStore';
 import {

@@ -13,8 +13,8 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function isVerifiedUser() {
-      return isSignedIn() && request.auth.token.email_verified == true;
+    function isAuthenticatedBaker() {
+      return isSignedIn() && request.auth.token.firebase.sign_in_provider != 'anonymous';
     }
 
     function isValidId(id) {
@@ -182,15 +182,15 @@ service cloud.firestore {
 
     // 1. Private Baker Account (Strict Owner PII Isolation)
     match /users/{userId} {
-      allow get: if isVerifiedUser() && isValidId(userId) && userId == request.auth.uid;
+      allow get: if isAuthenticatedBaker() && isValidId(userId) && userId == request.auth.uid;
       allow list: if false;
-      allow create: if isVerifiedUser()
+      allow create: if isAuthenticatedBaker()
         && isValidId(userId)
         && userId == request.auth.uid
         && isValidUserAccount(incoming())
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
-      allow update: if isVerifiedUser()
+      allow update: if isAuthenticatedBaker()
         && isValidId(userId)
         && userId == request.auth.uid
         && isValidUserAccount(incoming())
@@ -206,13 +206,13 @@ service cloud.firestore {
     // 2. Public Storefronts (Single-doc public get by slug; owner-scoped list/write)
     match /storefronts/{slug} {
       allow get: if isValidSlug(slug);
-      allow list: if isVerifiedUser() && resource.data.ownerId == request.auth.uid;
-      allow create: if isVerifiedUser()
+      allow list: if isAuthenticatedBaker() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticatedBaker()
         && isValidSlug(slug)
         && isValidStorefront(incoming(), slug)
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
-      allow update: if isVerifiedUser()
+      allow update: if isAuthenticatedBaker()
         && isValidSlug(slug)
         && isValidStorefront(incoming(), slug)
         && existing().ownerId == request.auth.uid
@@ -225,24 +225,24 @@ service cloud.firestore {
           'paletteId', 'depositPercent', 'minLeadHours', 'dailyLimit',
           'closedWeekdays', 'blockedDates', 'updatedAt'
         ]);
-      allow delete: if isVerifiedUser()
+      allow delete: if isAuthenticatedBaker()
         && isValidSlug(slug)
         && existing().ownerId == request.auth.uid;
 
       // 3. Catalog Products (Master Gate to parent storefront)
       match /products/{productId} {
         allow get: if isValidSlug(slug) && isValidId(productId)
-          && (existing().active == true || (isVerifiedUser() && existing().ownerId == request.auth.uid));
+          && (existing().active == true || (isAuthenticatedBaker() && existing().ownerId == request.auth.uid));
         allow list: if isValidSlug(slug)
-          && (resource.data.active == true || (isVerifiedUser() && resource.data.ownerId == request.auth.uid));
-        allow create: if isVerifiedUser()
+          && (resource.data.active == true || (isAuthenticatedBaker() && resource.data.ownerId == request.auth.uid));
+        allow create: if isAuthenticatedBaker()
           && isValidSlug(slug)
           && isValidId(productId)
           && isValidProduct(incoming())
           && incoming().createdAt == request.time
           && incoming().updatedAt == request.time
           && isStorefrontOwner(slug);
-        allow update: if isVerifiedUser()
+        allow update: if isAuthenticatedBaker()
           && isValidSlug(slug)
           && isValidId(productId)
           && isValidProduct(incoming())
@@ -255,7 +255,7 @@ service cloud.firestore {
             'alt', 'active', 'sizes', 'batters', 'fillings', 'updatedAt'
           ])
           && isStorefrontOwner(slug);
-        allow delete: if isVerifiedUser()
+        allow delete: if isAuthenticatedBaker()
           && isValidSlug(slug)
           && isValidId(productId)
           && existing().ownerId == request.auth.uid
@@ -264,14 +264,18 @@ service cloud.firestore {
 
       // 4. Orders (Master Gate + Tiered Baker/Customer Access + Terminal State Lock)
       match /orders/{orderId} {
-        allow get: if isVerifiedUser()
-          && isValidSlug(slug)
+        allow get: if isValidSlug(slug)
           && isValidId(orderId)
-          && (existing().ownerId == request.auth.uid || existing().customerUid == request.auth.uid);
-        allow list: if isVerifiedUser()
-          && isValidSlug(slug)
-          && (resource.data.ownerId == request.auth.uid || resource.data.customerUid == request.auth.uid);
-        allow create: if isVerifiedUser()
+          && (
+            (isAuthenticatedBaker() && existing().ownerId == request.auth.uid)
+            || (isSignedIn() && existing().customerUid == request.auth.uid)
+          );
+        allow list: if isValidSlug(slug)
+          && (
+            (isAuthenticatedBaker() && resource.data.ownerId == request.auth.uid)
+            || (isSignedIn() && resource.data.customerUid == request.auth.uid)
+          );
+        allow create: if isSignedIn()
           && isValidSlug(slug)
           && isValidId(orderId)
           && isValidOrder(incoming())
@@ -280,10 +284,14 @@ service cloud.firestore {
           && storefrontExists(slug)
           && incoming().ownerId == getStorefront(slug).data.ownerId
           && (
-            // Tier 1: Baker creating manual order
-            (incoming().ownerId == request.auth.uid && incoming().customerUid == request.auth.uid)
+            // Tier 1: Authenticated baker creating manual order
+            (
+              isAuthenticatedBaker()
+              && incoming().ownerId == request.auth.uid
+              && incoming().customerUid == request.auth.uid
+            )
             ||
-            // Tier 2: Verified customer creating link order (must start Solicitado with zero confirmed paid)
+            // Tier 2: Signed-in customer (including Anonymous Auth) creating link order
             (
               incoming().source == 'link'
               && incoming().customerUid == request.auth.uid
@@ -292,7 +300,7 @@ service cloud.firestore {
               && incoming().reportedPaidCents == 0
             )
           );
-        allow update: if isVerifiedUser()
+        allow update: if isSignedIn()
           && isValidSlug(slug)
           && isValidId(orderId)
           && isValidOrder(incoming())
@@ -305,9 +313,10 @@ service cloud.firestore {
           && existing().status != 'Entregue'
           && existing().status != 'Cancelado'
           && (
-            // Tier 1 Action A: Baker updates status / payments / order details
+            // Tier 1 Action A: Authenticated baker updates status / payments / order details
             (
-              existing().ownerId == request.auth.uid
+              isAuthenticatedBaker()
+              && existing().ownerId == request.auth.uid
               && isStorefrontOwner(slug)
               && incoming().diff(existing()).affectedKeys().hasOnly([
                 'customerName', 'phone', 'productId', 'productName', 'sizeLabel',
@@ -317,7 +326,7 @@ service cloud.firestore {
               ])
             )
             ||
-            // Tier 2 Action B: Customer reports Pix payment ("Já fiz o Pix")
+            // Tier 2 Action B: Customer (including Anonymous Auth) reports Pix payment ("Já fiz o Pix")
             (
               existing().customerUid == request.auth.uid
               && incoming().diff(existing()).affectedKeys().hasOnly([

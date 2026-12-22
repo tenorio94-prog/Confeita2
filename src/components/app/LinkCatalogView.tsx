@@ -1,16 +1,16 @@
 import { useState, type FormEvent } from 'react';
 import {
+  ArrowSquareOut as ExternalLink,
   Check,
   Copy,
   Eye,
-  EyeOff,
-  ExternalLink,
-  Pencil,
+  EyeSlash as EyeOff,
+  PencilSimple as Pencil,
   Plus,
-  Share2,
-  Trash2,
+  ShareNetwork as Share2,
+  Trash as Trash2,
   X,
-} from 'lucide-react';
+} from '@phosphor-icons/react';
 import { AnimatePresence, motion } from 'motion/react';
 import { IMAGES, STORE_PALETTES } from '../../data/confeitaData';
 import { useConfeitaStore } from '../../store/confeitaStore';

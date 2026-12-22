@@ -31,8 +31,10 @@ test('every collection in firebase-blueprint.json has an explicit match block in
 });
 
 test('Dirty Dozen security invariants are explicitly enforced in firestore.rules', () => {
-  // 1. Verified email gate
-  assert.match(rulesSource, /request\.auth\.token\.email_verified == true/);
+  // 1. Authenticated non-anonymous baker gate (works immediately for Email/Password + Google)
+  assert.match(rulesSource, /function isAuthenticatedBaker\(\)/);
+  assert.match(rulesSource, /request\.auth\.token\.firebase\.sign_in_provider != 'anonymous'/);
+  assert.doesNotMatch(rulesSource, /email_verified == true/);
   // 2. Strict ID poisoning regex
   assert.match(rulesSource, /id\.matches\('\^\[a-zA-Z0-9_\\\\-\]\+\$'\)/);
   // 3. Server timestamp enforcement
@@ -43,14 +45,19 @@ test('Dirty Dozen security invariants are explicitly enforced in firestore.rules
   // 5. Terminal state locking on orders
   assert.match(rulesSource, /existing\(\)\.status != 'Entregue'/);
   assert.match(rulesSource, /existing\(\)\.status != 'Cancelado'/);
-  // 6. Tier 2 customer update strictly limited to reportedPaidCents + updatedAt
+  // 6. Tier 2 public customer link order creation & Pix reporting
+  assert.match(rulesSource, /incoming\(\)\.source == 'link'/);
+  assert.match(rulesSource, /incoming\(\)\.customerUid == request\.auth\.uid/);
+  assert.match(rulesSource, /incoming\(\)\.status == 'Solicitado'/);
+  assert.match(rulesSource, /incoming\(\)\.confirmedPaidCents == 0/);
+  assert.match(rulesSource, /incoming\(\)\.reportedPaidCents == 0/);
   assert.match(
     rulesSource,
     /affectedKeys\(\)\.hasOnly\(\[\s*'reportedPaidCents',\s*'updatedAt'\s*\]\)/
   );
-  // 7. No blanket isSignedIn() list queries
+  // 7. No blanket isSignedIn() or isAuthenticatedBaker() list queries
   assert.doesNotMatch(rulesSource, /allow list:\s*if isSignedIn\(\);/);
-  assert.doesNotMatch(rulesSource, /allow list:\s*if isVerifiedUser\(\);/);
+  assert.doesNotMatch(rulesSource, /allow list:\s*if isAuthenticatedBaker\(\);/);
   // 8. Private user listing explicitly forbidden
   assert.match(rulesSource, /match \/users\/\{userId\}[\s\S]*?allow list: if false;/);
 });

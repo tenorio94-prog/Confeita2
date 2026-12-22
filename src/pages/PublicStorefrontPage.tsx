@@ -26,6 +26,7 @@ import { AppLink } from '../utils/router';
 export function PublicStorefrontPage({ slug }: { slug?: string }) {
   const {
     todayIso,
+    cloudSynced,
     profile: localProfile,
     products: localProducts,
     orders,
@@ -38,7 +39,7 @@ export function PublicStorefrontPage({ slug }: { slug?: string }) {
 
   useEffect(() => {
     let cancelled = false;
-    if (!slug || slug === localProfile.slug) {
+    if (!slug || (cloudSynced && slug === localProfile.slug)) {
       setRemoteStore(null);
       return;
     }
@@ -52,7 +53,7 @@ export function PublicStorefrontPage({ slug }: { slug?: string }) {
     return () => {
       cancelled = true;
     };
-  }, [slug, localProfile.slug]);
+  }, [slug, cloudSynced, localProfile.slug]);
 
   const profile = remoteStore
     ? {
@@ -322,6 +323,14 @@ export function PublicStorefrontPage({ slug }: { slug?: string }) {
         product={selectedProduct}
         profile={profile}
         orders={orders}
+        remoteStorefront={
+          remoteStore
+            ? {
+                slug: remoteStore.storefront.slug,
+                ownerId: remoteStore.storefront.ownerId,
+              }
+            : undefined
+        }
         onClose={() => setSelectedProduct(null)}
       />
     </div>

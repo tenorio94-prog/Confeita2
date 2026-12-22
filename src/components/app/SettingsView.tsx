@@ -1,4 +1,8 @@
-import { Download, LogOut, RotateCcw } from 'lucide-react';
+import {
+  ArrowCounterClockwise as RotateCcw,
+  DownloadSimple as Download,
+  SignOut as LogOut,
+} from '@phosphor-icons/react';
 import { useConfeitaStore } from '../../store/confeitaStore';
 import { useRouter } from '../../utils/router';
 

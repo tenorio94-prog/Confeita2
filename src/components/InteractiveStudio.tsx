@@ -1,13 +1,13 @@
 import { useState, type CSSProperties } from 'react';
 import {
-  AlertTriangle,
   ArrowRight,
   Check,
   Copy,
   Flame,
-  Lock,
+  LockSimple as Lock,
+  Warning as AlertTriangle,
   X,
-} from 'lucide-react';
+} from '@phosphor-icons/react';
 import { motion } from 'motion/react';
 import {
   CATALOG_ITEMS,
@@ -326,7 +326,7 @@ export function InteractiveStudio({
                         className="w-6 h-6 rounded-full transition-shadow duration-200 flex items-center justify-center"
                       >
                         {active && (
-                          <Check className="w-3 h-3 text-[#FFFDF9] stroke-[3]" />
+                          <Check className="w-3 h-3 text-[#FFFDF9]" weight="bold" />
                         )}
                       </span>
                       <span className="text-[11px] font-semibold whitespace-nowrap">

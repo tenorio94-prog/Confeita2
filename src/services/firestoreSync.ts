@@ -525,6 +525,51 @@ export async function updateOrderInFirestore(
   }
 }
 
+export async function createPublicOrderInFirestore(
+  ownerId: string,
+  customerUid: string,
+  slug: string,
+  order: AppOrder
+): Promise<boolean> {
+  const safeId = sanitizeSafeId(order.id);
+  try {
+    const payload = buildSanitizedOrderPayload(
+      ownerId,
+      customerUid,
+      {
+        ...order,
+        source: 'link',
+        status: 'Solicitado',
+        payments: [],
+      },
+      true
+    );
+    await setDoc(doc(db, 'storefronts', slug, 'orders', safeId), payload);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function reportOrderPixToFirestore(
+  slug: string,
+  orderId: string,
+  reportedPaidCents: number
+): Promise<boolean> {
+  const safeId = sanitizeSafeId(orderId);
+  const safeAmount = Math.max(0, Math.min(5000000, Math.round(reportedPaidCents)));
+  if (safeAmount <= 0) return false;
+  try {
+    await updateDoc(doc(db, 'storefronts', slug, 'orders', safeId), {
+      reportedPaidCents: safeAmount,
+      updatedAt: serverTimestamp(),
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function seedStarterDocsToFirestore(params: {
   uid: string;
   slug: string;

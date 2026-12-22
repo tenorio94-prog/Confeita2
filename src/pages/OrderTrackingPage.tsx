@@ -1,14 +1,14 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import {
-  AlertTriangle,
   ArrowLeft,
+  ChatCircle as MessageCircle,
   Check,
-  CheckCircle2,
+  CheckCircle as CheckCircle2,
   Copy,
-  MessageCircle,
-  Search,
-  Store,
-} from 'lucide-react';
+  MagnifyingGlass as Search,
+  Storefront as Store,
+  Warning as AlertTriangle,
+} from '@phosphor-icons/react';
 import { useConfeitaStore } from '../store/confeitaStore';
 import {
   buildWhatsAppHref,

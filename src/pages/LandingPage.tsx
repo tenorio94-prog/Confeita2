@@ -1,15 +1,15 @@
 import { useState } from 'react';
 import {
-  AlertTriangle,
   ArrowRight,
-  CalendarOff,
+  CalendarX as CalendarOff,
+  CaretDown as ChevronDown,
+  ChatTeardropDots as MessageSquareDashed,
   Check,
-  ChevronDown,
   Clock,
-  MessageSquareDashed,
-  Mic,
+  Microphone as Mic,
   Wallet,
-} from 'lucide-react';
+  Warning as AlertTriangle,
+} from '@phosphor-icons/react';
 import { motion } from 'motion/react';
 import { InteractiveStudio } from '../components/InteractiveStudio';
 import { ResilientImage } from '../components/ResilientImage';
@@ -192,7 +192,7 @@ export function LandingPage() {
                     </p>
                     <div className="flex items-center justify-between gap-3">
                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#E7F3EE] text-[#1E6B52] text-[11px] font-semibold tabular-nums whitespace-nowrap">
-                        <Check className="w-3 h-3 stroke-[2.5]" aria-hidden="true" />
+                        <Check className="w-3 h-3" weight="bold" aria-hidden="true" />
                         Pix 50% confirmado
                       </span>
                       <span className="text-xs font-bold text-[#1F1714] tabular-nums whitespace-nowrap">
@@ -389,7 +389,7 @@ export function LandingPage() {
                         às 15:00 · Retirada
                       </div>
                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#E7F3EE] text-[#1E6B52] text-[11px] font-semibold tabular-nums">
-                        <Check className="w-3 h-3 stroke-[2.5]" aria-hidden="true" />
+                        <Check className="w-3 h-3" weight="bold" aria-hidden="true" />
                         50% Pix pago
                       </span>
                     </div>
@@ -418,7 +418,8 @@ export function LandingPage() {
                         <span className="w-5 h-5 rounded-full bg-[#E7F3EE] text-[#1E6B52] flex items-center justify-center shrink-0 mt-0.5">
                           <Check
                             aria-hidden="true"
-                            className="w-3 h-3 stroke-[2.6]"
+                            className="w-3 h-3"
+                            weight="bold"
                           />
                         </span>
                         <span>{row.after}</span>
@@ -574,7 +575,8 @@ export function LandingPage() {
                           <li key={feat} className="flex items-start gap-2.5">
                             <Check
                               aria-hidden="true"
-                              className={`w-4 h-4 shrink-0 mt-0.5 stroke-[2.3] ${
+                              weight="bold"
+                              className={`w-4 h-4 shrink-0 mt-0.5 ${
                                 isFeatured ? 'text-[#E7F3EE]' : 'text-[#1E6B52]'
                               }`}
                             />

@@ -11,7 +11,9 @@ import {
 import {
   createUserWithEmailAndPassword,
   onAuthStateChanged,
+  sendEmailVerification,
   sendPasswordResetEmail,
+  signInAnonymously,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
@@ -30,10 +32,12 @@ import {
 } from '../firebase';
 import {
   createOrderInFirestore,
+  createPublicOrderInFirestore,
   deleteProductFromFirestore,
   ensureBakerAccountAndStorefront,
   mapFirestoreOrderToAppOrder,
   mapFirestoreProductToStoreProduct,
+  reportOrderPixToFirestore,
   sanitizeSafeId,
   saveStorefrontPatchToFirestore,
   saveUserPrefsToFirestore,
@@ -56,6 +60,35 @@ import {
 } from '../utils/appEngine';
 
 const STORAGE_KEY = 'confeita_v2_state_v1';
+const PUBLIC_ORDER_TARGETS_KEY = 'confeita_public_order_targets_v1';
+
+export interface PublicOrderTarget {
+  slug: string;
+  ownerId: string;
+}
+
+function loadPublicOrderTargets(): Record<string, PublicOrderTarget> {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = window.localStorage.getItem(PUBLIC_ORDER_TARGETS_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as Record<string, PublicOrderTarget>;
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function persistPublicOrderTarget(orderId: string, target: PublicOrderTarget) {
+  if (typeof window === 'undefined') return;
+  try {
+    const map = loadPublicOrderTargets();
+    map[orderId] = target;
+    window.localStorage.setItem(PUBLIC_ORDER_TARGETS_KEY, JSON.stringify(map));
+  } catch {
+    // Ignore storage errors in restricted environments
+  }
+}
 
 interface PersistedState {
   profile: AtelierProfile;
@@ -345,7 +378,8 @@ export interface ConfeitaStoreContextValue {
   createOrder: (
     draft: Omit<AppOrder, 'id' | 'code' | 'payments' | 'createdAt'> & {
       initialPaidCents?: number;
-    }
+    },
+    targetStorefront?: PublicOrderTarget
   ) => AppOrder;
   updateOrder: (orderId: string, patch: Partial<AppOrder>) => void;
   updateOrderStatus: (orderId: string, status: OrderStatus) => void;
@@ -422,16 +456,18 @@ export function ConfeitaStoreProvider({ children }: { children: ReactNode }) {
     sonnerToast.dismiss();
   }, []);
 
-  // Firebase Auth listener
+  // Firebase Auth listener (anonymous storefront sessions never bootstrap baker state)
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      setFirebaseUser(user);
-      if (!user) {
+      if (!user || user.isAnonymous) {
+        setFirebaseUser(null);
         setCloudSlug(null);
         setCloudSeeded(false);
         setAuthReady(true);
         return;
       }
+
+      setFirebaseUser(user);
 
       try {
         const defaults = buildInitialState().profile;
@@ -573,6 +609,9 @@ export function ConfeitaStoreProvider({ children }: { children: ReactNode }) {
             // Non-blocking profile display name update
           });
         }
+        void sendEmailVerification(credential.user).catch(() => {
+          // Non-blocking verification email dispatch
+        });
         showToast('Conta criada! Bem-vinda ao Confeita.');
         return { ok: true };
       } catch (err) {
@@ -709,7 +748,8 @@ export function ConfeitaStoreProvider({ children }: { children: ReactNode }) {
     (
       draft: Omit<AppOrder, 'id' | 'code' | 'payments' | 'createdAt'> & {
         initialPaidCents?: number;
-      }
+      },
+      targetStorefront?: PublicOrderTarget
     ): AppOrder => {
       const num = stateRef.current.nextOrderNum;
       const code = `#CF-${num}`;
@@ -740,7 +780,13 @@ export function ConfeitaStoreProvider({ children }: { children: ReactNode }) {
         nextOrderNum: num + 1,
       }));
 
-      if (isCloudActive && firebaseUser && cloudSlug) {
+      const isBakerOwnStorefront =
+        isCloudActive &&
+        firebaseUser &&
+        cloudSlug &&
+        (!targetStorefront || targetStorefront.slug === cloudSlug);
+
+      if (isBakerOwnStorefront && firebaseUser && cloudSlug) {
         void createOrderInFirestore(
           firebaseUser.uid,
           firebaseUser.uid,
@@ -750,6 +796,25 @@ export function ConfeitaStoreProvider({ children }: { children: ReactNode }) {
         void saveUserPrefsToFirestore(firebaseUser.uid, {
           nextOrderNum: num + 1,
         });
+      } else if (draft.source === 'link' && targetStorefront?.slug && targetStorefront?.ownerId) {
+        void (async () => {
+          try {
+            const activeCustomer =
+              auth.currentUser ?? (await signInAnonymously(auth)).user;
+            if (!activeCustomer?.uid) return;
+            const saved = await createPublicOrderInFirestore(
+              targetStorefront.ownerId,
+              activeCustomer.uid,
+              targetStorefront.slug,
+              created
+            );
+            if (saved) {
+              persistPublicOrderTarget(created.id, targetStorefront);
+            }
+          } catch {
+            // Silent fallback to local/WhatsApp flow if Anonymous Auth is disabled
+          }
+        })();
       }
 
       return created;
@@ -832,24 +897,29 @@ export function ConfeitaStoreProvider({ children }: { children: ReactNode }) {
   const recordPayment = useCallback(
     (orderId: string, payment: Omit<OrderPayment, 'id' | 'createdAt'>) => {
       const payId = `pay-${Date.now()}`;
-      let updatedOrder: AppOrder | null = null;
+      const newPayment: OrderPayment = {
+        ...payment,
+        id: payId,
+        createdAt: new Date().toISOString(),
+      };
+      const existing = stateRef.current.orders.find((o) => o.id === orderId) ?? null;
+      const updatedOrder: AppOrder | null = existing
+        ? {
+            ...existing,
+            payments: [...existing.payments, newPayment],
+          }
+        : null;
+
       setState((prev) => ({
         ...prev,
-        orders: prev.orders.map((o) => {
-          if (o.id !== orderId) return o;
-          updatedOrder = {
-            ...o,
-            payments: [
-              ...o.payments,
-              {
-                ...payment,
-                id: payId,
-                createdAt: new Date().toISOString(),
-              },
-            ],
-          };
-          return updatedOrder;
-        }),
+        orders: prev.orders.map((o) =>
+          o.id === orderId
+            ? {
+                ...o,
+                payments: [...o.payments, newPayment],
+              }
+            : o
+        ),
       }));
 
       if (isCloudActive && firebaseUser && cloudSlug && updatedOrder) {
@@ -859,6 +929,17 @@ export function ConfeitaStoreProvider({ children }: { children: ReactNode }) {
           cloudSlug,
           updatedOrder
         );
+      } else if (payment.status === 'Informado' && updatedOrder) {
+        const target = loadPublicOrderTargets()[orderId];
+        if (target?.slug) {
+          const totalReportedCents = Math.min(
+            updatedOrder.totalCents,
+            updatedOrder.payments
+              .filter((p) => p.status === 'Informado')
+              .reduce((sum, p) => sum + Math.round(p.amountCents), 0)
+          );
+          void reportOrderPixToFirestore(target.slug, orderId, totalReportedCents);
+        }
       }
 
       if (payment.status === 'Conferido') {

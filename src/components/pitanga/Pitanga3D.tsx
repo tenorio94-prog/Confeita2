@@ -1,6 +1,13 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import {
+  computePitangaSquashScale,
+  evalPitangaSurface,
+  resolvePitangaEyeMode,
+  sampleFrontFacePoint,
+} from './pitangaGeometry';
 
 export type PitangaState = 'idle' | 'curious' | 'thinking' | 'celebrating' | 'alert' | 'sleeping';
 
@@ -8,102 +15,211 @@ interface Pitanga3DProps {
   state?: PitangaState;
   collarColor?: string;
   size?: number;
+  hovered?: boolean;
   className?: string;
   onClick?: () => void;
 }
 
-function createPixarMatCap(hiHex: string, midHex: string, shadowHex: string, rimHex: string) {
-  const size = 256;
+let cachedSoftwareGl: boolean | null = null;
+function detectSoftwareWebGL(): boolean {
+  if (cachedSoftwareGl !== null) return cachedSoftwareGl;
+  try {
+    const probe = document.createElement('canvas');
+    const gl = probe.getContext('webgl2') || probe.getContext('webgl');
+    if (!gl) {
+      cachedSoftwareGl = true;
+      return true;
+    }
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
+    const gpu = String(gl.getParameter(param) || '');
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    cachedSoftwareGl = /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
+    return cachedSoftwareGl;
+  } catch {
+    cachedSoftwareGl = true;
+    return true;
+  }
+}
+
+/**
+ * Generates deterministic tileable felted-wool plush textures calibrated so
+ * directional studio light sculpts the 6 meringue flutes without clipping to flat white.
+ */
+function createFeltedWoolTextures(anisotropy: number) {
+  const dim = 256;
+  const colorCanvas = document.createElement('canvas');
+  colorCanvas.width = dim;
+  colorCanvas.height = dim;
+  const cCtx = colorCanvas.getContext('2d');
+
+  const bumpCanvas = document.createElement('canvas');
+  bumpCanvas.width = dim;
+  bumpCanvas.height = dim;
+  const bCtx = bumpCanvas.getContext('2d');
+
+  let seed = 94217;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+
+  if (cCtx && bCtx) {
+    // Rich warm-ivory wool base (#ECE6DB) so highlights stay luminous without washing out flutes
+    cCtx.fillStyle = '#ECE6DB';
+    cCtx.fillRect(0, 0, dim, dim);
+
+    bCtx.fillStyle = '#808080';
+    bCtx.fillRect(0, 0, dim, dim);
+
+    // Subtle cloudy wool-fleece mottling (seamless wrap)
+    for (let i = 0; i < 180; i++) {
+      const x = rand() * dim;
+      const y = rand() * dim;
+      const r = 7 + rand() * 16;
+      const warm = rand() > 0.5;
+      const cAlpha = 0.045 + rand() * 0.05;
+      const bVal = Math.round(104 + rand() * 48);
+
+      for (const ox of [-dim, 0, dim]) {
+        for (const oy of [-dim, 0, dim]) {
+          const cx = x + ox;
+          const cy = y + oy;
+          if (cx + r < 0 || cx - r > dim || cy + r < 0 || cy - r > dim) continue;
+
+          cCtx.fillStyle = warm
+            ? `rgba(255, 252, 245, ${cAlpha})`
+            : `rgba(196, 186, 172, ${cAlpha})`;
+          cCtx.beginPath();
+          cCtx.arc(cx, cy, r, 0, Math.PI * 2);
+          cCtx.fill();
+
+          bCtx.fillStyle = `rgba(${bVal}, ${bVal}, ${bVal}, 0.25)`;
+          bCtx.beginPath();
+          bCtx.arc(cx, cy, r * 0.72, 0, Math.PI * 2);
+          bCtx.fill();
+        }
+      }
+    }
+
+    // Fine felted wool micro-fibers
+    cCtx.lineCap = 'round';
+    bCtx.lineCap = 'round';
+    for (let i = 0; i < 1600; i++) {
+      const x = rand() * dim;
+      const y = rand() * dim;
+      const len = 3 + rand() * 8;
+      const ang = rand() * Math.PI * 2;
+      const dx = Math.cos(ang) * len;
+      const dy = Math.sin(ang) * len;
+      const bright = rand() > 0.48;
+      const bLum = bright ? 174 + Math.round(rand() * 62) : 54 + Math.round(rand() * 52);
+
+      for (const ox of [-dim, 0, dim]) {
+        for (const oy of [-dim, 0, dim]) {
+          const sx = x + ox;
+          const sy = y + oy;
+          if (sx < -12 || sx > dim + 12 || sy < -12 || sy > dim + 12) continue;
+
+          cCtx.strokeStyle = bright
+            ? 'rgba(255, 253, 248, 0.28)'
+            : 'rgba(176, 166, 152, 0.2)';
+          cCtx.lineWidth = 0.8 + rand() * 0.7;
+          cCtx.beginPath();
+          cCtx.moveTo(sx, sy);
+          cCtx.lineTo(sx + dx, sy + dy);
+          cCtx.stroke();
+
+          bCtx.strokeStyle = `rgba(${bLum}, ${bLum}, ${bLum}, 0.48)`;
+          bCtx.lineWidth = 0.95 + rand() * 0.85;
+          bCtx.beginPath();
+          bCtx.moveTo(sx, sy);
+          bCtx.lineTo(sx + dx, sy + dy);
+          bCtx.stroke();
+        }
+      }
+    }
+  }
+
+  const colorMap = new THREE.CanvasTexture(colorCanvas);
+  colorMap.colorSpace = THREE.SRGBColorSpace;
+  colorMap.wrapS = THREE.RepeatWrapping;
+  colorMap.wrapT = THREE.RepeatWrapping;
+  colorMap.repeat.set(3.2, 2.8);
+  colorMap.anisotropy = anisotropy;
+
+  const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+  bumpMap.wrapS = THREE.RepeatWrapping;
+  bumpMap.wrapT = THREE.RepeatWrapping;
+  bumpMap.repeat.set(3.2, 2.8);
+  bumpMap.anisotropy = anisotropy;
+
+  return { colorMap, bumpMap };
+}
+
+function createContactShadowTexture() {
+  const dim = 128;
   const c = document.createElement('canvas');
-  c.width = size;
-  c.height = size;
+  c.width = dim;
+  c.height = dim;
   const ctx = c.getContext('2d');
   if (ctx) {
-    ctx.fillStyle = shadowHex;
-    ctx.fillRect(0, 0, size, size);
-    const main = ctx.createRadialGradient(size * 0.36, size * 0.3, size * 0.04, size * 0.48, size * 0.48, size * 0.54);
-    main.addColorStop(0, hiHex);
-    main.addColorStop(0.45, midHex);
-    main.addColorStop(0.84, shadowHex);
-    main.addColorStop(1, shadowHex);
-    ctx.fillStyle = main;
-    ctx.beginPath();
-    ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
-    ctx.fill();
-    const bounce = ctx.createRadialGradient(size * 0.72, size * 0.78, 2, size * 0.68, size * 0.72, size * 0.34);
-    bounce.addColorStop(0, rimHex + '55');
-    bounce.addColorStop(1, rimHex + '00');
-    ctx.fillStyle = bounce;
-    ctx.beginPath();
-    ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
-    ctx.fill();
-    const rim = ctx.createRadialGradient(size / 2, size / 2, size * 0.34, size / 2, size / 2, size * 0.5);
-    rim.addColorStop(0, rimHex + '00');
-    rim.addColorStop(0.75, rimHex + '28');
-    rim.addColorStop(0.96, rimHex + 'AA');
-    rim.addColorStop(1, rimHex + 'CC');
-    ctx.fillStyle = rim;
-    ctx.beginPath();
-    ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
-    ctx.fill();
-    const spec = ctx.createRadialGradient(size * 0.33, size * 0.27, 2, size * 0.33, size * 0.27, size * 0.16);
-    spec.addColorStop(0, '#FFFFFFAA');
-    spec.addColorStop(1, '#FFFFFF00');
-    ctx.fillStyle = spec;
-    ctx.beginPath();
-    ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
-    ctx.fill();
+    const grad = ctx.createRadialGradient(dim / 2, dim / 2, 4, dim / 2, dim / 2, dim * 0.48);
+    grad.addColorStop(0, 'rgba(31, 23, 20, 0.36)');
+    grad.addColorStop(0.52, 'rgba(31, 23, 20, 0.14)');
+    grad.addColorStop(1, 'rgba(31, 23, 20, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, dim, dim);
   }
   const tex = new THREE.CanvasTexture(c);
-  if ('colorSpace' in tex) (tex as unknown as { colorSpace: string }).colorSpace = 'srgb';
+  tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
 
-function makeCollarMatCap(baseHex: string) {
-  const n = parseInt(baseHex.replace('#', ''), 16);
-  const r = (n >> 16) & 255;
-  const g = (n >> 8) & 255;
-  const b = n & 255;
-  const cl = (v: number) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
-  const hex = (rr: number, gg: number, bb: number) => '#' + cl(rr) + cl(gg) + cl(bb);
-  return createPixarMatCap(hex(r + 65, g + 58, b + 48), baseHex, hex(r * 0.62, g * 0.5, b * 0.52), hex(r + 95, g + 80, b + 65));
-}
+function buildRoundedArcGroup(
+  radius: number,
+  tube: number,
+  arcAngle: number,
+  mat: THREE.Material
+): THREE.Group {
+  const group = new THREE.Group();
+  const torus = new THREE.Mesh(
+    new THREE.TorusGeometry(radius, tube, 10, 24, arcAngle),
+    mat
+  );
+  const startAngle = (Math.PI - arcAngle) * 0.5;
+  torus.rotation.z = startAngle;
 
-function evalPitangaSurface(u: number, v: number) {
-  const theta = u * Math.PI * 2;
-  const tipCurl = Math.pow(Math.max(0, (v - 0.72) / 0.28), 2);
-  const y = -0.84 + v * 1.9 - tipCurl * 0.24;
-  let baseR: number;
-  if (v < 0.16) baseR = Math.pow(Math.sin((v / 0.16) * Math.PI * 0.5), 0.52) * 0.85;
-  else if (v < 0.42) baseR = 0.85 + 0.11 * Math.sin(((v - 0.16) / 0.26) * Math.PI * 0.55);
-  else if (v < 0.85) {
-    const t = (v - 0.42) / 0.43;
-    baseR = 0.96 * Math.pow(1 - t * 0.78, 1.02) * (1 + 0.12 * Math.sin(t * Math.PI));
-  } else baseR = 0.22 * Math.cos(((v - 0.85) / 0.15) * Math.PI * 0.5);
-  const bendT = Math.max(0, (v - 0.36) / 0.64);
-  const bendX = Math.pow(bendT, 1.68) * 0.66;
-  const bendZ = -Math.pow(bendT, 1.8) * 0.06;
-  const twist = v * 1.35;
-  const aboveCollar = v < 0.27 ? 0 : Math.sin(Math.min(1, (v - 0.27) / 0.24) * Math.PI * 0.5);
-  const fluteEnv = Math.sin(Math.PI * Math.pow(v, 0.86)) * aboveCollar;
-  const frontDist = Math.abs(Math.atan2(Math.sin(theta - Math.PI * 0.5), Math.cos(theta - Math.PI * 0.5)));
-  const frontZone = Math.exp(-Math.pow(frontDist / 0.82, 2)) * Math.exp(-Math.pow((v - 0.44) / 0.18, 2));
-  const fluteWave = Math.pow((Math.cos(5 * (theta - twist)) + 1) * 0.5, 0.65) * 2 - 1;
-  const r = Math.max(0.0005, baseR * (1 + 0.135 * fluteEnv * (1 - 0.65 * frontZone) * fluteWave));
-  return { x: bendX + Math.cos(theta) * r, y, z: bendZ + Math.sin(theta) * r, fluteWave, fluteEnv };
+  const capGeom = new THREE.SphereGeometry(tube, 10, 10);
+  const capA = new THREE.Mesh(capGeom, mat);
+  capA.position.set(Math.cos(startAngle) * radius, Math.sin(startAngle) * radius, 0);
+  const capB = new THREE.Mesh(capGeom, mat);
+  capB.position.set(
+    Math.cos(startAngle + arcAngle) * radius,
+    Math.sin(startAngle + arcAngle) * radius,
+    0
+  );
+
+  group.add(torus, capA, capB);
+  return group;
 }
 
 export function Pitanga3D({
   state = 'idle',
-  collarColor = '#E64825',
+  collarColor = '#E24A24',
   size = 84,
+  hovered = false,
   className = '',
   onClick,
 }: Pitanga3DProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const stateRef = useRef<PitangaState>(state);
-  const collarMatRef = useRef<THREE.MeshMatcapMaterial | null>(null);
-  const faceApiRef = useRef<{ setState: (s: PitangaState) => void } | null>(null);
+  const hoveredRef = useRef<boolean>(hovered);
+  const collarMatRef = useRef<THREE.MeshPhysicalMaterial | null>(null);
+  const faceApiRef = useRef<{
+    setState: (s: PitangaState) => void;
+    triggerHappyHop: () => void;
+  } | null>(null);
   const [webglFailed, setWebglFailed] = useState(false);
 
   useEffect(() => {
@@ -112,66 +228,117 @@ export function Pitanga3D({
   }, [state]);
 
   useEffect(() => {
+    const prev = hoveredRef.current;
+    hoveredRef.current = hovered;
+    if (hovered && !prev && stateRef.current !== 'sleeping') {
+      faceApiRef.current?.triggerHappyHop();
+    }
+  }, [hovered]);
+
+  useEffect(() => {
     const mat = collarMatRef.current;
     if (!mat) return;
-    const prev = mat.matcap;
-    mat.matcap = makeCollarMatCap(collarColor);
+    mat.color.set(collarColor);
+    const sheenTint = new THREE.Color(collarColor).lerp(new THREE.Color('#FFD2BE'), 0.35);
+    mat.sheenColor.copy(sheenTint);
     mat.needsUpdate = true;
-    prev?.dispose();
   }, [collarColor]);
 
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
 
+    const isSoftwareGl = detectSoftwareWebGL();
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
+      renderer = new THREE.WebGLRenderer({
+        alpha: true,
+        antialias: !isSoftwareGl,
+        powerPreference: 'high-performance',
+      });
     } catch {
       setWebglFailed(true);
       return;
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.94;
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(size, size);
-    if ('outputColorSpace' in renderer) (renderer as unknown as { outputColorSpace: string }).outputColorSpace = 'srgb';
+    renderer.domElement.style.display = 'block';
+    renderer.domElement.style.width = `${size}px`;
+    renderer.domElement.style.height = `${size}px`;
     el.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(31, 1, 0.1, 30);
-    camera.position.set(0, 0.14, 4.85);
+    const camera = new THREE.PerspectiveCamera(29, 1, 0.1, 30);
+    camera.position.set(0.05, 0.14, 5.25);
+    camera.lookAt(0.05, 0.08, 0);
 
-    const creamMatCap = createPixarMatCap('#FFFFFF', '#FFF7EC', '#E7BFA6', '#FFFDF8');
-    const collarMatCap = makeCollarMatCap(collarColor);
-    const eyeMatCap = createPixarMatCap('#665B56', '#1B1513', '#090707', '#3D322E');
+    // Studio environment for authentic glossy obsidian eye reflections & balanced wool fill
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
+    scene.environment = envRT.texture;
+    pmrem.dispose();
 
-    const rSegs = 40;
-    const hSegs = 32;
+    // Sculpted directional studio 3-point rig so all 6 scalloped flutes & plush collar pop cleanly
+    const hemi = new THREE.HemisphereLight('#F4F6FA', '#9A8E80', 0.68);
+    const keyLight = new THREE.DirectionalLight('#FFF8EE', 1.25);
+    keyLight.position.set(2.5, 2.8, 2.3);
+    const fillLight = new THREE.DirectionalLight('#E9EFF8', 0.34);
+    fillLight.position.set(-2.6, 0.7, 2.0);
+    const rimLight = new THREE.DirectionalLight('#FFF4E4', 0.58);
+    rimLight.position.set(-1.8, 2.1, -2.6);
+    scene.add(hemi, keyLight, fillLight, rimLight);
+
+    const maxAniso = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+    const { colorMap: woolColorMap, bumpMap: woolBumpMap } = createFeltedWoolTextures(maxAniso);
+    const contactShadowTex = createContactShadowTexture();
+
+    // Sample exact front-cheek eye anchors so eyes and sockets match geometry 1:1
+    const eyeV = 0.42;
+    const leftAnchor = sampleFrontFacePoint(-0.255, eyeV);
+    const rightAnchor = sampleFrontFacePoint(0.255, eyeV);
+
+    // 1. Primary sculpted felted-wool meringue body (6 plump swirling flutes)
+    const rSegs = 52;
+    const hSegs = 40;
     const pos: number[] = [];
+    const uv: number[] = [];
     const col: number[] = [];
     const idx: number[] = [];
+
     for (let iy = 0; iy <= hSegs; iy++) {
       const v = iy / hSegs;
       for (let ix = 0; ix <= rSegs; ix++) {
-        const p = evalPitangaSurface(ix / rSegs, v);
+        const u = ix / rSegs;
+        const p = evalPitangaSurface(u, v);
         pos.push(p.x, p.y, p.z);
-        const shade =
-          Math.max(0, -p.fluteWave) * 0.11 * p.fluteEnv +
-          0.1 * Math.exp(-Math.pow((v - 0.29) / 0.024, 2)) +
-          0.09 * Math.exp(-Math.pow((v - 0.14) / 0.024, 2));
-        let r = 1 - shade * 0.45;
-        let g = 0.99 - shade * 0.85;
-        let b = 0.97 - shade * 1.05;
-        const dL = Math.hypot(p.x + 0.42, (p.y + 0.19) * 1.45, (p.z - 0.85) * 1.2);
-        const dR = Math.hypot(p.x - 0.42, (p.y + 0.19) * 1.45, (p.z - 0.85) * 1.2);
-        const blush = Math.min(1, Math.exp(-Math.pow(dL / 0.19, 2)) + Math.exp(-Math.pow(dR / 0.19, 2)));
-        if (blush > 0.01) {
-          g = g * (1 - blush * 0.34) + 0.56 * (blush * 0.34);
-          b = b * (1 - blush * 0.36) + 0.52 * (blush * 0.36);
-        }
+        uv.push(u * 2.2, v * 2.0);
+
+        // Rich sculpted ambient occlusion in the 6 flute valleys, collar seams, bottom & eye sockets
+        const valleyAo = Math.max(0, -p.fluteWave) * 0.28 * p.fluteEnv;
+        const collarUpperTuck = 0.22 * Math.exp(-Math.pow((v - 0.31) / 0.025, 2));
+        const collarLowerTuck = 0.24 * Math.exp(-Math.pow((v - 0.165) / 0.025, 2));
+        const undersideAo = 0.22 * Math.exp(-Math.pow(v / 0.12, 2));
+
+        // Subtle plush socket shadow right around each obsidian eye
+        const dEyeL = Math.hypot((p.x - leftAnchor.x) * 1.1, (p.y - leftAnchor.y) * 0.85, (p.z - leftAnchor.z) * 1.3);
+        const dEyeR = Math.hypot((p.x - rightAnchor.x) * 1.1, (p.y - rightAnchor.y) * 0.85, (p.z - rightAnchor.z) * 1.3);
+        const socketAo =
+          0.18 * Math.exp(-Math.pow(dEyeL / 0.145, 2)) +
+          0.18 * Math.exp(-Math.pow(dEyeR / 0.145, 2));
+
+        const totalAo = Math.min(0.46, valleyAo + collarUpperTuck + collarLowerTuck + undersideAo + socketAo);
+        // Clean warm-ivory wool shading (subtle warm-taupe in valleys, zero pink blush)
+        const r = 1.0 - totalAo * 0.42;
+        const g = 0.99 - totalAo * 0.48;
+        const b = 0.972 - totalAo * 0.56;
         col.push(r, g, b);
       }
     }
+
     const row = rSegs + 1;
     for (let iy = 0; iy < hSegs; iy++) {
       for (let ix = 0; ix < rSegs; ix++) {
@@ -179,27 +346,37 @@ export function Pitanga3D({
         idx.push(a, a + row, a + 1, a + 1, a + row, a + row + 1);
       }
     }
+
     const bodyGeom = new THREE.BufferGeometry();
     bodyGeom.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    bodyGeom.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     bodyGeom.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
     bodyGeom.setIndex(idx);
     bodyGeom.computeVertexNormals();
 
+    // 2. Thick chunky plush vermilion-coral wool band (with rounded tuck seams & ivory cushion below)
     const cPos: number[] = [];
+    const cUv: number[] = [];
     const cCol: number[] = [];
     const cIdx: number[] = [];
-    const cH = 10;
+    const cH = 14;
     for (let iy = 0; iy <= cH; iy++) {
       const tv = iy / cH;
-      const v = 0.145 + tv * 0.14;
-      const thick = 0.008 + Math.pow(Math.sin(tv * Math.PI), 0.6) * 0.032;
-      const edge = 0.88 + 0.12 * Math.pow(Math.sin(tv * Math.PI), 0.5);
+      const vBase = 0.168 + tv * 0.138;
+      const thick = 0.012 + Math.pow(Math.sin(tv * Math.PI), 0.46) * 0.064;
+      const edgeAo = 0.72 + 0.28 * Math.pow(Math.sin(tv * Math.PI), 0.44);
       for (let ix = 0; ix <= rSegs; ix++) {
         const u = ix / rSegs;
         const theta = u * Math.PI * 2;
-        const p = evalPitangaSurface(u, v);
-        cPos.push(p.x + Math.cos(theta) * thick, p.y, p.z + Math.sin(theta) * thick);
-        cCol.push(edge, edge, edge);
+        const frontDip = -0.012 * Math.max(0, Math.sin(theta));
+        const p = evalPitangaSurface(u, vBase + frontDip);
+        cPos.push(
+          p.x + Math.cos(theta) * thick,
+          p.y,
+          p.z + Math.sin(theta) * thick
+        );
+        cUv.push(u * 3.5, tv * 0.9);
+        cCol.push(edgeAo, edgeAo, edgeAo);
       }
     }
     for (let iy = 0; iy < cH; iy++) {
@@ -210,90 +387,204 @@ export function Pitanga3D({
     }
     const collarGeom = new THREE.BufferGeometry();
     collarGeom.setAttribute('position', new THREE.Float32BufferAttribute(cPos, 3));
+    collarGeom.setAttribute('uv', new THREE.Float32BufferAttribute(cUv, 2));
     collarGeom.setAttribute('color', new THREE.Float32BufferAttribute(cCol, 3));
     collarGeom.setIndex(cIdx);
     collarGeom.computeVertexNormals();
 
+    // Matte felted wool body with subtle velvety fleece sheen
+    const bodyMat = new THREE.MeshPhysicalMaterial({
+      color: 0xffffff,
+      map: woolColorMap,
+      bumpMap: woolBumpMap,
+      bumpScale: 0.028,
+      vertexColors: true,
+      roughness: 0.95,
+      metalness: 0.0,
+      sheen: 0.48,
+      sheenRoughness: 0.72,
+      sheenColor: new THREE.Color('#FFFBF2'),
+      envMapIntensity: 0.28,
+    });
+
+    // Rich saturated vermilion-coral plush band (never pale pastel salmon)
+    const collarMat = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color(collarColor),
+      bumpMap: woolBumpMap,
+      bumpScale: 0.03,
+      vertexColors: true,
+      roughness: 0.9,
+      metalness: 0.0,
+      sheen: 0.3,
+      sheenRoughness: 0.74,
+      sheenColor: new THREE.Color(collarColor).lerp(new THREE.Color('#FFD2BE'), 0.35),
+      envMapIntensity: 0.22,
+    });
+    collarMatRef.current = collarMat;
+
+    // Grounded contact shadow disc directly beneath Pitanga
+    const shadowGeom = new THREE.PlaneGeometry(1.95, 1.95);
+    const shadowMat = new THREE.MeshBasicMaterial({
+      map: contactShadowTex,
+      transparent: true,
+      depthWrite: false,
+      opacity: 0.88,
+    });
+    const shadowMesh = new THREE.Mesh(shadowGeom, shadowMat);
+    shadowMesh.rotation.x = -Math.PI * 0.5;
+    shadowMesh.position.set(0.04, -0.95, 0.02);
+    scene.add(shadowMesh);
+
     const rig = new THREE.Group();
+    rig.position.set(0, -0.92, 0);
     const squash = new THREE.Group();
+    const modelOffset = new THREE.Group();
+    modelOffset.position.set(0, 0.92, 0);
+    squash.add(modelOffset);
     rig.add(squash);
     scene.add(rig);
 
-    const bodyMat = new THREE.MeshMatcapMaterial({ matcap: creamMatCap, vertexColors: true });
-    const collarMat = new THREE.MeshMatcapMaterial({ matcap: collarMatCap, vertexColors: true });
-    collarMatRef.current = collarMat;
-    squash.add(new THREE.Mesh(bodyGeom, bodyMat), new THREE.Mesh(collarGeom, collarMat));
+    const bodyMesh = new THREE.Mesh(bodyGeom, bodyMat);
+    const collarMesh = new THREE.Mesh(collarGeom, collarMat);
+    modelOffset.add(bodyMesh, collarMesh);
 
+    // 3. Minimalist iconic Pitanga eyes anchored directly to sampled front-cheek surface (ZERO clipping!)
     const face = new THREE.Group();
-    face.position.set(0, -0.06, 0.99);
-    squash.add(face);
+    modelOffset.add(face);
+
     const normalEyes = new THREE.Group();
     const happyEyes = new THREE.Group();
     const sleepEyes = new THREE.Group();
     face.add(normalEyes, happyEyes, sleepEyes);
 
-    const eyeMat = new THREE.MeshMatcapMaterial({ matcap: eyeMatCap });
-    const whiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-    const darkMat = new THREE.MeshBasicMaterial({ color: 0x261b17 });
-    const arcGeom = new THREE.TorusGeometry(0.1, 0.025, 8, 18, Math.PI * 0.84);
-
-    [-0.26, 0.26].forEach((x) => {
-      const g = new THREE.Group();
-      g.position.set(x, 0.02, -0.015);
-      g.rotation.set(-0.06, x > 0 ? 0.24 : -0.24, 0);
-      const wrap = new THREE.Group();
-      wrap.scale.set(1, 1, 0.56);
-      const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.092, 0.092, 0.11, 16), eyeMat);
-      const tCap = new THREE.Mesh(new THREE.SphereGeometry(0.092, 16, 10), eyeMat);
-      tCap.position.y = 0.055;
-      const bCap = new THREE.Mesh(new THREE.SphereGeometry(0.092, 16, 10), eyeMat);
-      bCap.position.y = -0.055;
-      wrap.add(cyl, tCap, bCap);
-      const big = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 10), whiteMat);
-      big.scale.set(0.85, 1.15, 0.45);
-      big.position.set(-0.028, 0.048, 0.048);
-      const small = new THREE.Mesh(new THREE.SphereGeometry(0.013, 8, 8), whiteMat);
-      small.position.set(0.026, -0.038, 0.048);
-      g.add(wrap, big, small);
-      normalEyes.add(g);
-
-      const happy = new THREE.Mesh(arcGeom, darkMat);
-      happy.position.set(x, -0.02, 0.01);
-      happy.rotation.set(0, x > 0 ? 0.24 : -0.24, Math.PI * 0.08);
-      happyEyes.add(happy);
-
-      const sleep = new THREE.Mesh(arcGeom, darkMat);
-      sleep.position.set(x, 0.03, 0.01);
-      sleep.rotation.set(0, x > 0 ? 0.24 : -0.24, Math.PI + Math.PI * 0.08);
-      sleepEyes.add(sleep);
+    // Ultra-glossy obsidian glass eyes contrasting crisply against matte wool
+    const eyeMat = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color('#090707'),
+      roughness: 0.03,
+      metalness: 0.04,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.02,
+      envMapIntensity: 1.8,
+    });
+    const catchlightMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.96,
+    });
+    const arcInkMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color('#14100E'),
+      roughness: 0.3,
+      metalness: 0.0,
     });
 
-    const mouthSmile = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.017, 8, 16, Math.PI * 0.78), darkMat);
-    mouthSmile.position.set(0, -0.055, 0.018);
-    mouthSmile.rotation.z = Math.PI + Math.PI * 0.11;
-    const mouthHappy = new THREE.Mesh(new THREE.CircleGeometry(0.075, 16, Math.PI, Math.PI), new THREE.MeshBasicMaterial({ color: 0x3b1e1a }));
-    mouthHappy.position.set(0, -0.078, 0.018);
-    const mouthO = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.014, 8, 14), darkMat);
-    mouthO.position.set(0, -0.085, 0.018);
-    face.add(mouthSmile, mouthHappy, mouthO);
+    const eyeCapsuleGeom = new THREE.CapsuleGeometry(0.095, 0.165, 10, 16);
+    const catchlightGeom = new THREE.CapsuleGeometry(0.017, 0.092, 6, 10);
 
-    const spring = { y: 0, vy: 0, sy: 1, sx: 1 };
-    const syncState = (s: PitangaState) => {
-      normalEyes.visible = s !== 'celebrating' && s !== 'sleeping';
-      happyEyes.visible = s === 'celebrating';
-      sleepEyes.visible = s === 'sleeping';
-      mouthSmile.visible = s === 'idle' || s === 'curious';
-      mouthHappy.visible = s === 'celebrating';
-      mouthO.visible = s === 'thinking' || s === 'alert';
-      if (s === 'celebrating') spring.vy = 5.6;
-      if (s === 'alert') spring.vy = 4.0;
+    const disposableGeoms: THREE.BufferGeometry[] = [
+      bodyGeom,
+      collarGeom,
+      shadowGeom,
+      eyeCapsuleGeom,
+      catchlightGeom,
+    ];
+
+    const eyeAnchors = [
+      { pt: leftAnchor, yaw: -0.22 },
+      { pt: rightAnchor, yaw: 0.22 },
+    ];
+
+    eyeAnchors.forEach(({ pt, yaw }) => {
+      // Glossy tall vertical obsidian capsule eye proud of the plush cheek
+      const eyeGroup = new THREE.Group();
+      eyeGroup.position.set(pt.x, pt.y, pt.z + 0.015);
+      eyeGroup.rotation.set(-0.05, yaw, 0);
+
+      const capsule = new THREE.Mesh(eyeCapsuleGeom, eyeMat);
+      capsule.scale.set(0.95, 1.0, 0.65);
+
+      // Elongated vertical glossy pill catchlight (matching 00:05-00:06 & 00:25-00:27)
+      const strip = new THREE.Mesh(catchlightGeom, catchlightMat);
+      strip.position.set(-0.028, 0.02, 0.058);
+      strip.scale.set(0.92, 1.0, 0.35);
+
+      eyeGroup.add(capsule, strip);
+      normalEyes.add(eyeGroup);
+
+      // Delicate symmetrical ^ ^ happy eyes positioned cleanly in front of the plush cheek
+      const happyArc = buildRoundedArcGroup(0.095, 0.021, Math.PI * 0.82, arcInkMat);
+      happyArc.position.set(pt.x, pt.y - 0.04, pt.z + 0.055);
+      happyArc.rotation.set(0, yaw, 0);
+      happyArc.traverse((child) => {
+        if ((child as THREE.Mesh).isMesh) {
+          disposableGeoms.push((child as THREE.Mesh).geometry);
+        }
+      });
+      happyEyes.add(happyArc);
+
+      // Calm downward sleeping arcs
+      const sleepArc = buildRoundedArcGroup(0.09, 0.02, Math.PI * 0.78, arcInkMat);
+      sleepArc.position.set(pt.x, pt.y + 0.025, pt.z + 0.055);
+      sleepArc.rotation.set(0, yaw, Math.PI);
+      sleepArc.traverse((child) => {
+        if ((child as THREE.Mesh).isMesh) {
+          disposableGeoms.push((child as THREE.Mesh).geometry);
+        }
+      });
+      sleepEyes.add(sleepArc);
+    });
+
+    const spring = {
+      y: 0,
+      vy: 0,
+      sy: 1,
+      wiggle: 0,
+      happyFlash: 0,
+      secondHopTimer: 0,
     };
-    faceApiRef.current = { setState: syncState };
-    syncState(stateRef.current);
+
+    const syncEyeVisibility = () => {
+      const mode = resolvePitangaEyeMode(stateRef.current, spring.happyFlash > 0);
+      normalEyes.visible = mode === 'normal';
+      happyEyes.visible = mode === 'happy';
+      sleepEyes.visible = mode === 'sleep';
+      el.dataset.pitangaState = stateRef.current;
+      el.dataset.pitangaEyes = mode;
+    };
+
+    const applyStateTransition = (s: PitangaState) => {
+      if (s === 'celebrating') {
+        spring.vy = 5.4;
+        spring.wiggle = 1.0;
+        spring.happyFlash = 1.6;
+        spring.secondHopTimer = 0.32;
+      } else if (s === 'alert') {
+        spring.vy = 4.2;
+        spring.wiggle = 0.55;
+      } else if (s === 'curious') {
+        spring.vy = 2.2;
+        spring.wiggle = 0.3;
+      }
+      syncEyeVisibility();
+    };
+
+    const triggerHappyHop = () => {
+      spring.vy = 3.6;
+      spring.wiggle = 0.7;
+      spring.happyFlash = 0.95;
+      syncEyeVisibility();
+    };
+
+    faceApiRef.current = {
+      setState: applyStateTransition,
+      triggerHappyHop,
+    };
+    syncEyeVisibility();
 
     let px = 0;
+    let py = 0;
     const onMove = (e: PointerEvent) => {
-      px = (e.clientX / window.innerWidth) * 2 - 1;
+      px = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+      py = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
     };
     window.addEventListener('pointermove', onMove, { passive: true });
 
@@ -303,63 +594,192 @@ export function Pitanga3D({
     });
     io.observe(el);
 
+    if (!isSoftwareGl) {
+      renderer.compile(scene, camera);
+    }
+
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let raf = 0;
+    let frameId = 0;
+    let disposed = false;
     let last = performance.now();
-    let blink = 2.8;
+    let blinkTimer = 3.0;
     let blinkAmt = 0;
-    const tick = (now: number) => {
-      raf = requestAnimationFrame(tick);
-      if (document.hidden || !isVisible) return;
-      const dt = Math.min(0.05, (now - last) / 1000);
+
+    function afterDraw(cb: () => void) {
+      const gl = renderer.getContext() as WebGL2RenderingContext;
+      if (typeof gl.fenceSync === 'function') {
+        const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+        gl.flush();
+        const poll = () => {
+          if (disposed) {
+            if (sync) gl.deleteSync(sync);
+            return;
+          }
+          const status = sync ? gl.getSyncParameter(sync, gl.SYNC_STATUS) : gl.SIGNALED;
+          if (status === gl.UNSIGNALED) {
+            frameId = window.setTimeout(poll, 5);
+          } else {
+            if (sync) gl.deleteSync(sync);
+            frameId = window.setTimeout(cb, 80);
+          }
+        };
+        frameId = window.setTimeout(poll, 5);
+      } else {
+        frameId = window.setTimeout(cb, 90);
+      }
+    }
+
+    const tick = () => {
+      if (disposed) return;
+
+      const now = performance.now();
+      const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
       last = now;
-      const t = now * 0.001;
-      const s = stateRef.current;
 
-      const targetY = s === 'sleeping' ? -0.14 : Math.sin(t * 2.4) * 0.05;
-      spring.vy += ((targetY - spring.y) * 135 - spring.vy * 11.5) * dt;
-      spring.y += spring.vy * dt;
+      if (!document.hidden && isVisible) {
+        const t = now * 0.001;
+        const s = stateRef.current;
 
-      const targetSy = 1 + (reducedMotion ? 0 : Math.sin(t * 2.7) * 0.026) + Math.max(-0.2, Math.min(0.24, spring.vy * 0.038));
-      spring.sy += (targetSy - spring.sy) * Math.min(1, dt * 14);
-      spring.sx = 1 / Math.sqrt(Math.max(0.7, spring.sy));
-      squash.scale.set(spring.sx, spring.sy, spring.sx);
-
-      rig.position.y = Math.max(-0.18, spring.y);
-      rig.rotation.y += ((s === 'sleeping' ? 0 : px * 0.25) - rig.rotation.y) * Math.min(1, dt * 8);
-      rig.rotation.z += ((s === 'thinking' ? Math.sin(t * 4.5) * 0.12 : -px * 0.09) - rig.rotation.z) * Math.min(1, dt * 8);
-
-      if (normalEyes.visible && !reducedMotion) {
-        blink -= dt;
-        if (blink <= 0) {
-          blinkAmt = 1;
-          blink = 2.6 + Math.random() * 2.4;
+        if (spring.secondHopTimer > 0) {
+          spring.secondHopTimer -= dt;
+          if (spring.secondHopTimer <= 0 && s === 'celebrating') {
+            spring.vy = Math.max(spring.vy, 4.4);
+          }
         }
-        if (blinkAmt > 0) {
-          blinkAmt = Math.max(0, blinkAmt - dt * 9.5);
-          normalEyes.scale.y = Math.max(0.08, 1 - Math.sin(blinkAmt * Math.PI) * 0.92);
-        } else {
-          normalEyes.scale.y = 1;
+
+        if (spring.happyFlash > 0) {
+          spring.happyFlash = Math.max(0, spring.happyFlash - dt);
+          syncEyeVisibility();
         }
+
+        spring.wiggle = Math.max(0, spring.wiggle - dt * 1.45);
+
+        const idleBob = reducedMotion
+          ? 0
+          : s === 'sleeping'
+            ? -0.05
+            : Math.max(0, Math.sin(t * 2.5)) * 0.032;
+        const targetY = idleBob;
+        spring.vy += ((targetY - spring.y) * 150 - spring.vy * 11.2) * dt;
+        spring.y += spring.vy * dt;
+        if (spring.y < -0.07) {
+          spring.y = -0.07;
+          if (spring.vy < 0) spring.vy *= -0.28;
+        }
+
+        const breath = reducedMotion
+          ? 0
+          : s === 'sleeping'
+            ? Math.sin(t * 1.6) * 0.035 - 0.05
+            : Math.sin(t * 2.6) * 0.028;
+        const velocityStretch = Math.max(-0.18, Math.min(0.22, spring.vy * 0.042));
+        const targetSy = 1 + breath + velocityStretch;
+        spring.sy += (targetSy - spring.sy) * (1 - Math.exp(-15 * dt));
+
+        const { sx, sy, sz } = computePitangaSquashScale(spring.sy);
+        squash.scale.set(sx, sy, sz);
+
+        const hopHeight = Math.max(0, spring.y);
+        rig.position.y = -0.92 + spring.y;
+        const shadowScale = Math.max(0.68, (1 - hopHeight * 0.65) * sx);
+        shadowMesh.scale.set(shadowScale, shadowScale, 1);
+        shadowMat.opacity = Math.max(0.25, 0.88 - hopHeight * 0.9);
+
+        const wiggleTilt =
+          spring.wiggle > 0 && !reducedMotion
+            ? Math.sin(t * 15) * 0.14 * spring.wiggle
+            : 0;
+        const targetRotY =
+          s === 'sleeping' ? 0 : px * 0.22 + (s === 'curious' ? 0.08 : 0);
+        const targetRotX = s === 'sleeping' ? 0.12 : py * 0.07;
+        const targetRotZ =
+          s === 'thinking'
+            ? Math.sin(t * 4.2) * 0.11
+            : s === 'curious'
+              ? -0.08 - px * 0.06
+              : -px * 0.07 + wiggleTilt;
+
+        const rotLerp = 1 - Math.exp(-8.5 * dt);
+        rig.rotation.y += (targetRotY - rig.rotation.y) * rotLerp;
+        rig.rotation.x += (targetRotX - rig.rotation.x) * rotLerp;
+        rig.rotation.z += (targetRotZ - rig.rotation.z) * rotLerp;
+
+        if (normalEyes.visible && !reducedMotion) {
+          blinkTimer -= dt;
+          if (blinkTimer <= 0) {
+            blinkAmt = 1;
+            blinkTimer = 2.8 + Math.random() * 2.4;
+          }
+          if (blinkAmt > 0) {
+            blinkAmt = Math.max(0, blinkAmt - dt * 10.5);
+            const blinkY = Math.max(0.06, 1 - Math.sin(blinkAmt * Math.PI) * 0.94);
+            normalEyes.children.forEach((eye) => {
+              eye.scale.y = blinkY;
+            });
+          } else {
+            normalEyes.children.forEach((eye) => {
+              eye.scale.y = 1;
+            });
+          }
+        }
+
+        renderer.render(scene, camera);
       }
 
-      renderer.render(scene, camera);
+      if (isSoftwareGl) {
+        afterDraw(tick);
+      } else {
+        frameId = requestAnimationFrame(tick);
+      }
     };
-    raf = requestAnimationFrame(tick);
+
+    renderer.render(scene, camera);
+    if (isSoftwareGl) {
+      afterDraw(tick);
+    } else {
+      frameId = requestAnimationFrame(tick);
+    }
 
     return () => {
-      cancelAnimationFrame(raf);
+      disposed = true;
+      cancelAnimationFrame(frameId);
+      window.clearTimeout(frameId);
       io.disconnect();
       window.removeEventListener('pointermove', onMove);
+      const disposedGeoms = new Set<THREE.BufferGeometry>();
+      const disposedMats = new Set<THREE.Material>();
+      scene.traverse((obj) => {
+        const meshLike = obj as THREE.Mesh;
+        if (meshLike.geometry && !disposedGeoms.has(meshLike.geometry)) {
+          disposedGeoms.add(meshLike.geometry);
+          meshLike.geometry.dispose();
+        }
+        if (meshLike.material) {
+          const mats = Array.isArray(meshLike.material)
+            ? meshLike.material
+            : [meshLike.material];
+          for (const mat of mats) {
+            if (!disposedMats.has(mat)) {
+              disposedMats.add(mat);
+              mat.dispose();
+            }
+          }
+        }
+      });
+      disposableGeoms.forEach((g) => {
+        if (!disposedGeoms.has(g)) {
+          disposedGeoms.add(g);
+          g.dispose();
+        }
+      });
+      woolColorMap.dispose();
+      woolBumpMap.dispose();
+      contactShadowTex.dispose();
+      envRT.dispose();
       renderer.dispose();
-      bodyGeom.dispose();
-      collarGeom.dispose();
-      bodyMat.dispose();
-      collarMat.dispose();
-      creamMatCap.dispose();
-      collarMatCap.dispose();
-      eyeMatCap.dispose();
-      if (renderer.domElement.parentNode === el) el.removeChild(renderer.domElement);
+      if (renderer.domElement.parentNode === el) {
+        el.removeChild(renderer.domElement);
+      }
     };
   }, [size]);
 
@@ -370,16 +790,24 @@ export function Pitanga3D({
         onClick={onClick}
         aria-label="Assistente Pitanga"
         style={{ width: size, height: size }}
-        className={`rounded-full bg-[#FFF7EC] border border-[#E7BFA6] shadow-md flex items-center justify-center ${className}`}
+        className={`rounded-full bg-[#F7F4ED] border border-[#1F1714]/10 shadow-sm flex items-center justify-center ${className}`}
       >
-        <svg viewBox="0 0 64 64" className="w-4/5 h-4/5">
-          <path d="M32 8 C42 16 52 28 50 44 C48 54 16 54 14 44 C12 28 24 18 32 8 Z" fill="#FFF7EC" stroke="#E7BFA6" strokeWidth="2" />
-          <path d="M15 41 Q32 45 49 41 L48 47 Q32 51 16 47 Z" fill={collarColor} />
-          <circle cx="25" cy="33" r="3.5" fill="#1B1513" />
-          <circle cx="39" cy="33" r="3.5" fill="#1B1513" />
-          <circle cx="24" cy="31.5" r="1.2" fill="#FFF" />
-          <circle cx="38" cy="31.5" r="1.2" fill="#FFF" />
-          <path d="M29 37 Q32 40 35 37" fill="none" stroke="#1B1513" strokeWidth="1.8" strokeLinecap="round" />
+        <svg viewBox="0 0 100 100" className="w-[88%] h-[88%]">
+          <ellipse cx="50" cy="88" rx="22" ry="5" fill="#1F1714" fillOpacity="0.14" />
+          <path
+            d="M66 15C56 18 47 25 41 33C31 38 22 49 22 63C22 77 34 86 50 86C66 86 78 77 78 63C78 51 71 42 64 36C69 29 73 20 66 15Z"
+            fill="#F7F4ED"
+            stroke="#D8D0C4"
+            strokeWidth="1.6"
+          />
+          <path
+            d="M23 65C32 70 41 72 50 72C59 72 68 70 77 65L75.5 74.5C67 79 58.5 81 50 81C41.5 81 33 79 24.5 74.5L23 65Z"
+            fill={collarColor}
+          />
+          <rect x="37" y="48" width="6.5" height="13.5" rx="3.25" fill="#0D0A09" />
+          <rect x="38.7" y="51" width="1.7" height="6.2" rx="0.85" fill="#FFFFFF" />
+          <rect x="56.5" y="48" width="6.5" height="13.5" rx="3.25" fill="#0D0A09" />
+          <rect x="58.2" y="51" width="1.7" height="6.2" rx="0.85" fill="#FFFFFF" />
         </svg>
       </button>
     );
@@ -388,7 +816,18 @@ export function Pitanga3D({
   return (
     <div
       ref={containerRef}
+      data-testid="pitanga-3d-canvas"
       onClick={onClick}
+      onKeyDown={
+        onClick
+          ? (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onClick();
+              }
+            }
+          : undefined
+      }
       role={onClick ? 'button' : undefined}
       tabIndex={onClick ? 0 : undefined}
       aria-label="Assistente Pitanga"

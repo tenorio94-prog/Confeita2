@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
 import {
-  AlertTriangle,
-  ChevronRight,
-  MessageCircle,
+  CaretRight as ChevronRight,
+  ChatCircle as MessageCircle,
+  MagnifyingGlass as Search,
   Phone,
   Plus,
-  Search,
+  Warning as AlertTriangle,
   X,
-} from 'lucide-react';
+} from '@phosphor-icons/react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useConfeitaStore } from '../../store/confeitaStore';
 import {
