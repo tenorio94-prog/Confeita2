@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { AlertTriangle, Check, Flame, X } from 'lucide-react';
+import { AlertTriangle, Check, ChevronLeft, ChevronRight, Flame, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useConfeitaStore } from '../../store/confeitaStore';
 import {
@@ -13,6 +13,12 @@ import {
   formatBRL,
   type DepositPercent,
 } from '../../utils/confeita';
+import {
+  buildPtBrTimeOptions,
+  formatPtBrDateMask,
+  isoToPtBrDate,
+  parsePtBrDateToIso,
+} from '../../utils/ptBrDateTime';
 
 interface OrderFormModalProps {
   open: boolean;
@@ -42,14 +48,19 @@ export function OrderFormModal({
   const [priceReais, setPriceReais] = useState('165,00');
   const [depositPercent, setDepositPercent] = useState<DepositPercent>(profile.depositPercent);
   const [deliveryDate, setDeliveryDate] = useState(addDaysIso(todayIso, 1));
+  const [dateInput, setDateInput] = useState(() => isoToPtBrDate(addDaysIso(todayIso, 1)));
+  const [dateError, setDateError] = useState('');
   const [time, setTime] = useState('15:00');
   const [fulfillment, setFulfillment] = useState<'Retirada' | 'Entrega'>('Retirada');
   const [address, setAddress] = useState('');
   const [notes, setNotes] = useState('');
   const [alreadyPaidDeposit, setAlreadyPaidDeposit] = useState(false);
 
+  const timeOptions = useMemo(() => buildPtBrTimeOptions(time), [time]);
+
   useEffect(() => {
     if (!open) return;
+    setDateError('');
     if (editingOrder) {
       setCustomerName(editingOrder.customerName);
       setPhone(editingOrder.phone);
@@ -61,6 +72,7 @@ export function OrderFormModal({
       setPriceReais((editingOrder.totalCents / 100).toFixed(2).replace('.', ','));
       setDepositPercent(editingOrder.depositPercent);
       setDeliveryDate(editingOrder.deliveryDate);
+      setDateInput(isoToPtBrDate(editingOrder.deliveryDate));
       setTime(editingOrder.time);
       setFulfillment(editingOrder.fulfillment);
       setAddress(editingOrder.address ?? '');
@@ -68,6 +80,7 @@ export function OrderFormModal({
       setAlreadyPaidDeposit(false);
     } else {
       const firstProd = products[0];
+      const defaultDate = addDaysIso(todayIso, 2);
       setCustomerName(prefillCustomer?.name ?? '');
       setPhone(prefillCustomer?.phone ?? '');
       setProductId(firstProd?.id ?? '');
@@ -81,7 +94,8 @@ export function OrderFormModal({
           : '165,00'
       );
       setDepositPercent(profile.depositPercent);
-      setDeliveryDate(addDaysIso(todayIso, 2));
+      setDeliveryDate(defaultDate);
+      setDateInput(isoToPtBrDate(defaultDate));
       setTime('15:00');
       setFulfillment('Retirada');
       setAddress('');
@@ -89,6 +103,29 @@ export function OrderFormModal({
       setAlreadyPaidDeposit(false);
     }
   }, [open, editingOrder, prefillCustomer, products, profile.depositPercent, todayIso]);
+
+  function handleDateTextChange(raw: string) {
+    const masked = formatPtBrDateMask(raw);
+    setDateInput(masked);
+    if (masked.length === 10) {
+      const parsed = parsePtBrDateToIso(masked);
+      if (parsed) {
+        setDeliveryDate(parsed);
+        setDateError('');
+      } else {
+        setDateError('Use uma data válida no formato dd/mm/aaaa.');
+      }
+    } else {
+      setDateError('');
+    }
+  }
+
+  function shiftDeliveryDay(delta: number) {
+    const nextIso = addDaysIso(deliveryDate || todayIso, delta);
+    setDeliveryDate(nextIso);
+    setDateInput(isoToPtBrDate(nextIso));
+    setDateError('');
+  }
 
   const totalCents = useMemo(() => {
     const num = Number.parseFloat(priceReais.replace(/[^\d,.-]/g, '').replace(',', '.'));
@@ -120,6 +157,14 @@ export function OrderFormModal({
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    const parsedIso = parsePtBrDateToIso(dateInput);
+    if (!parsedIso) {
+      setDateError('Informe uma data válida no formato dd/mm/aaaa.');
+      return;
+    }
+    if (parsedIso !== deliveryDate) {
+      setDeliveryDate(parsedIso);
+    }
     if (!customerName.trim() || !productName.trim() || totalCents <= 0) return;
 
     if (editingOrder) {
@@ -190,9 +235,9 @@ export function OrderFormModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 12 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 w-full max-w-xl max-h-[90vh] bg-[#FFFDF9] border border-[#1F1714]/[0.12] rounded-3xl shadow-2xl flex flex-col overflow-hidden"
+            className="relative z-10 w-full max-w-xl max-h-[88vh] bg-[#FEFCF9] border border-[#1F1714]/[0.12] rounded-2xl shadow-2xl flex flex-col overflow-hidden"
           >
-            <div className="px-6 py-4 border-b border-[#1F1714]/[0.09] flex items-center justify-between gap-4 shrink-0">
+            <div className="px-5 sm:px-6 py-4 border-b border-[#1F1714]/[0.09] flex items-center justify-between gap-4 shrink-0 bg-[#FEFCF9]">
               <div>
                 <p className="text-xs font-semibold text-[#8C7E75]">
                   {editingOrder ? `Editando ${editingOrder.code}` : 'Lançamento manual'}
@@ -208,16 +253,17 @@ export function OrderFormModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Fechar formulário"
-                className="w-10 h-10 rounded-full bg-[#F3EDE4] hover:bg-[#1F1714] text-[#61554E] hover:text-[#FFFDF9] flex items-center justify-center transition-colors cursor-pointer"
+                className="w-9 h-9 rounded-[10px] bg-[#F5F0E8] hover:bg-[#1F1714] text-[#61554E] hover:text-[#FEFCF9] flex items-center justify-center transition-colors cursor-pointer shrink-0"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             <form
               onSubmit={handleSubmit}
-              className="flex-1 overflow-y-auto px-6 py-5 space-y-4"
+              className="flex flex-col flex-1 min-h-0"
             >
+              <div className="flex-1 min-h-0 overflow-y-auto px-5 sm:px-6 py-4 space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-[#61554E]">
@@ -319,30 +365,74 @@ export function OrderFormModal({
                 </div>
               </div>
 
-              {/* Date, Time & Live Capacity Pill */}
+              {/* Explicit pt-BR Date (dd/mm/aaaa) & 24h Time */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#61554E]">
+                  <label
+                    htmlFor="order-date-ptbr"
+                    className="text-xs font-semibold text-[#61554E]"
+                  >
                     Data de entrega / retirada *
                   </label>
-                  <input
-                    required
-                    type="date"
-                    value={deliveryDate}
-                    onChange={(e) => setDeliveryDate(e.target.value)}
-                    className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] tabular-nums focus:outline-none focus:border-[#1F1714]"
-                  />
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      id="order-date-ptbr"
+                      required
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={10}
+                      placeholder="dd/mm/aaaa"
+                      value={dateInput}
+                      onChange={(e) => handleDateTextChange(e.target.value)}
+                      aria-invalid={Boolean(dateError)}
+                      className={`flex-1 min-w-0 min-h-[44px] px-3.5 rounded-xl bg-[#FAF7F2] border text-sm text-[#1F1714] tabular-nums focus:outline-none ${
+                        dateError
+                          ? 'border-[#B91C1C]'
+                          : 'border-[#1F1714]/[0.12] focus:border-[#1F1714]'
+                      }`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => shiftDeliveryDay(-1)}
+                      aria-label="Dia anterior"
+                      className="w-10 h-[44px] rounded-xl bg-[#F5F0E8] hover:bg-[#EAE1D5] text-[#1F1714] inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => shiftDeliveryDay(1)}
+                      aria-label="Próximo dia"
+                      className="w-10 h-[44px] rounded-xl bg-[#F5F0E8] hover:bg-[#EAE1D5] text-[#1F1714] inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                  {dateError && (
+                    <p role="alert" className="text-[11px] font-semibold text-[#B91C1C]">
+                      {dateError}
+                    </p>
+                  )}
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#61554E]">
-                    Horário
+                  <label
+                    htmlFor="order-time-24h"
+                    className="text-xs font-semibold text-[#61554E]"
+                  >
+                    Horário (24h)
                   </label>
-                  <input
-                    type="time"
+                  <select
+                    id="order-time-24h"
                     value={time}
                     onChange={(e) => setTime(e.target.value)}
                     className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] tabular-nums focus:outline-none focus:border-[#1F1714]"
-                  />
+                  >
+                    {timeOptions.map((slot) => (
+                      <option key={slot} value={slot}>
+                        {slot}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
 
@@ -450,38 +540,39 @@ export function OrderFormModal({
                 </label>
               )}
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-[#61554E]">
-                  Observações, frase do bolo ou alergias
-                </label>
-                <textarea
-                  rows={2}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Ex: Sem lactose, alergia a nozes, topo dourado..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714]"
-                />
-                {liveAllergies.length > 0 && (
-                  <p className="text-xs font-semibold text-[#B91C1C] flex items-center gap-1.5">
-                    <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                    <span>
-                      Alerta vermelho automático ativado para: {liveAllergies.join(', ')}
-                    </span>
-                  </p>
-                )}
+                <div className="space-y-1.5 pb-2">
+                  <label className="text-xs font-semibold text-[#61554E]">
+                    Observações, frase do bolo ou alergias
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    placeholder="Ex: Sem lactose, alergia a nozes, topo dourado..."
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714]"
+                  />
+                  {liveAllergies.length > 0 && (
+                    <p className="text-xs font-semibold text-[#B91C1C] flex items-center gap-1.5">
+                      <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                      <span>
+                        Alerta vermelho automático ativado para: {liveAllergies.join(', ')}
+                      </span>
+                    </p>
+                  )}
+                </div>
               </div>
 
-              <div className="pt-2 flex items-center justify-end gap-2.5">
+              <div className="px-5 sm:px-6 py-3.5 bg-[#FEFCF9] border-t border-[#1F1714]/[0.09] flex items-center justify-end gap-2.5 shrink-0">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="min-h-[44px] px-5 rounded-full bg-[#F3EDE4] text-[#61554E] hover:text-[#1F1714] text-sm font-semibold cursor-pointer"
+                  className="min-h-[42px] px-4 rounded-[10px] bg-[#F5F0E8] hover:bg-[#EAE1D5] text-[#61554E] hover:text-[#1F1714] text-sm font-semibold transition-colors cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="min-h-[44px] px-6 rounded-full bg-[#C92A4F] hover:bg-[#AD2041] text-[#FFFDF9] text-sm font-semibold shadow-[0_6px_18px_rgba(201,42,79,0.25)] inline-flex items-center gap-2 cursor-pointer"
+                  className="min-h-[42px] px-5 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] text-[#FEFCF9] text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer"
                 >
                   <Check className="w-4 h-4" />
                   <span>{editingOrder ? 'Salvar alterações' : 'Criar comanda'}</span>

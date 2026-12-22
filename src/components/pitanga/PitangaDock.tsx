@@ -10,7 +10,6 @@ import {
   MagicWand,
   Moon,
   PaperPlaneRight,
-  Sparkle,
   X,
 } from '@phosphor-icons/react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -46,17 +45,25 @@ function useIsDesktop() {
   return isDesktop;
 }
 
-function PitangaFallbackCircle({ size }: { size: number }) {
+function PitangaFallbackCircle({
+  size,
+  collarColor = '#E64825',
+  state = 'idle',
+}: {
+  size: number;
+  collarColor?: string;
+  state?: 'idle' | 'curious' | 'thinking' | 'celebrating' | 'alert' | 'sleeping';
+}) {
   return (
     <div
       style={{ width: size, height: size }}
       aria-hidden="true"
-      className="rounded-full bg-[#F5F0E8] border border-[#1F1714]/[0.09] flex items-center justify-center"
+      className="flex items-center justify-center"
     >
-      <Sparkle
-        size={Math.round(size * 0.28)}
-        weight="fill"
-        className="text-[#C63B19]"
+      <PitangaSvgFallback
+        size={Math.round(size * 0.92)}
+        collarColor={collarColor}
+        state={state}
       />
     </div>
   );
@@ -118,22 +125,22 @@ function PitangaPanelContent({
               : 'Assistente do ateliê';
 
   return (
-    <div className="flex flex-col h-full min-h-0">
+    <div className="flex flex-col max-h-[75vh] min-h-0 justify-start">
       {/* Shared Calm Header */}
       <div className="px-4 py-3 border-b border-[#1F1714]/[0.09] flex items-center justify-between gap-2 shrink-0 bg-[#FEFCF9]">
         <div className="flex items-center gap-2.5 min-w-0">
           {showCompactAvatar && (
-            <div className="w-[52px] h-[52px] shrink-0 -my-1 flex items-center justify-center">
-              <PitangaErrorBoundary size={52} collarColor={collarColor} state={state}>
+            <div className="w-[50px] h-[50px] shrink-0 -my-1 rounded-full bg-[#FEFCF9] border border-[#1F1714]/[0.09] flex items-center justify-center overflow-hidden">
+              <PitangaErrorBoundary size={48} collarColor={collarColor} state={state}>
                 <Suspense
                   fallback={
-                    <PitangaSvgFallback size={52} collarColor={collarColor} state={state} />
+                    <PitangaSvgFallback size={44} collarColor={collarColor} state={state} />
                   }
                 >
                   <LazyPitanga3D
                     state={state}
                     collarColor={collarColor}
-                    size={52}
+                    size={48}
                   />
                 </Suspense>
               </PitangaErrorBoundary>
@@ -188,7 +195,7 @@ function PitangaPanelContent({
         />
       ) : (
         <>
-          <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3 bg-[#FEFCF9]">
+          <div className="overflow-y-auto px-4 py-3.5 space-y-2.5 bg-[#FEFCF9] min-h-0">
             {messages.map((msg) => {
               const isUser = msg.sender === 'user';
               return (
@@ -229,7 +236,7 @@ function PitangaPanelContent({
           </div>
 
           {/* Contextual Quick-Action Chips + Composer */}
-          <div className="px-4 pt-3 pb-4 border-t border-[#1F1714]/[0.09] bg-[#FEFCF9] space-y-3 shrink-0">
+          <div className="px-4 pt-3 pb-3.5 border-t border-[#1F1714]/[0.09] bg-[#FEFCF9] space-y-2.5 shrink-0">
             {quickChips.length > 0 && (
               <div
                 className="flex flex-wrap gap-1.5"
@@ -333,7 +340,8 @@ export function PitangaDock() {
   const showDockOnRoute = routeRole !== 'landing' || landingRevealed || isOpen;
   if (!showDockOnRoute) return null;
 
-  const dockSize = isDesktop ? 88 : 68;
+  const dockSize = isDesktop ? 76 : 64;
+  const mascotRenderSize = isDesktop ? 68 : 56;
   const bottomOffsetClass = hasBottomNav
     ? 'bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-5'
     : 'bottom-[calc(1rem+env(safe-area-inset-bottom))] md:bottom-5';
@@ -343,7 +351,7 @@ export function PitangaDock() {
 
   return (
     <>
-      {/* Desktop Floating Side Panel */}
+      {/* Desktop Floating Side Panel — Adaptive compact height (no white void) */}
       <AnimatePresence>
         {isDesktop && isOpen && (
           <motion.aside
@@ -354,14 +362,14 @@ export function PitangaDock() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.97 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed right-5 bottom-[114px] z-40 w-[392px] h-[min(560px,calc(100vh-136px))] rounded-2xl bg-[#FEFCF9] border border-[#1F1714]/[0.11] shadow-[0_18px_48px_-20px_rgba(31,23,20,0.22)] overflow-hidden flex flex-col"
+            className="fixed right-5 bottom-[114px] z-40 w-[392px] h-auto max-h-[75vh] rounded-2xl bg-[#FEFCF9] border border-[#1F1714]/[0.11] shadow-[0_18px_48px_-20px_rgba(31,23,20,0.22)] overflow-hidden flex flex-col justify-start"
           >
             <PitangaPanelContent />
           </motion.aside>
         )}
       </AnimatePresence>
 
-      {/* Mobile Native Vaul Bottom Sheet */}
+      {/* Mobile Native Vaul Bottom Sheet — Adaptive compact height */}
       {!isDesktop && (
         <Drawer.Root
           open={isOpen}
@@ -373,7 +381,7 @@ export function PitangaDock() {
             <Drawer.Overlay className="fixed inset-0 z-50 bg-[#1F1714]/45" />
             <Drawer.Content
               aria-describedby="pitanga-drawer-desc"
-              className="fixed inset-x-0 bottom-0 z-50 mx-auto max-w-lg h-[84dvh] max-h-[660px] rounded-t-2xl bg-[#FEFCF9] border-t border-[#1F1714]/[0.1] flex flex-col outline-none overflow-hidden pb-[env(safe-area-inset-bottom)]"
+              className="fixed inset-x-0 bottom-0 z-50 mx-auto max-w-lg h-auto max-h-[75dvh] rounded-t-2xl bg-[#FEFCF9] border-t border-[#1F1714]/[0.1] flex flex-col justify-start outline-none overflow-hidden pb-[env(safe-area-inset-bottom)]"
             >
               <div className="pt-2.5 pb-1 flex justify-center shrink-0">
                 <span
@@ -451,26 +459,23 @@ export function PitangaDock() {
                     : 'Abrir assistente Pitanga'
               }
               aria-expanded={isOpen}
-              className="group relative flex flex-col items-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C92A4F] rounded-2xl transition-transform active:scale-95"
+              className="group relative flex flex-col items-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-2 rounded-full transition-transform active:scale-95"
             >
+              {/* Standardized tactile warm-porcelain medallion across all routes & states */}
               <span
                 style={{ width: dockSize, height: dockSize }}
-                className="relative flex items-center justify-center drop-shadow-[0_10px_14px_rgba(31,23,20,0.16)]"
+                className="relative rounded-full bg-[#FEFCF9]/95 border border-[#1F1714]/[0.11] shadow-[0_10px_24px_-10px_rgba(31,23,20,0.22)] flex items-center justify-center transition-colors group-hover:border-[#1F1714]/25"
               >
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute bottom-1 inset-x-3 h-3 rounded-full bg-[#1F1714]/[0.14] blur-[5px]"
-                />
                 {hydrated ? (
                   <PitangaErrorBoundary
-                    size={dockSize}
+                    size={mascotRenderSize}
                     collarColor={collarColor}
                     state={state}
                   >
                     <Suspense
                       fallback={
                         <PitangaSvgFallback
-                          size={dockSize}
+                          size={mascotRenderSize}
                           collarColor={collarColor}
                           state={state}
                         />
@@ -479,19 +484,23 @@ export function PitangaDock() {
                       <LazyPitanga3D
                         state={state}
                         collarColor={collarColor}
-                        size={dockSize}
+                        size={mascotRenderSize}
                         className="pointer-events-none"
                       />
                     </Suspense>
                   </PitangaErrorBoundary>
                 ) : (
-                  <PitangaFallbackCircle size={dockSize} />
+                  <PitangaFallbackCircle
+                    size={mascotRenderSize}
+                    collarColor={collarColor}
+                    state={state}
+                  />
                 )}
 
                 {isSleeping && (
                   <span
                     aria-hidden="true"
-                    className="absolute -top-0.5 right-0.5 px-1.5 py-0.5 rounded-md bg-[#FEFCF9] border border-[#1F1714]/[0.12] text-[10px] font-semibold text-[#61554E] leading-none"
+                    className="absolute -top-0.5 right-0 px-1.5 py-0.5 rounded-md bg-[#FEFCF9] border border-[#1F1714]/[0.12] text-[10px] font-semibold text-[#61554E] leading-none"
                   >
                     zzz
                   </span>
@@ -501,7 +510,7 @@ export function PitangaDock() {
                   <span
                     data-testid="pitanga-pending-badge"
                     aria-label={`${pendingCount} pendências aguardando`}
-                    className="absolute top-0.5 right-0.5 min-w-[20px] h-5 px-1.5 rounded-full bg-[#C92A4F] text-[#FEFCF9] border-2 border-[#FEFCF9] text-[10px] font-bold tabular-nums inline-flex items-center justify-center shadow-sm"
+                    className="absolute -top-0.5 -right-0.5 min-w-[20px] h-5 px-1.5 rounded-full bg-[#C92A4F] text-[#FEFCF9] border-2 border-[#FEFCF9] text-[10px] font-bold tabular-nums inline-flex items-center justify-center shadow-sm"
                   >
                     {pendingCount}
                   </span>
@@ -511,7 +520,7 @@ export function PitangaDock() {
               {!isOpen && (
                 <span
                   data-testid="pitanga-help-badge"
-                  className="-mt-1.5 px-2.5 py-0.5 rounded-full bg-[#FEFCF9] border border-[#1F1714]/[0.12] shadow-[0_4px_12px_-4px_rgba(31,23,20,0.18)] text-[10px] font-semibold tracking-[0.01em] text-[#1F1714] group-hover:border-[#C92A4F]/45 group-hover:text-[#C92A4F] transition-colors leading-tight"
+                  className="-mt-2 relative z-10 px-2.5 py-0.5 rounded-full bg-[#FEFCF9] border border-[#1F1714]/[0.12] shadow-[0_4px_12px_-4px_rgba(31,23,20,0.18)] text-[10px] font-semibold tracking-[0.01em] text-[#1F1714] group-hover:border-[#C92A4F]/45 group-hover:text-[#C92A4F] transition-colors leading-tight"
                 >
                   {isSleeping ? 'Acordar' : 'Ajuda'}
                 </span>

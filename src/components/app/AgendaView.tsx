@@ -51,8 +51,11 @@ export function AgendaView({ onSelectOrder, onNewOrder }: AgendaViewProps) {
     return Array.from({ length: 7 }, (_, i) => {
       const iso = addDaysIso(todayIso, i);
       const cap = computeDayCapacity(iso, orders, profile);
+      const pendingCount = orders.filter(
+        (o) => o.deliveryDate === iso && o.status === 'Solicitado'
+      ).length;
       const parts = formatShortDateParts(iso);
-      return { iso, cap, parts, isToday: i === 0 };
+      return { iso, cap, pendingCount, parts, isToday: i === 0 };
     });
   }, [todayIso, orders, profile]);
 
@@ -220,7 +223,7 @@ export function AgendaView({ onSelectOrder, onNewOrder }: AgendaViewProps) {
         </div>
 
         <div className="flex sm:grid sm:grid-cols-7 gap-2 overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:px-0">
-          {weekDays.map(({ iso, cap, parts, isToday }) => {
+          {weekDays.map(({ iso, cap, pendingCount, parts, isToday }) => {
             const active = selectedDay === iso;
             const pct = cap.closed
               ? 0
@@ -231,7 +234,7 @@ export function AgendaView({ onSelectOrder, onNewOrder }: AgendaViewProps) {
                 key={iso}
                 type="button"
                 onClick={() => setSelectedDay(active ? null : iso)}
-                className={`shrink-0 min-w-[78px] sm:min-w-0 rounded-xl px-2.5 py-2.5 text-left border transition-colors cursor-pointer space-y-2 ${
+                className={`shrink-0 min-w-[82px] sm:min-w-0 rounded-xl px-2.5 py-2.5 text-left border transition-colors cursor-pointer space-y-2 ${
                   active
                     ? 'bg-[#1F1714] text-[#FEFCF9] border-[#1F1714]'
                     : cap.closed
@@ -254,13 +257,22 @@ export function AgendaView({ onSelectOrder, onNewOrder }: AgendaViewProps) {
                   <p className="text-[10px] font-medium">Folga</p>
                 ) : (
                   <div className="space-y-1">
-                    <div className="text-[11px] font-semibold tabular-nums flex items-center justify-between">
+                    <div className="text-[11px] font-semibold tabular-nums flex items-center justify-between gap-1">
                       <span>
                         <CountFlow value={cap.booked} />/{cap.limit}
                       </span>
-                      {cap.full && !active && (
+                      {cap.full && !active ? (
                         <span className="text-[10px] text-[#B91C1C]">Lotado</span>
-                      )}
+                      ) : pendingCount > 0 ? (
+                        <span
+                          data-testid={`day-pending-${iso}`}
+                          className={`text-[10px] font-semibold whitespace-nowrap ${
+                            active ? 'text-[#F6C8D2]' : 'text-[#C92A4F]'
+                          }`}
+                        >
+                          +{pendingCount} pend.
+                        </span>
+                      ) : null}
                     </div>
                     <div
                       className={`h-1 rounded-full overflow-hidden ${

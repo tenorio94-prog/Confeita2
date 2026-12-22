@@ -177,9 +177,9 @@ export function InteractiveStudio({
     <section
       id="simulador"
       aria-labelledby="studio-heading"
-      className="py-20 lg:py-28 bg-[#F3EDE4] border-y border-[#1F1714]/[0.09]"
+      className="py-20 pb-24 lg:py-28 bg-[#F3EDE4] border-y border-[#1F1714]/[0.09]"
     >
-      <div className="max-w-6xl mx-auto px-5 sm:px-8 space-y-12">
+      <div className="max-w-6xl mx-auto px-5 sm:px-8 lg:pr-28 xl:pr-24 space-y-12">
         {/* Editorial Section Header */}
         <div className="max-w-2xl space-y-3.5">
           <p className="text-xs font-semibold tracking-wide text-[#61554E]">
@@ -268,8 +268,11 @@ export function InteractiveStudio({
                 maxLength={42}
                 className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.14] text-sm sm:text-[15px] text-[#1F1714] placeholder:text-[#8C7E75] focus:bg-[#FFFDF9] focus:outline-none focus:ring-2 focus:ring-[#1F1714] focus:border-transparent transition-colors"
               />
-              <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs text-[#8C7E75]">
-                <span>Testar com:</span>
+              <div
+                data-testid="studio-presets-row"
+                className="flex flex-wrap xl:flex-nowrap items-center gap-x-2.5 gap-y-1 text-[11px] text-[#8C7E75]"
+              >
+                <span className="shrink-0">Testar com:</span>
                 {PRESET_NAMES.map((preset) => (
                   <button
                     key={preset}
@@ -427,12 +430,14 @@ export function InteractiveStudio({
                         >
                           {displayAtelier}
                         </h3>
-                        <p className="text-sm text-[#61554E]">
+                        <p
+                          data-testid="preview-deposit-subtitle"
+                          className="text-[13px] leading-snug text-[#61554E] text-balance"
+                        >
                           Escolha sabor, tamanho e data · Sinal de{' '}
-                          <span className="font-semibold text-[#1F1714] tabular-nums">
-                            {depositPercent}%
-                          </span>{' '}
-                          no Pix
+                          <span className="font-semibold text-[#1F1714] tabular-nums whitespace-nowrap">
+                            {depositPercent}% no&nbsp;Pix
+                          </span>
                         </p>
                       </div>
 

@@ -237,7 +237,7 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
         </header>
 
         {/* Active Workspace */}
-        <main className="max-w-4xl w-full mx-auto px-4 sm:px-8 py-6 space-y-6">
+        <main className="max-w-4xl w-full mx-auto px-4 sm:px-8 lg:pr-28 xl:pr-24 py-6 space-y-6">
           {cloudSynced && !cloudSeeded && products.length === 0 && orders.length === 0 && (
             <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.1] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1">
