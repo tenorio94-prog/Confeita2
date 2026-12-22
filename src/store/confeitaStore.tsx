@@ -9,12 +9,17 @@ import {
   type ReactNode,
 } from 'react';
 import {
+  createUserWithEmailAndPassword,
   onAuthStateChanged,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
+  updateProfile as updateFirebaseProfile,
   type User,
 } from 'firebase/auth';
 import { collection, limit, onSnapshot, query, where } from 'firebase/firestore';
+import { toast as sonnerToast } from 'sonner';
 import { CATALOG_ITEMS } from '../data/confeitaData';
 import {
   auth,
@@ -38,6 +43,7 @@ import {
   type FirestoreOrderDoc,
   type FirestoreProductDoc,
 } from '../services/firestoreSync';
+import { mapFirebaseAuthError } from '../utils/authValidation';
 import { slugifyAtelier } from '../utils/confeita';
 import {
   addDaysIso,
@@ -296,6 +302,11 @@ function loadState(): PersistedState {
   }
 }
 
+export interface AuthActionResult {
+  ok: boolean;
+  error?: string;
+}
+
 export interface ConfeitaStoreContextValue {
   todayIso: string;
   authReady: boolean;
@@ -308,7 +319,20 @@ export interface ConfeitaStoreContextValue {
   toast: UndoToast | null;
   dismissToast: () => void;
   showToast: (message: string, undo?: { label: string; onUndo: () => void }) => void;
-  signInWithGoogle: () => Promise<boolean>;
+  signInWithGoogle: (options?: {
+    plan?: 'gratis' | 'mensal' | 'anual';
+  }) => Promise<AuthActionResult>;
+  signUpWithEmail: (params: {
+    atelierName: string;
+    email: string;
+    password: string;
+    plan?: 'gratis' | 'mensal' | 'anual';
+  }) => Promise<AuthActionResult>;
+  signInWithEmail: (params: {
+    email: string;
+    password: string;
+  }) => Promise<AuthActionResult>;
+  sendPasswordReset: (email: string) => Promise<AuthActionResult>;
   seedExampleDataToCloud: () => Promise<void>;
   updateProfile: (patch: Partial<AtelierProfile>) => void;
   completeAuth: (params: {
@@ -349,6 +373,10 @@ export function ConfeitaStoreProvider({ children }: { children: ReactNode }) {
 
   const todayIso = useMemo(() => getTodayIso(), []);
   const profileDebounceRef = useRef<number | null>(null);
+  const pendingSignupMetaRef = useRef<{
+    atelierName?: string;
+    plan?: 'gratis' | 'mensal' | 'anual';
+  } | null>(null);
   const stateRef = useRef(state);
   stateRef.current = state;
 
@@ -373,14 +401,26 @@ export function ConfeitaStoreProvider({ children }: { children: ReactNode }) {
         undoLabel: undo?.label,
         onUndo: undo?.onUndo,
       });
-      window.setTimeout(() => {
-        setToast((curr) => (curr?.id === id ? null : curr));
-      }, 4800);
+      sonnerToast(message, {
+        id,
+        duration: 4600,
+        action: undo
+          ? {
+              label: undo.label,
+              onClick: () => {
+                undo.onUndo();
+              },
+            }
+          : undefined,
+      });
     },
     []
   );
 
-  const dismissToast = useCallback(() => setToast(null), []);
+  const dismissToast = useCallback(() => {
+    setToast(null);
+    sonnerToast.dismiss();
+  }, []);
 
   // Firebase Auth listener
   useEffect(() => {
@@ -395,10 +435,14 @@ export function ConfeitaStoreProvider({ children }: { children: ReactNode }) {
 
       try {
         const defaults = buildInitialState().profile;
+        const pendingMeta = pendingSignupMetaRef.current;
+        pendingSignupMetaRef.current = null;
         const { account, storefront } = await ensureBakerAccountAndStorefront({
           uid: user.uid,
           email: user.email || 'confeiteira@confeita.app',
           displayName: user.displayName,
+          preferredAtelierName: pendingMeta?.atelierName,
+          preferredPlan: pendingMeta?.plan,
           defaultProfile: defaults,
         });
 
@@ -485,16 +529,87 @@ export function ConfeitaStoreProvider({ children }: { children: ReactNode }) {
     };
   }, [authReady, activeUid, cloudSlug]);
 
-  const signInWithGoogle = useCallback(async (): Promise<boolean> => {
-    try {
-      await signInWithPopup(auth, googleProvider);
-      showToast('Conta Google conectada com Firebase!');
-      return true;
-    } catch (err) {
-      console.error('Google Sign-In failed:', err);
-      return false;
-    }
-  }, [showToast]);
+  const signInWithGoogle = useCallback(
+    async (options?: { plan?: 'gratis' | 'mensal' | 'anual' }): Promise<AuthActionResult> => {
+      if (options?.plan) {
+        pendingSignupMetaRef.current = { plan: options.plan };
+      }
+      try {
+        await signInWithPopup(auth, googleProvider);
+        showToast('Conta Google conectada com sucesso!');
+        return { ok: true };
+      } catch (err) {
+        pendingSignupMetaRef.current = null;
+        console.error('Google Sign-In failed:', err);
+        return { ok: false, error: mapFirebaseAuthError(err) };
+      }
+    },
+    [showToast]
+  );
+
+  const signUpWithEmail = useCallback(
+    async (params: {
+      atelierName: string;
+      email: string;
+      password: string;
+      plan?: 'gratis' | 'mensal' | 'anual';
+    }): Promise<AuthActionResult> => {
+      const cleanName = params.atelierName.trim();
+      const cleanEmail = params.email.trim();
+      pendingSignupMetaRef.current = {
+        atelierName: cleanName,
+        plan: params.plan ?? 'gratis',
+      };
+      try {
+        const credential = await createUserWithEmailAndPassword(
+          auth,
+          cleanEmail,
+          params.password
+        );
+        if (cleanName) {
+          await updateFirebaseProfile(credential.user, {
+            displayName: cleanName,
+          }).catch(() => {
+            // Non-blocking profile display name update
+          });
+        }
+        showToast('Conta criada! Bem-vinda ao Confeita.');
+        return { ok: true };
+      } catch (err) {
+        pendingSignupMetaRef.current = null;
+        console.error('Email Sign-Up failed:', err);
+        return { ok: false, error: mapFirebaseAuthError(err) };
+      }
+    },
+    [showToast]
+  );
+
+  const signInWithEmail = useCallback(
+    async (params: { email: string; password: string }): Promise<AuthActionResult> => {
+      try {
+        await signInWithEmailAndPassword(auth, params.email.trim(), params.password);
+        showToast('Bem-vinda de volta ao seu painel!');
+        return { ok: true };
+      } catch (err) {
+        console.error('Email Sign-In failed:', err);
+        return { ok: false, error: mapFirebaseAuthError(err) };
+      }
+    },
+    [showToast]
+  );
+
+  const sendPasswordReset = useCallback(
+    async (email: string): Promise<AuthActionResult> => {
+      try {
+        await sendPasswordResetEmail(auth, email.trim());
+        return { ok: true };
+      } catch (err) {
+        console.error('Password Reset failed:', err);
+        return { ok: false, error: mapFirebaseAuthError(err) };
+      }
+    },
+    []
+  );
 
   const seedExampleDataToCloud = useCallback(async () => {
     if (!firebaseUser || !cloudSlug || cloudSeeded) return;
@@ -917,6 +1032,9 @@ export function ConfeitaStoreProvider({ children }: { children: ReactNode }) {
       dismissToast,
       showToast,
       signInWithGoogle,
+      signUpWithEmail,
+      signInWithEmail,
+      sendPasswordReset,
       seedExampleDataToCloud,
       updateProfile,
       completeAuth,
@@ -945,6 +1063,9 @@ export function ConfeitaStoreProvider({ children }: { children: ReactNode }) {
       dismissToast,
       showToast,
       signInWithGoogle,
+      signUpWithEmail,
+      signInWithEmail,
+      sendPasswordReset,
       seedExampleDataToCloud,
       updateProfile,
       completeAuth,

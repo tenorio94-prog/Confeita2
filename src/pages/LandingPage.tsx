@@ -720,6 +720,12 @@ export function LandingPage() {
               Acompanhar pedido
             </AppLink>
             <AppLink
+              to="/termos"
+              className="hover:text-[#1F1714] transition-colors whitespace-nowrap"
+            >
+              Termos
+            </AppLink>
+            <AppLink
               to="/privacidade"
               className="hover:text-[#1F1714] transition-colors whitespace-nowrap"
             >

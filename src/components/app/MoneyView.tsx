@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { CheckCircle2, ChevronRight } from 'lucide-react';
+import { CaretRight, CheckCircle } from '@phosphor-icons/react';
+import { CountFlow, CurrencyFlow } from '../CurrencyFlow';
 import { useConfeitaStore } from '../../store/confeitaStore';
 import {
   computeMoneyTag,
@@ -38,41 +39,41 @@ export function MoneyView({ onSelectOrder }: MoneyViewProps) {
 
   return (
     <div className="space-y-6">
-      {/* KPI Cards */}
+      {/* Studio KPI Strip with NumberFlow */}
       <section
         aria-label="Resumo financeiro"
-        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 tabular-nums"
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 tabular-nums"
       >
-        <div className="rounded-3xl bg-[#FFFDF9] border border-[#1F1714]/[0.09] p-5 space-y-1">
-          <p className="text-xs font-medium text-[#8C7E75]">Total confirmado</p>
+        <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] p-4 space-y-1">
+          <p className="text-xs font-medium text-[#887B73]">Total confirmado</p>
           <p className="font-display text-2xl font-semibold text-[#1F1714]">
-            {formatBRL(summary.totalConfirmedCents)}
+            <CurrencyFlow cents={summary.totalConfirmedCents} />
           </p>
-          <p className="text-[11px] text-[#61554E]">
-            {summary.activeCount} encomendas ativas
+          <p className="text-[11px] text-[#5C504A]">
+            <CountFlow value={summary.activeCount} /> encomendas ativas
           </p>
         </div>
 
-        <div className="rounded-3xl bg-[#E7F3EE]/55 border border-[#1E6B52]/15 p-5 space-y-1">
+        <div className="rounded-2xl bg-[#E7F3EE]/50 border border-[#1E6B52]/15 p-4 space-y-1">
           <p className="text-xs font-medium text-[#1E6B52]">Conferido no Pix</p>
           <p className="font-display text-2xl font-semibold text-[#1E6B52]">
-            {formatBRL(summary.receivedCents)}
+            <CurrencyFlow cents={summary.receivedCents} />
           </p>
           <p className="text-[11px] text-[#1E6B52]/80">
-            {summary.paidPercent}% já está na conta
+            <CountFlow value={summary.paidPercent} suffix="%" /> já está na conta
           </p>
         </div>
 
         <div
-          className={`rounded-3xl border p-5 space-y-1 ${
+          className={`rounded-2xl border p-4 space-y-1 ${
             summary.reportedPendingCents > 0
-              ? 'bg-[#FEF3C7]/75 border-[#B45309]/25'
-              : 'bg-[#FFFDF9] border-[#1F1714]/[0.09]'
+              ? 'bg-[#FEF3C7]/65 border-[#B45309]/25'
+              : 'bg-[#FFFFFF] border-[#1F1714]/[0.09]'
           }`}
         >
           <p className="text-xs font-medium text-[#B45309]">Pix a conferir</p>
           <p className="font-display text-2xl font-semibold text-[#B45309]">
-            {formatBRL(summary.reportedPendingCents)}
+            <CurrencyFlow cents={summary.reportedPendingCents} />
           </p>
           <p className="text-[11px] text-[#92400E]">
             {summary.reportedPendingCents > 0
@@ -81,28 +82,26 @@ export function MoneyView({ onSelectOrder }: MoneyViewProps) {
           </p>
         </div>
 
-        <div className="rounded-3xl bg-[#FFFDF9] border border-[#1F1714]/[0.09] p-5 space-y-1">
-          <p className="text-xs font-medium text-[#8C7E75]">Falta receber</p>
+        <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] p-4 space-y-1">
+          <p className="text-xs font-medium text-[#887B73]">Falta receber</p>
           <p className="font-display text-2xl font-semibold text-[#1F1714]">
-            {formatBRL(summary.dueCents)}
+            <CurrencyFlow cents={summary.dueCents} />
           </p>
-          <p className="text-[11px] text-[#61554E]">
-            Saldo previsto nas entregas
-          </p>
+          <p className="text-[11px] text-[#5C504A]">Saldo previsto nas entregas</p>
         </div>
       </section>
 
-      {/* Progress Bar */}
-      <section className="rounded-3xl bg-[#FFFDF9] border border-[#1F1714]/[0.09] p-5 space-y-3">
+      {/* Progress Strip */}
+      <section className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] p-4 space-y-2.5">
         <div className="flex items-center justify-between gap-2 text-xs tabular-nums">
           <span className="font-semibold text-[#1F1714]">
-            Progresso de recebimento da agenda
+            Recebimento da agenda
           </span>
           <span className="font-bold text-[#1E6B52]">
-            {summary.paidPercent}% conferido
+            <CountFlow value={summary.paidPercent} suffix="% conferido" />
           </span>
         </div>
-        <div className="h-2.5 rounded-full bg-[#F3EDE4] overflow-hidden">
+        <div className="h-2 rounded-full bg-[#F5F0E8] overflow-hidden">
           <div
             style={{ width: `${summary.paidPercent}%` }}
             className="h-full rounded-full bg-[#1E6B52] transition-all duration-300"
@@ -116,7 +115,7 @@ export function MoneyView({ onSelectOrder }: MoneyViewProps) {
           [
             { id: 'todos', label: 'Todos' },
             { id: 'conferir', label: 'Pix a conferir' },
-            { id: 'aberto', label: 'Com saldo em aberto' },
+            { id: 'aberto', label: 'Saldo em aberto' },
             { id: 'quitados', label: 'Pagos 100%' },
           ] as const
         ).map((tab) => (
@@ -124,10 +123,10 @@ export function MoneyView({ onSelectOrder }: MoneyViewProps) {
             key={tab.id}
             type="button"
             onClick={() => setFilter(tab.id)}
-            className={`min-h-[40px] px-4 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+            className={`min-h-[38px] px-3.5 rounded-[10px] border text-xs font-semibold transition-colors cursor-pointer ${
               filter === tab.id
-                ? 'bg-[#1F1714] text-[#FFFDF9]'
-                : 'bg-[#F3EDE4] text-[#61554E] hover:text-[#1F1714]'
+                ? 'bg-[#1F1714] text-[#FEFCF9] border-[#1F1714]'
+                : 'bg-[#FFFFFF] text-[#5C504A] border-[#1F1714]/[0.09] hover:border-[#1F1714]/30 hover:text-[#1F1714]'
             }`}
           >
             {tab.label}
@@ -135,8 +134,8 @@ export function MoneyView({ onSelectOrder }: MoneyViewProps) {
         ))}
       </div>
 
-      {/* Payment Ledger */}
-      <div className="space-y-3">
+      {/* Hairline Ledger List */}
+      <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] divide-y divide-[#1F1714]/[0.07] overflow-hidden">
         {ledgerOrders.map((order) => {
           const bal = getOrderBalance(order);
           const tag = computeMoneyTag(order);
@@ -144,36 +143,35 @@ export function MoneyView({ onSelectOrder }: MoneyViewProps) {
           return (
             <div
               key={order.id}
-              className="rounded-3xl bg-[#FFFDF9] border border-[#1F1714]/[0.09] p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+              className="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
             >
               <button
                 type="button"
                 onClick={() => onSelectOrder(order)}
-                className="text-left min-w-0 space-y-1 cursor-pointer group"
+                className="text-left min-w-0 space-y-0.5 cursor-pointer group"
               >
-                <div className="flex flex-wrap items-center gap-2 text-xs tabular-nums">
+                <p className="text-xs text-[#887B73] tabular-nums flex flex-wrap items-center gap-x-1.5">
                   <span className="font-bold text-[#1F1714]">{order.code}</span>
-                  <span className="text-[#8C7E75]">·</span>
-                  <span className="text-[#61554E]">
-                    {formatFriendlyDate(order.deliveryDate, todayIso)}
-                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>{formatFriendlyDate(order.deliveryDate, todayIso)}</span>
+                  <span aria-hidden="true">·</span>
                   <span
-                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                    className={`font-semibold ${
                       tag.kind === 'paid' || tag.kind === 'partial'
-                        ? 'bg-[#E7F3EE] text-[#1E6B52]'
+                        ? 'text-[#1E6B52]'
                         : tag.kind === 'check'
-                          ? 'bg-[#FEF3C7] text-[#B45309]'
+                          ? 'text-[#B45309]'
                           : tag.kind === 'late'
-                            ? 'bg-[#FEE2E2] text-[#B91C1C]'
-                            : 'bg-[#F3EDE4] text-[#61554E]'
+                            ? 'text-[#B91C1C]'
+                            : 'text-[#5C504A]'
                     }`}
                   >
                     {tag.label}
                   </span>
-                </div>
+                </p>
                 <p className="font-display text-base font-medium text-[#1F1714] group-hover:text-[#C92A4F] transition-colors">
                   {order.customerName}{' '}
-                  <span className="font-sans text-xs font-normal text-[#61554E]">
+                  <span className="font-sans text-xs font-normal text-[#5C504A]">
                     — {order.productName}
                   </span>
                 </p>
@@ -182,13 +180,13 @@ export function MoneyView({ onSelectOrder }: MoneyViewProps) {
               <div className="flex flex-wrap items-center justify-between lg:justify-end gap-4 tabular-nums">
                 <div className="flex items-center gap-4 text-xs">
                   <div>
-                    <p className="text-[#8C7E75]">Conferido</p>
+                    <p className="text-[#887B73]">Conferido</p>
                     <p className="font-bold text-[#1E6B52]">
                       {formatBRL(bal.confirmedCents)}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[#8C7E75]">Falta</p>
+                    <p className="text-[#887B73]">Falta</p>
                     <p className="font-bold text-[#1F1714]">
                       {formatBRL(bal.dueCents)}
                     </p>
@@ -200,9 +198,9 @@ export function MoneyView({ onSelectOrder }: MoneyViewProps) {
                     <button
                       type="button"
                       onClick={() => confirmReportedPayments(order.id)}
-                      className="min-h-[40px] px-4 rounded-full bg-[#1E6B52] hover:bg-[#16523F] text-[#FFFDF9] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                      className="min-h-[38px] px-3.5 rounded-[10px] bg-[#1E6B52] hover:bg-[#16523F] text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                     >
-                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      <CheckCircle className="w-3.5 h-3.5" weight="bold" />
                       <span>Conferir {formatBRL(bal.reportedCents)}</span>
                     </button>
                   ) : bal.dueCents > 0 ? (
@@ -218,7 +216,7 @@ export function MoneyView({ onSelectOrder }: MoneyViewProps) {
                           method: 'Pix',
                         })
                       }
-                      className="min-h-[40px] px-4 rounded-full bg-[#1F1714] hover:bg-[#3A2E29] text-[#FFFDF9] text-xs font-semibold cursor-pointer"
+                      className="min-h-[38px] px-3.5 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] text-[#FEFCF9] text-xs font-semibold cursor-pointer"
                     >
                       {bal.confirmedCents === 0
                         ? `Confirmar sinal (${formatBRL(bal.expectedDepositCents)})`
@@ -230,9 +228,9 @@ export function MoneyView({ onSelectOrder }: MoneyViewProps) {
                     type="button"
                     onClick={() => onSelectOrder(order)}
                     aria-label={`Abrir ficha de ${order.customerName}`}
-                    className="w-9 h-9 rounded-full bg-[#F3EDE4] text-[#61554E] hover:text-[#1F1714] flex items-center justify-center cursor-pointer"
+                    className="w-9 h-9 rounded-[10px] bg-[#F5F0E8] text-[#5C504A] hover:text-[#1F1714] flex items-center justify-center cursor-pointer"
                   >
-                    <ChevronRight className="w-4 h-4" />
+                    <CaretRight className="w-4 h-4" weight="bold" />
                   </button>
                 </div>
               </div>

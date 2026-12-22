@@ -16,6 +16,7 @@ import {
   STORE_PALETTES,
   type CatalogItem,
 } from '../data/confeitaData';
+import { resolveBrandDomain } from '../utils/brand';
 import {
   buildNewOrderWhatsAppMessage,
   buildReadyWhatsAppMessage,
@@ -252,7 +253,7 @@ export function InteractiveStudio({
                   Nome da sua confeitaria
                 </label>
                 <span className="text-xs text-[#8C7E75] tabular-nums truncate">
-                  lucast.app/{slug}
+                  {resolveBrandDomain()}/p/{slug}
                 </span>
               </div>
               <input
@@ -397,8 +398,8 @@ export function InteractiveStudio({
                     className="truncate tabular-nums text-[#1F1714] font-semibold"
                   >
                     {studioMode === 'vitrine'
-                      ? `lucast.app/${slug}`
-                      : `lucast.app/painel · ${displayAtelier}`}
+                      ? `${resolveBrandDomain()}/p/${slug}`
+                      : `${resolveBrandDomain()}/app · ${displayAtelier}`}
                   </span>
                 </div>
 

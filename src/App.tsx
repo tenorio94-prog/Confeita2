@@ -1,11 +1,15 @@
 import { MotionConfig } from 'motion/react';
+import { Toaster } from 'sonner';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { PitangaDock } from './components/pitanga/PitangaDock';
+import { PitangaProvider } from './components/pitanga/PitangaProvider';
 import { AccountPage } from './pages/AccountPage';
 import { BakerAppPage } from './pages/BakerAppPage';
 import { LandingPage } from './pages/LandingPage';
 import { OrderTrackingPage } from './pages/OrderTrackingPage';
 import { PrivacyPage } from './pages/PrivacyPage';
 import { PublicStorefrontPage } from './pages/PublicStorefrontPage';
+import { TermsPage } from './pages/TermsPage';
 import { ConfeitaStoreProvider } from './store/confeitaStore';
 import { RouterProvider, useRouter } from './utils/router';
 
@@ -24,7 +28,7 @@ function AppRoutes() {
     return <AccountPage initialMode="login" />;
   }
 
-  if (pathname === '/app') {
+  if (pathname === '/app' || pathname === '/painel') {
     return <BakerAppPage />;
   }
 
@@ -34,6 +38,10 @@ function AppRoutes() {
 
   if (pathname === '/privacidade') {
     return <PrivacyPage />;
+  }
+
+  if (pathname === '/termos') {
+    return <TermsPage />;
   }
 
   if (pathname === '/p' || pathname.startsWith('/p/')) {
@@ -57,7 +65,30 @@ export default function App() {
       <MotionConfig reducedMotion="user">
         <ConfeitaStoreProvider>
           <RouterProvider>
-            <AppRoutes />
+            <PitangaProvider>
+              <AppRoutes />
+              <PitangaDock />
+            </PitangaProvider>
+            <Toaster
+              position="bottom-center"
+              offset={76}
+              toastOptions={{
+                style: {
+                  background: '#1F1714',
+                  color: '#FEFCF9',
+                  border: '1px solid rgba(254, 252, 249, 0.12)',
+                  borderRadius: '10px',
+                  fontFamily: '"Plus Jakarta Sans", sans-serif',
+                  fontSize: '13px',
+                },
+                actionButtonStyle: {
+                  background: '#C92A4F',
+                  color: '#FEFCF9',
+                  borderRadius: '8px',
+                  fontWeight: 600,
+                },
+              }}
+            />
           </RouterProvider>
         </ConfeitaStoreProvider>
       </MotionConfig>

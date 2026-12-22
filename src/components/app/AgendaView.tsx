@@ -1,14 +1,15 @@
 import { useMemo, useState } from 'react';
 import {
-  AlertTriangle,
+  CaretRight,
   Check,
-  CheckCircle2,
-  ChevronRight,
-  ClipboardList,
-  Inbox,
+  CheckCircle,
+  ListChecks,
+  MagnifyingGlass,
   Plus,
-  Search,
-} from 'lucide-react';
+  Tray,
+  Warning,
+} from '@phosphor-icons/react';
+import { CountFlow } from '../CurrencyFlow';
 import { useConfeitaStore } from '../../store/confeitaStore';
 import {
   addDaysIso,
@@ -45,7 +46,7 @@ export function AgendaView({ onSelectOrder, onNewOrder }: AgendaViewProps) {
 
   const tomorrowIso = useMemo(() => addDaysIso(todayIso, 1), [todayIso]);
 
-  // 7-day Oven Thermometer
+  // 7-Day Calm Week Strip (Amie-inspired horizontal scroller)
   const weekDays = useMemo(() => {
     return Array.from({ length: 7 }, (_, i) => {
       const iso = addDaysIso(todayIso, i);
@@ -55,11 +56,11 @@ export function AgendaView({ onSelectOrder, onNewOrder }: AgendaViewProps) {
     });
   }, [todayIso, orders, profile]);
 
-  // Inbox items needing quick baker decision
   const pendingLinkOrders = useMemo(
     () => orders.filter((o) => o.status === 'Solicitado'),
     [orders]
   );
+
   const pixToVerifyOrders = useMemo(
     () =>
       orders.filter(
@@ -68,7 +69,6 @@ export function AgendaView({ onSelectOrder, onNewOrder }: AgendaViewProps) {
     [orders]
   );
 
-  // Filtered Orders
   const filteredOrders = useMemo(() => {
     const q = search.trim().toLowerCase();
     return orders
@@ -92,12 +92,25 @@ export function AgendaView({ onSelectOrder, onNewOrder }: AgendaViewProps) {
         );
       })
       .sort((a, b) => {
-        if (a.status === 'Solicitado' && b.status !== 'Solicitado') return -1;
-        if (b.status === 'Solicitado' && a.status !== 'Solicitado') return 1;
         const dateCmp = a.deliveryDate.localeCompare(b.deliveryDate);
         return dateCmp !== 0 ? dateCmp : a.time.localeCompare(b.time);
       });
   }, [orders, selectedDay, filter, todayIso, tomorrowIso, search]);
+
+  // Group timeline orders cleanly by day (Amie calm day sections)
+  const timelineGroups = useMemo(() => {
+    const map = new Map<string, AppOrder[]>();
+    for (const order of filteredOrders) {
+      const list = map.get(order.deliveryDate) ?? [];
+      list.push(order);
+      map.set(order.deliveryDate, list);
+    }
+    return Array.from(map.entries()).map(([date, dayOrders]) => ({
+      date,
+      label: formatFriendlyDate(date, todayIso),
+      orders: dayOrders,
+    }));
+  }, [filteredOrders, todayIso]);
 
   const productionGroups = useMemo(
     () => buildProductionList(orders, todayIso),
@@ -106,58 +119,50 @@ export function AgendaView({ onSelectOrder, onNewOrder }: AgendaViewProps) {
 
   return (
     <div className="space-y-6">
-      {/* Inbox Action Strip (Solicitado + Pix a conferir) */}
+      {/* Compact Pending Decisions Strip */}
       {(pendingLinkOrders.length > 0 || pixToVerifyOrders.length > 0) && (
         <section
-          aria-label="Ações pendentes na caixa de entrada"
-          className="rounded-3xl bg-[#FFFDF9] border border-[#1F1714]/[0.12] p-4 sm:p-5 space-y-3"
+          aria-label="Aguardando sua confirmação"
+          className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] overflow-hidden"
         >
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Inbox className="w-4 h-4 text-[#C92A4F]" aria-hidden="true" />
-              <h2 className="text-xs font-bold uppercase tracking-wider text-[#61554E]">
-                Aguardando sua confirmação
-              </h2>
+          <div className="px-4 py-3 border-b border-[#1F1714]/[0.08] flex items-center justify-between gap-2 bg-[#F5F0E8]/45">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#1F1714]">
+              <Tray className="w-4 h-4 text-[#C92A4F]" weight="duotone" aria-hidden="true" />
+              <span>Aguardando sua confirmação</span>
             </div>
-            <span className="text-xs font-semibold text-[#8C7E75] tabular-nums">
-              {pendingLinkOrders.length + pixToVerifyOrders.length}{' '}
-              {pendingLinkOrders.length + pixToVerifyOrders.length === 1 ? 'item' : 'itens'}
+            <span className="text-xs font-semibold text-[#887B73] tabular-nums">
+              <CountFlow value={pendingLinkOrders.length + pixToVerifyOrders.length} />
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="divide-y divide-[#1F1714]/[0.07]">
             {pendingLinkOrders.map((order) => (
               <div
                 key={`req-${order.id}`}
-                className="rounded-2xl bg-[#FAF7F2] border border-[#1F1714]/[0.09] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               >
                 <button
                   type="button"
                   onClick={() => onSelectOrder(order)}
-                  className="text-left min-w-0 cursor-pointer"
+                  className="text-left min-w-0 cursor-pointer space-y-0.5"
                 >
-                  <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded-full bg-[#FBECEF] text-[#C92A4F] text-[10px] font-semibold">
-                      Novo pelo link
-                    </span>
-                    <span className="text-[11px] font-semibold text-[#8C7E75] tabular-nums">
-                      {formatFriendlyDate(order.deliveryDate, todayIso)} · {order.time}
-                    </span>
-                  </div>
-                  <p className="text-sm font-semibold text-[#1F1714] truncate mt-1">
+                  <p className="text-xs text-[#887B73] tabular-nums">
+                    <span className="font-semibold text-[#C92A4F]">Novo pelo link</span>
+                    {' · '}
+                    {formatFriendlyDate(order.deliveryDate, todayIso)} às {order.time}
+                  </p>
+                  <p className="text-sm font-semibold text-[#1F1714] truncate">
                     {order.customerName} — {order.productName}
                   </p>
                 </button>
-                <div className="flex items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => updateOrderStatus(order.id, 'Confirmado')}
-                    className="min-h-[38px] px-3.5 py-1.5 rounded-full bg-[#1F1714] hover:bg-[#3A2E29] text-[#FFFDF9] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-                  >
-                    <Check className="w-3.5 h-3.5" />
-                    <span>Aceitar</span>
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => updateOrderStatus(order.id, 'Confirmado')}
+                  className="min-h-[38px] px-3.5 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+                >
+                  <Check className="w-3.5 h-3.5" weight="bold" />
+                  <span>Aceitar</span>
+                </button>
               </div>
             ))}
 
@@ -166,31 +171,28 @@ export function AgendaView({ onSelectOrder, onNewOrder }: AgendaViewProps) {
               return (
                 <div
                   key={`pix-${order.id}`}
-                  className="rounded-2xl bg-[#FEF3C7]/60 border border-[#B45309]/20 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#FEF3C7]/35"
                 >
                   <button
                     type="button"
                     onClick={() => onSelectOrder(order)}
-                    className="text-left min-w-0 cursor-pointer"
+                    className="text-left min-w-0 cursor-pointer space-y-0.5"
                   >
-                    <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#B45309] text-[10px] font-semibold">
-                        Pix a conferir
-                      </span>
-                      <span className="text-xs font-bold text-[#92400E] tabular-nums">
-                        {formatBRL(reported)}
-                      </span>
-                    </div>
-                    <p className="text-sm font-semibold text-[#1F1714] truncate mt-1">
+                    <p className="text-xs tabular-nums">
+                      <span className="font-semibold text-[#B45309]">Pix a conferir</span>
+                      {' · '}
+                      <span className="font-bold text-[#92400E]">{formatBRL(reported)}</span>
+                    </p>
+                    <p className="text-sm font-semibold text-[#1F1714] truncate">
                       {order.customerName} · {order.code}
                     </p>
                   </button>
                   <button
                     type="button"
                     onClick={() => confirmReportedPayments(order.id)}
-                    className="min-h-[38px] px-3.5 py-1.5 rounded-full bg-[#1E6B52] hover:bg-[#16523F] text-[#FFFDF9] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+                    className="min-h-[38px] px-3.5 rounded-[10px] bg-[#1E6B52] hover:bg-[#16523F] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 transition-colors"
                   >
-                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <CheckCircle className="w-3.5 h-3.5" weight="bold" />
                     <span>Conferir Pix</span>
                   </button>
                 </div>
@@ -200,29 +202,24 @@ export function AgendaView({ onSelectOrder, onNewOrder }: AgendaViewProps) {
         </section>
       )}
 
-      {/* 7-Day Oven Thermometer Strip */}
-      <section aria-label="Termômetro do forno dos próximos 7 dias" className="space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <div>
-            <h2 className="font-display text-lg font-medium text-[#1F1714]">
-              Termômetro do forno
-            </h2>
-            <p className="text-xs text-[#8C7E75]">
-              Toque em um dia para filtrar as encomendas · Limite atual: {profile.dailyLimit} vagas/dia
-            </p>
-          </div>
+      {/* Print 3 Reference: Calm Horizontal Week Strip with Oven Capacity */}
+      <section aria-label="Calendário e capacidade do forno da semana" className="space-y-2.5">
+        <div className="flex items-baseline justify-between gap-2">
+          <p className="text-xs font-semibold text-[#5C504A] tabular-nums">
+            Forno nos próximos 7 dias · {profile.dailyLimit} vagas/dia
+          </p>
           {selectedDay && (
             <button
               type="button"
               onClick={() => setSelectedDay(null)}
               className="text-xs font-semibold text-[#C92A4F] hover:underline cursor-pointer"
             >
-              Limpar filtro de data
+              Ver semana toda
             </button>
           )}
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+        <div className="flex sm:grid sm:grid-cols-7 gap-2 overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:px-0">
           {weekDays.map(({ iso, cap, parts, isToday }) => {
             const active = selectedDay === iso;
             const pct = cap.closed
@@ -234,59 +231,47 @@ export function AgendaView({ onSelectOrder, onNewOrder }: AgendaViewProps) {
                 key={iso}
                 type="button"
                 onClick={() => setSelectedDay(active ? null : iso)}
-                className={`rounded-2xl p-3.5 text-left border transition-all cursor-pointer space-y-2.5 ${
+                className={`shrink-0 min-w-[78px] sm:min-w-0 rounded-xl px-2.5 py-2.5 text-left border transition-colors cursor-pointer space-y-2 ${
                   active
-                    ? 'bg-[#1F1714] text-[#FFFDF9] border-[#1F1714] shadow-md'
+                    ? 'bg-[#1F1714] text-[#FEFCF9] border-[#1F1714]'
                     : cap.closed
-                      ? 'bg-[#F3EDE4]/70 text-[#8C7E75] border-[#1F1714]/[0.07]'
-                      : 'bg-[#FFFDF9] text-[#1F1714] border-[#1F1714]/[0.09] hover:border-[#1F1714]/30'
+                      ? 'bg-[#F5F0E8]/60 text-[#887B73] border-[#1F1714]/[0.06]'
+                      : 'bg-[#FFFFFF] text-[#1F1714] border-[#1F1714]/[0.09] hover:border-[#1F1714]/30'
                 }`}
               >
-                <div className="flex items-center justify-between gap-1">
+                <div className="flex items-baseline justify-between gap-1">
                   <span
-                    className={`text-[11px] font-semibold uppercase tracking-wide ${
-                      active ? 'text-[#FFFDF9]/75' : 'text-[#8C7E75]'
+                    className={`text-[11px] font-medium ${
+                      active ? 'text-[#FEFCF9]/75' : isToday ? 'text-[#C92A4F] font-semibold' : 'text-[#887B73]'
                     }`}
                   >
                     {isToday ? 'Hoje' : parts.weekday}
                   </span>
-                  <span className="text-xs font-bold tabular-nums">
-                    {parts.shortSlash}
-                  </span>
+                  <span className="text-xs font-bold tabular-nums">{parts.dayNum}</span>
                 </div>
 
                 {cap.closed ? (
-                  <p className="text-[11px] font-medium">Folga</p>
+                  <p className="text-[10px] font-medium">Folga</p>
                 ) : (
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-xs tabular-nums">
-                      <span className="font-bold">
-                        {cap.booked}/{cap.limit}
+                  <div className="space-y-1">
+                    <div className="text-[11px] font-semibold tabular-nums flex items-center justify-between">
+                      <span>
+                        <CountFlow value={cap.booked} />/{cap.limit}
                       </span>
-                      <span
-                        className={`text-[10px] font-semibold ${
-                          active
-                            ? 'text-[#FFFDF9]/85'
-                            : cap.full
-                              ? 'text-[#B91C1C]'
-                              : cap.nearlyFull
-                                ? 'text-[#B45309]'
-                                : 'text-[#1E6B52]'
-                        }`}
-                      >
-                        {cap.full ? 'Lotado' : cap.nearlyFull ? 'Quase' : 'Livre'}
-                      </span>
+                      {cap.full && !active && (
+                        <span className="text-[10px] text-[#B91C1C]">Lotado</span>
+                      )}
                     </div>
                     <div
-                      className={`h-1.5 rounded-full overflow-hidden ${
-                        active ? 'bg-[#FFFDF9]/20' : 'bg-[#F3EDE4]'
+                      className={`h-1 rounded-full overflow-hidden ${
+                        active ? 'bg-[#FEFCF9]/20' : 'bg-[#F5F0E8]'
                       }`}
                     >
                       <div
                         style={{ width: `${pct}%` }}
-                        className={`h-full rounded-full transition-all ${
+                        className={`h-full rounded-full transition-all duration-300 ${
                           active
-                            ? 'bg-[#FFFDF9]'
+                            ? 'bg-[#FEFCF9]'
                             : cap.full
                               ? 'bg-[#B91C1C]'
                               : cap.nearlyFull
@@ -303,8 +288,8 @@ export function AgendaView({ onSelectOrder, onNewOrder }: AgendaViewProps) {
         </div>
       </section>
 
-      {/* Filter Bar + Search + Production List Toggle */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      {/* Filter Bar + Search + Production Checklist */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1.5">
           {(
             [
@@ -324,10 +309,10 @@ export function AgendaView({ onSelectOrder, onNewOrder }: AgendaViewProps) {
                   setSelectedDay(null);
                   setFilter(tab.id);
                 }}
-                className={`min-h-[40px] px-4 py-2 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                className={`min-h-[38px] px-3.5 rounded-[10px] text-xs font-semibold border transition-colors cursor-pointer ${
                   active
-                    ? 'bg-[#1F1714] text-[#FFFDF9]'
-                    : 'bg-[#F3EDE4] text-[#61554E] hover:text-[#1F1714]'
+                    ? 'bg-[#1F1714] text-[#FEFCF9] border-[#1F1714]'
+                    : 'bg-[#FFFFFF] text-[#5C504A] border-[#1F1714]/[0.09] hover:border-[#1F1714]/30 hover:text-[#1F1714]'
                 }`}
               >
                 {tab.label}
@@ -338,61 +323,61 @@ export function AgendaView({ onSelectOrder, onNewOrder }: AgendaViewProps) {
           <button
             type="button"
             onClick={() => setProductionMode((v) => !v)}
-            className={`min-h-[40px] px-4 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+            className={`min-h-[38px] px-3.5 rounded-[10px] text-xs font-semibold border inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
               productionMode
-                ? 'bg-[#1F1714] text-[#FFFDF9]'
-                : 'bg-[#FFFDF9] border border-[#1F1714]/[0.12] text-[#1F1714] hover:border-[#1F1714]/40'
+                ? 'bg-[#C92A4F] text-[#FEFCF9] border-[#C92A4F]'
+                : 'bg-[#FFFFFF] text-[#1F1714] border-[#1F1714]/[0.12] hover:border-[#1F1714]/35'
             }`}
           >
-            <ClipboardList className="w-3.5 h-3.5" />
-            <span>Lista de produção</span>
+            <ListChecks className="w-4 h-4" />
+            <span>Produção</span>
           </button>
         </div>
 
-        <div className="relative w-full lg:w-72">
-          <Search
-            className="w-4 h-4 text-[#8C7E75] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+        <div className="relative w-full sm:w-64">
+          <MagnifyingGlass
+            className="w-4 h-4 text-[#887B73] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
             aria-hidden="true"
           />
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar cliente, bolo ou #código"
-            className="w-full min-h-[42px] pl-10 pr-4 rounded-full bg-[#FFFDF9] border border-[#1F1714]/[0.1] text-sm text-[#1F1714] placeholder:text-[#8C7E75] focus:outline-none focus:border-[#1F1714]"
+            placeholder="Buscar cliente ou bolo"
+            className="w-full min-h-[38px] pl-9 pr-3.5 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.1] text-xs text-[#1F1714] placeholder:text-[#887B73] focus:outline-none focus:border-[#1F1714]"
           />
         </div>
       </div>
 
-      {/* Main Content: Production Checklist OR Orders Feed */}
+      {/* Main Feed: Production List OR Amie-Inspired Calm Timeline */}
       {productionMode ? (
         <section aria-label="Lista de produção da cozinha" className="space-y-4">
           {productionGroups.length === 0 ? (
-            <div className="rounded-3xl bg-[#FFFDF9] border border-[#1F1714]/[0.09] p-10 text-center space-y-2">
+            <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] p-10 text-center space-y-2">
               <p className="font-display text-xl text-[#1F1714]">
                 Nenhum doce na fila de produção
               </p>
-              <p className="text-sm text-[#61554E]">
-                Assim que novos pedidos entrarem, eles aparecem agrupados por data aqui.
+              <p className="text-sm text-[#5C504A]">
+                Novos pedidos aparecem agrupados por data aqui.
               </p>
             </div>
           ) : (
             productionGroups.map((group) => (
               <div
                 key={group.date}
-                className="rounded-3xl bg-[#FFFDF9] border border-[#1F1714]/[0.09] overflow-hidden"
+                className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] overflow-hidden"
               >
-                <div className="px-5 py-3.5 bg-[#F3EDE4]/70 border-b border-[#1F1714]/[0.08] flex flex-wrap items-center justify-between gap-2">
+                <div className="px-4 py-3 bg-[#F5F0E8]/60 border-b border-[#1F1714]/[0.08] flex flex-wrap items-center justify-between gap-2 text-xs">
                   <h3 className="font-display text-base font-medium text-[#1F1714]">
                     {formatFriendlyDate(group.date, todayIso)}
                   </h3>
-                  <div className="flex items-center gap-2 text-xs tabular-nums">
-                    <span className="font-semibold text-[#61554E]">
+                  <div className="flex items-center gap-2 tabular-nums text-[#5C504A]">
+                    <span className="font-semibold">
                       {group.totalItems} {group.totalItems === 1 ? 'item' : 'itens'}
                     </span>
                     {group.allergyCount > 0 && (
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#FEE2E2] text-[#B91C1C] font-semibold">
-                        {group.allergyCount} com alergia
+                      <span className="font-semibold text-[#B91C1C]">
+                        · {group.allergyCount} com alergia
                       </span>
                     )}
                   </div>
@@ -405,30 +390,27 @@ export function AgendaView({ onSelectOrder, onNewOrder }: AgendaViewProps) {
                     return (
                       <div
                         key={order.id}
-                        className="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                        className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                       >
                         <div className="space-y-1 min-w-0">
-                          <div className="flex flex-wrap items-center gap-2 text-xs tabular-nums">
+                          <p className="text-xs text-[#887B73] tabular-nums">
                             <span className="font-bold text-[#1F1714]">{order.time}</span>
-                            <span className="text-[#8C7E75]">·</span>
-                            <span className="font-semibold text-[#61554E]">
-                              {order.customerName}
-                            </span>
-                            <span className="px-2 py-0.5 rounded-full bg-[#F3EDE4] text-[#61554E] text-[11px]">
-                              {order.fulfillment}
-                            </span>
-                          </div>
+                            {' · '}
+                            {order.customerName}
+                            {' · '}
+                            {order.fulfillment}
+                          </p>
                           <p className="font-display text-base font-medium text-[#1F1714]">
                             {order.productName} · {order.sizeLabel}
                           </p>
                           {(order.batter || order.filling) && (
-                            <p className="text-xs text-[#61554E]">
+                            <p className="text-xs text-[#5C504A]">
                               {[order.batter, order.filling].filter(Boolean).join(' · ')}
                             </p>
                           )}
                           {allergies.length > 0 && (
-                            <p className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FEE2E2] text-[#B91C1C] text-xs font-semibold mt-1">
-                              <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                            <p className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-[#FEE2E2] text-[#B91C1C] text-xs font-semibold mt-1">
+                              <Warning className="w-3.5 h-3.5 shrink-0" weight="fill" />
                               <span>Alergia: {allergies.join(', ')}</span>
                             </p>
                           )}
@@ -443,19 +425,19 @@ export function AgendaView({ onSelectOrder, onNewOrder }: AgendaViewProps) {
                                 isReady ? 'Em produção' : 'Pronto'
                               )
                             }
-                            className={`min-h-[40px] px-4 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                            className={`min-h-[38px] px-3.5 rounded-[10px] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                               isReady
                                 ? 'bg-[#E7F3EE] text-[#1E6B52]'
-                                : 'bg-[#1F1714] text-[#FFFDF9]'
+                                : 'bg-[#1F1714] text-[#FEFCF9]'
                             }`}
                           >
-                            <Check className="w-3.5 h-3.5" />
-                            <span>{isReady ? 'Pronto!' : 'Marcar pronto'}</span>
+                            <Check className="w-3.5 h-3.5" weight="bold" />
+                            <span>{isReady ? 'Pronto' : 'Marcar pronto'}</span>
                           </button>
                           <button
                             type="button"
                             onClick={() => onSelectOrder(order)}
-                            className="min-h-[40px] px-3 rounded-full bg-[#F3EDE4] text-[#61554E] hover:text-[#1F1714] text-xs font-semibold cursor-pointer"
+                            className="min-h-[38px] px-3 rounded-[10px] bg-[#F5F0E8] text-[#5C504A] hover:text-[#1F1714] text-xs font-semibold cursor-pointer"
                           >
                             Ficha
                           </button>
@@ -469,102 +451,168 @@ export function AgendaView({ onSelectOrder, onNewOrder }: AgendaViewProps) {
           )}
         </section>
       ) : (
-        <section aria-label="Encomendas da agenda" className="space-y-3">
-          {filteredOrders.length === 0 ? (
-            <div className="rounded-3xl bg-[#FFFDF9] border border-[#1F1714]/[0.09] p-10 text-center space-y-4">
+        <section aria-label="Timeline de encomendas" className="space-y-6">
+          {timelineGroups.length === 0 ? (
+            <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] p-10 text-center space-y-4">
               <div className="space-y-1">
                 <p className="font-display text-xl text-[#1F1714]">
                   Nenhuma encomenda nesse filtro
                 </p>
-                <p className="text-sm text-[#61554E]">
-                  Você pode limpar os filtros ou lançar uma nova comanda agora mesmo.
+                <p className="text-sm text-[#5C504A]">
+                  Limpe o filtro de data ou lance uma nova comanda agora.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={onNewOrder}
-                className="min-h-[44px] px-5 rounded-full bg-[#C92A4F] hover:bg-[#AD2041] text-[#FFFDF9] text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
+                className="min-h-[44px] px-5 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] text-[#FEFCF9] text-sm font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors"
               >
-                <Plus className="w-4 h-4" />
+                <Plus className="w-4 h-4" weight="bold" />
                 <span>Nova encomenda</span>
               </button>
             </div>
           ) : (
-            filteredOrders.map((order) => {
-              const moneyTag = computeMoneyTag(order);
-              const allergies = detectAllergyAlerts(order.notes);
+            timelineGroups.map((group) => (
+              <div key={group.date} className="space-y-2.5">
+                {/* Clean Day Divider Header */}
+                <div className="flex items-center gap-3">
+                  <h2 className="font-display text-base font-medium text-[#1F1714] whitespace-nowrap">
+                    {group.label}
+                  </h2>
+                  <span className="h-px flex-1 bg-[#1F1714]/[0.08]" aria-hidden="true" />
+                  <span className="text-[11px] font-semibold text-[#887B73] tabular-nums whitespace-nowrap">
+                    {group.orders.length}{' '}
+                    {group.orders.length === 1 ? 'encomenda' : 'encomendas'}
+                  </span>
+                </div>
 
-              return (
-                <button
-                  key={order.id}
-                  type="button"
-                  onClick={() => onSelectOrder(order)}
-                  className="w-full text-left rounded-3xl bg-[#FFFDF9] border border-[#1F1714]/[0.09] hover:border-[#1F1714]/25 shadow-[0_10px_30px_-24px_rgba(31,23,20,0.2)] p-4 sm:p-5 transition-all cursor-pointer group space-y-3"
-                >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="space-y-1 min-w-0">
-                      <div className="flex flex-wrap items-center gap-2 text-xs tabular-nums">
-                        <span className="font-bold text-[#1F1714]">{order.code}</span>
-                        <span className="text-[#8C7E75]">·</span>
-                        <span className="font-semibold text-[#61554E]">
-                          {formatFriendlyDate(order.deliveryDate, todayIso)} às {order.time}
-                        </span>
-                        <span className="px-2 py-0.5 rounded-full bg-[#F3EDE4] text-[#61554E] text-[11px] font-medium">
-                          {order.fulfillment}
-                        </span>
+                {/* Amie-Style Left Time Rail + Light Porcelain Cards */}
+                <div className="space-y-2">
+                  {group.orders.map((order) => {
+                    const moneyTag = computeMoneyTag(order);
+                    const allergies = detectAllergyAlerts(order.notes);
+                    const isDone =
+                      order.status === 'Pronto' || order.status === 'Entregue';
+
+                    return (
+                      <div
+                        key={order.id}
+                        className="flex items-stretch gap-3 sm:gap-4"
+                      >
+                        {/* Calm Time Rail */}
+                        <div className="w-12 shrink-0 pt-3.5 text-right">
+                          <span className="text-xs font-semibold text-[#887B73] tabular-nums">
+                            {order.time}
+                          </span>
+                        </div>
+
+                        {/* Light Tactile Card */}
+                        <div className="flex-1 min-w-0 rounded-xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] hover:border-[#1F1714]/25 transition-colors p-3.5 sm:p-4 flex flex-col gap-2.5">
+                          <div className="flex items-start gap-3">
+                            {/* Amie-inspired quick check toggle */}
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateOrderStatus(
+                                  order.id,
+                                  isDone ? 'Em produção' : 'Pronto'
+                                )
+                              }
+                              aria-label={
+                                isDone
+                                  ? `Voltar ${order.customerName} para produção`
+                                  : `Marcar ${order.customerName} como pronto`
+                              }
+                              className={`mt-0.5 w-5 h-5 rounded-[6px] border flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
+                                isDone
+                                  ? 'bg-[#1E6B52] border-[#1E6B52] text-[#FEFCF9]'
+                                  : 'border-[#1F1714]/25 bg-[#FEFCF9] hover:border-[#1F1714]'
+                              }`}
+                            >
+                              {isDone && <Check className="w-3 h-3" weight="bold" />}
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => onSelectOrder(order)}
+                              aria-label={`Abrir pedido ${order.code} de ${order.customerName}`}
+                              className="flex-1 min-w-0 text-left flex flex-col sm:flex-row sm:items-center justify-between gap-2 cursor-pointer group"
+                            >
+                              <div className="min-w-0 space-y-0.5">
+                                <h3
+                                  className={`font-display text-base font-medium group-hover:text-[#C92A4F] transition-colors truncate ${
+                                    isDone
+                                      ? 'line-through text-[#887B73]'
+                                      : 'text-[#1F1714]'
+                                  }`}
+                                >
+                                  {order.customerName}{' '}
+                                  <span className="font-sans text-xs font-normal text-[#5C504A]">
+                                    — {order.productName} · {order.sizeLabel}
+                                  </span>
+                                </h3>
+                                <p className="text-xs text-[#887B73] tabular-nums flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                                  <span className="font-semibold text-[#5C504A]">
+                                    {order.code}
+                                  </span>
+                                  <span aria-hidden="true">·</span>
+                                  <span>{order.fulfillment}</span>
+                                  <span aria-hidden="true">·</span>
+                                  <span
+                                    className={`font-semibold ${
+                                      order.status === 'Solicitado'
+                                        ? 'text-[#C92A4F]'
+                                        : isDone
+                                          ? 'text-[#1E6B52]'
+                                          : 'text-[#1F1714]'
+                                    }`}
+                                  >
+                                    {order.status}
+                                  </span>
+                                  <span aria-hidden="true">·</span>
+                                  <span
+                                    className={`font-semibold ${
+                                      moneyTag.kind === 'paid' || moneyTag.kind === 'partial'
+                                        ? 'text-[#1E6B52]'
+                                        : moneyTag.kind === 'check'
+                                          ? 'text-[#B45309]'
+                                          : moneyTag.kind === 'late'
+                                            ? 'text-[#B91C1C]'
+                                            : 'text-[#887B73]'
+                                    }`}
+                                  >
+                                    {moneyTag.label}
+                                  </span>
+                                </p>
+                              </div>
+
+                              <div className="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
+                                <span className="text-sm font-bold text-[#1F1714] tabular-nums">
+                                  {formatBRL(order.totalCents)}
+                                </span>
+                                <CaretRight
+                                  className="w-4 h-4 text-[#887B73] group-hover:translate-x-0.5 transition-transform"
+                                  weight="bold"
+                                />
+                              </div>
+                            </button>
+                          </div>
+
+                          {allergies.length > 0 && (
+                            <div className="pl-8">
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-[#FEE2E2] text-[#B91C1C] text-xs font-semibold">
+                                <Warning className="w-3.5 h-3.5 shrink-0" weight="fill" />
+                                <span>Restrição alimentar: {allergies.join(', ')}</span>
+                              </span>
+                            </div>
+                          )}
+                        </div>
                       </div>
-
-                      <h3 className="font-display text-lg font-medium text-[#1F1714] group-hover:text-[#C92A4F] transition-colors">
-                        {order.customerName}{' '}
-                        <span className="font-sans text-sm font-normal text-[#61554E]">
-                          — {order.productName} · {order.sizeLabel}
-                        </span>
-                      </h3>
-                    </div>
-
-                    <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span
-                          className={`px-2.5 py-1 rounded-full text-[11px] font-semibold ${
-                            order.status === 'Solicitado'
-                              ? 'bg-[#FBECEF] text-[#C92A4F]'
-                              : order.status === 'Pronto' || order.status === 'Entregue'
-                                ? 'bg-[#E7F3EE] text-[#1E6B52]'
-                                : 'bg-[#F3EDE4] text-[#1F1714]'
-                          }`}
-                        >
-                          {order.status}
-                        </span>
-                        <span
-                          className={`px-2.5 py-1 rounded-full text-[11px] font-semibold ${
-                            moneyTag.kind === 'paid' || moneyTag.kind === 'partial'
-                              ? 'bg-[#E7F3EE] text-[#1E6B52]'
-                              : moneyTag.kind === 'check'
-                                ? 'bg-[#FEF3C7] text-[#B45309]'
-                                : moneyTag.kind === 'late'
-                                  ? 'bg-[#FEE2E2] text-[#B91C1C]'
-                                  : 'bg-[#F3EDE4] text-[#61554E]'
-                          }`}
-                        >
-                          {moneyTag.label}
-                        </span>
-                      </div>
-                      <span className="text-sm font-bold text-[#1F1714] tabular-nums">
-                        {formatBRL(order.totalCents)}
-                      </span>
-                      <ChevronRight className="w-4 h-4 text-[#8C7E75] group-hover:translate-x-0.5 transition-transform" />
-                    </div>
-                  </div>
-
-                  {allergies.length > 0 && (
-                    <div className="px-3 py-1.5 rounded-xl bg-[#FEE2E2] text-[#B91C1C] text-xs font-semibold inline-flex items-center gap-2">
-                      <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                      <span>Restrição alimentar: {allergies.join(', ')}</span>
-                    </div>
-                  )}
-                </button>
-              );
-            })
+                    );
+                  })}
+                </div>
+              </div>
+            ))
           )}
         </section>
       )}

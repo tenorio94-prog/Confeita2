@@ -68,7 +68,11 @@ export function PrivacyPage() {
               4. Seus direitos pela LGPD
             </h2>
             <p>
-              A qualquer momento, tanto a confeiteira quanto suas clientes podem solicitar acesso, exportação (disponível em JSON dentro da aba Ajustes), correção ou exclusão definitiva dos dados cadastrados.
+              A qualquer momento, tanto a confeiteira quanto suas clientes podem solicitar acesso, exportação (disponível em JSON dentro da aba Ajustes), correção ou exclusão definitiva dos dados cadastrados. Consulte também nossos{' '}
+              <AppLink to="/termos" className="underline font-semibold text-[#1F1714]">
+                Termos de Uso
+              </AppLink>
+              .
             </p>
           </section>
         </article>

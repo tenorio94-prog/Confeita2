@@ -294,12 +294,14 @@ export async function ensureBakerAccountAndStorefront(params: {
   uid: string;
   email: string;
   displayName?: string | null;
+  preferredAtelierName?: string;
+  preferredPlan?: 'gratis' | 'mensal' | 'anual';
   defaultProfile: AtelierProfile;
 }): Promise<{
   account: FirestoreUserAccountDoc;
   storefront: FirestoreStorefrontDoc;
 }> {
-  const { uid, email, displayName, defaultProfile } = params;
+  const { uid, email, displayName, preferredAtelierName, preferredPlan, defaultProfile } = params;
   const userPath = `users/${uid}`;
 
   try {
@@ -319,10 +321,17 @@ export async function ensureBakerAccountAndStorefront(params: {
       }
 
       // Recreate storefront doc if missing
+      const rebuiltName = preferredAtelierName?.trim()
+        ? clip(preferredAtelierName, 80, 'Minha Confeitaria')
+        : clip(
+            displayName ? `Doceria ${displayName.split(' ')[0]}` : defaultProfile.atelierName,
+            80,
+            'Minha Confeitaria'
+          );
       const rebuiltStorefront: Record<string, unknown> = {
         ownerId: uid,
         slug: account.slug,
-        atelierName: clip(displayName ? `Doceria ${displayName.split(' ')[0]}` : defaultProfile.atelierName, 80, 'Minha Confeitaria'),
+        atelierName: rebuiltName,
         bio: clip(defaultProfile.bio, 400),
         instagram: clip(defaultProfile.instagram, 60),
         whatsapp: clip(defaultProfile.whatsapp, 30),
@@ -346,15 +355,21 @@ export async function ensureBakerAccountAndStorefront(params: {
 
     // First-time sign-in: bootstrap private account + public storefront cleanly
     const firstName = displayName?.trim().split(/\s+/)[0] || 'Minha';
-    const initialName = clip(`Doceria ${firstName}`, 80, 'Minha Confeitaria');
+    const initialName = preferredAtelierName?.trim()
+      ? clip(preferredAtelierName, 80, 'Minha Confeitaria')
+      : clip(`Doceria ${firstName}`, 80, 'Minha Confeitaria');
     const slug = sanitizeSlug(initialName, uid);
+    const chosenPlan =
+      preferredPlan === 'mensal' || preferredPlan === 'anual' || preferredPlan === 'gratis'
+        ? preferredPlan
+        : defaultProfile.plan;
 
     const newAccount: Record<string, unknown> = {
       ownerId: uid,
       email: clip(email, 120, 'confeiteira@confeita.app'),
       slug,
       whatsappTone: defaultProfile.whatsappTone,
-      plan: defaultProfile.plan,
+      plan: chosenPlan,
       nextOrderNum: 1055,
       seeded: false,
       createdAt: serverTimestamp(),

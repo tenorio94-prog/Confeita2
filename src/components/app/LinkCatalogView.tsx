@@ -15,6 +15,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { IMAGES, STORE_PALETTES } from '../../data/confeitaData';
 import { useConfeitaStore } from '../../store/confeitaStore';
 import { type StoreProduct } from '../../utils/appEngine';
+import { getPublicAppOrigin, resolveBrandDomain } from '../../utils/brand';
 import { formatBRL } from '../../utils/confeita';
 import { useRouter } from '../../utils/router';
 import { ResilientImage } from '../ResilientImage';
@@ -61,10 +62,8 @@ export function LinkCatalogView() {
   const [pFillingsText, setPFillingsText] = useState('Ninho com morangos, Brigadeiro belga');
 
   const storefrontPath = `/p/${profile.slug}`;
-  const fullStoreUrl =
-    typeof window !== 'undefined'
-      ? `${window.location.origin}${storefrontPath}`
-      : `https://lucast.app${storefrontPath}`;
+  const brandDomain = resolveBrandDomain();
+  const fullStoreUrl = `${getPublicAppOrigin()}${storefrontPath}`;
 
   const activePalette =
     STORE_PALETTES.find((p) => p.id === profile.paletteId) ?? STORE_PALETTES[0];
@@ -161,7 +160,8 @@ export function LinkCatalogView() {
             Seu link pronto para a bio do Instagram
           </p>
           <h2 className="font-display text-2xl sm:text-3xl font-medium tracking-[-0.02em] truncate">
-            lucast.app{storefrontPath}
+            {brandDomain}
+            {storefrontPath}
           </h2>
           <p className="text-xs sm:text-sm text-[#FFFDF9]/75 max-w-xl">
             Cada pedido feito aqui cai direto na sua aba Agenda com data, recheios, alergias e o sinal do Pix calculado.

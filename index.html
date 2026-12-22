@@ -8,13 +8,42 @@
       name="description"
       content="Cardápio online e agenda de encomendas para confeiteiras artesanais, com pedidos prontos e cobrança de sinal no Pix pelo WhatsApp."
     />
-    <meta property="og:title" content="Confeita — Cardápio Online e Agenda para Confeiteiras" />
+    <link rel="canonical" href="%SITE_URL%/" />
+
+    <!-- Open Graph (WhatsApp, Instagram, Facebook) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="Confeita" />
+    <meta property="og:url" content="%SITE_URL%/" />
+    <meta
+      property="og:title"
+      content="Confeita — Cardápio Online e Agenda para Confeiteiras"
+    />
     <meta
       property="og:description"
       content="Cardápio online e agenda de encomendas para confeiteiras artesanais, com pedidos prontos e cobrança de sinal no Pix pelo WhatsApp."
     />
-    <meta property="og:type" content="website" />
+    <meta property="og:image" content="%SITE_URL%/og-confeita.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Confeita — Cardápio online e agenda de encomendas para confeiteiras artesanais"
+    />
+
+    <!-- Twitter / X Cards -->
     <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Confeita — Cardápio Online e Agenda para Confeiteiras"
+    />
+    <meta
+      name="twitter:description"
+      content="Cardápio online e agenda de encomendas para confeiteiras artesanais, com pedidos prontos e cobrança de sinal no Pix pelo WhatsApp."
+    />
+    <meta name="twitter:image" content="%SITE_URL%/og-confeita.jpg" />
+
     <meta name="theme-color" content="#C92A4F" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -22,6 +51,23 @@
       href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,SOFT,wght@0,9..144,30..60,400..700;1,9..144,30..60,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Confeita",
+        "url": "%SITE_URL%/",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "All",
+        "inLanguage": "pt-BR",
+        "description": "Cardápio online e agenda de encomendas para confeiteiras artesanais, com pedidos prontos e cobrança de sinal no Pix pelo WhatsApp.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "BRL"
+        }
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

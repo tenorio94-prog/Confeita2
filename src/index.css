@@ -4,25 +4,25 @@
   --font-display: "Fraunces", Georgia, "Times New Roman", serif;
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
-  /* Confeita V2 — Editorial Warm Artisanal Patisserie Palette */
-  --color-canvas: #FAF7F2;
-  --color-surface: #FFFDF9;
-  --color-sand: #F3EDE4;
-  --color-sand-deep: #EAE1D5;
+  /* Confeita Studio — Warm Paper/Porcelain + Espresso + Framboesa */
+  --color-canvas: #FEFCF9;
+  --color-surface: #FFFFFF;
+  --color-sand: #F5F0E8;
+  --color-sand-deep: #EBE3D7;
 
   --color-border: rgba(31, 23, 20, 0.09);
   --color-border-strong: rgba(31, 23, 20, 0.16);
 
   --color-ink: #1F1714;
-  --color-ink-secondary: #61554E;
-  --color-ink-muted: #8C7E75;
+  --color-ink-secondary: #5C504A;
+  --color-ink-muted: #887B73;
 
   /* Brand Primary — Framboesa Editorial */
   --color-brand: #C92A4F;
   --color-brand-hover: #AD2041;
   --color-brand-soft: #FBECEF;
 
-  /* Semantic Tokens (Status & Badges Only) */
+  /* Semantic Tokens (Status & Alerts Only) */
   --color-ok: #1E6B52;
   --color-ok-bg: #E7F3EE;
   --color-warn: #B45309;
@@ -34,7 +34,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 84px;
+    scroll-padding-top: 80px;
     background-color: var(--color-canvas);
     color: var(--color-ink);
     font-family: var(--font-sans);
@@ -91,7 +91,7 @@
 @keyframes popConfirm {
   0% {
     opacity: 0.75;
-    transform: scale(0.96);
+    transform: scale(0.97);
   }
   100% {
     opacity: 1;

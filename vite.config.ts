@@ -4,11 +4,36 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
+function resolvePublicSiteUrl(): string {
+  const candidates = [process.env.VITE_PUBLIC_APP_URL, process.env.APP_URL];
+  for (const raw of candidates) {
+    if (!raw) continue;
+    const trimmed = raw.trim();
+    if (!trimmed || trimmed.startsWith('MY_')) continue;
+    try {
+      const normalized = /^https?:\/\//i.test(trimmed)
+        ? trimmed
+        : `https://${trimmed}`;
+      return new URL(normalized).origin;
+    } catch {
+      continue;
+    }
+  }
+  return 'https://confeita.ai.studio';
+}
+
 export default defineConfig(() => {
+  const siteUrl = resolvePublicSiteUrl();
   return {
     plugins: [
       react(),
       tailwindcss(),
+      {
+        name: 'inject-og-site-url',
+        transformIndexHtml(html: string): string {
+          return html.replace(/%SITE_URL%/g, siteUrl);
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.
