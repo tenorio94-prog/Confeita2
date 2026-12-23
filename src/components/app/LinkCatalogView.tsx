@@ -73,7 +73,7 @@ export function LinkCatalogView() {
       navigator.clipboard.writeText(fullStoreUrl).catch(() => {});
     }
     setCopiedLink(true);
-    showToast('Link da sua vitrine copiado!');
+    showToast('Link da sua vitrine copiado.');
     window.setTimeout(() => setCopiedLink(false), 1800);
   }
 
@@ -135,7 +135,7 @@ export function LinkCatalogView() {
       id: editingId ?? `prod-${Date.now()}`,
       name: pName.trim(),
       category: pCategory,
-      subtitle: pSubtitle.trim() || 'Feito artesanalmente sob encomenda',
+      subtitle: pSubtitle.trim() || 'Feito sob encomenda na nossa cozinha',
       basePriceCents,
       image: pImage,
       alt: `${pName.trim()} — ${profile.atelierName}`,
@@ -164,7 +164,7 @@ export function LinkCatalogView() {
             {storefrontPath}
           </h2>
           <p className="text-xs sm:text-sm text-[#FFFDF9]/75 max-w-xl">
-            Cada pedido feito aqui cai direto na sua aba Agenda com data, recheios, alergias e o sinal do Pix calculado.
+            Cada encomenda feita aqui cai direto em Hoje na cozinha com data, recheios, alergias e sinal no Pix calculado.
           </p>
         </div>
 
@@ -257,7 +257,7 @@ export function LinkCatalogView() {
 
           <div className="md:col-span-2 space-y-1.5">
             <label className="text-xs font-semibold text-[#61554E]">
-              Apresentação curta no topo da loja
+              Apresentação curta no topo da vitrine
             </label>
             <textarea
               rows={2}
@@ -270,7 +270,7 @@ export function LinkCatalogView() {
 
         <div className="space-y-2.5 pt-2 border-t border-[#1F1714]/[0.08]">
           <p className="text-xs font-semibold text-[#61554E]">
-            Paleta de sabor da vitrine (aplicada exclusivamente na loja da cliente)
+            Cor da vitrine (aparece só na página da cliente)
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             {STORE_PALETTES.map((pal) => {
@@ -309,7 +309,7 @@ export function LinkCatalogView() {
               {products.length})
             </h3>
             <p className="text-xs text-[#61554E]">
-              Pause itens fora de época ou edite preços e tamanhos em segundos.
+              Pause itens fora de época ou ajuste preços e tamanhos quando precisar.
             </p>
           </div>
           <button
@@ -496,7 +496,7 @@ export function LinkCatalogView() {
 
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-[#61554E]">
-                    Descrição editorial
+                    Descrição curta do item
                   </label>
                   <input
                     type="text"
@@ -509,7 +509,7 @@ export function LinkCatalogView() {
 
                 <div className="space-y-1.5">
                   <span className="text-xs font-semibold text-[#61554E]">
-                    Fotografia do cardápio
+                    Foto do cardápio
                   </span>
                   <div className="grid grid-cols-4 gap-2">
                     {PHOTO_OPTIONS.map((opt) => {

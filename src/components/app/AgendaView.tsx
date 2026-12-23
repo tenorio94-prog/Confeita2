@@ -370,7 +370,7 @@ export function AgendaView({ onSelectOrder, onNewOrder }: AgendaViewProps) {
                 Nenhum doce na fila de produção
               </p>
               <p className="text-sm text-[#5C504A]">
-                Novos pedidos aparecem agrupados por data aqui.
+                Novos pedidos aparecem aqui, agrupados por data. Pra começar, lance um em “Novo pedido”.
               </p>
             </div>
           ) : (
@@ -463,7 +463,7 @@ export function AgendaView({ onSelectOrder, onNewOrder }: AgendaViewProps) {
           )}
         </section>
       ) : (
-        <section aria-label="Timeline de encomendas" className="space-y-6 pb-32">
+        <section aria-label="Lista de encomendas por dia" className="space-y-6 pb-32">
           {timelineGroups.length === 0 ? (
             <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] p-10 text-center space-y-4">
               <div className="space-y-1">

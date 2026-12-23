@@ -194,10 +194,10 @@ export function OrderDetailSheet({ order, onClose, onEdit }: OrderDetailSheetPro
                     />
                     <div className="space-y-0.5 text-xs">
                       <p className="font-bold text-[#B91C1C]">
-                        Restrição alimentar detectada
+                        Atenção à alergia
                       </p>
                       <p className="text-[#7F1D1D]">
-                        Termos encontrados: {allergies.join(', ')}. Revise antes de iniciar.
+                        Consta nas observações: {allergies.join(', ')}. Confira antes de começar.
                       </p>
                     </div>
                   </div>
@@ -421,7 +421,7 @@ export function OrderDetailSheet({ order, onClose, onEdit }: OrderDetailSheetPro
                     <button
                       type="button"
                       onClick={() =>
-                        copyText(trackUrl, 'track-url', 'Link de acompanhamento copiado!')
+                        copyText(trackUrl, 'track-url', 'Link de acompanhamento copiado.')
                       }
                       className="min-h-[36px] px-3 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.12] text-xs font-semibold text-[#1F1714] inline-flex items-center gap-1.5 cursor-pointer"
                     >
@@ -492,7 +492,7 @@ export function OrderDetailSheet({ order, onClose, onEdit }: OrderDetailSheetPro
                     <button
                       type="button"
                       onClick={() =>
-                        copyText(waMessage, 'wa-msg', 'Mensagem copiada para o WhatsApp!')
+                        copyText(waMessage, 'wa-msg', 'Mensagem copiada para o WhatsApp.')
                       }
                       className="min-h-[44px] px-4 rounded-[10px] bg-[#F5F0E8] hover:bg-[#1F1714] text-[#1F1714] hover:text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                     >

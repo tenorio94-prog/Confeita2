@@ -123,7 +123,7 @@ export function buildReadyWhatsAppMessage(params: {
   const actionWord = params.fulfillment === 'Entrega' ? 'entrega' : 'retirada';
 
   if (params.tone === 'carinhoso') {
-    return `Oi, ${params.customerFirstName}! Boas notícias: seu pedido ${params.orderCode} acabou de ficar pronto com todo carinho. O saldo restante na ${actionWord} é ${amount} na chave Pix ${params.pixKey}. Me avisa quando estiver a caminho!`;
+    return `Oi, ${params.customerFirstName}! Boas notícias: seu pedido ${params.orderCode} acabou de ficar pronto. O saldo restante na ${actionWord} é ${amount} na chave Pix ${params.pixKey}. Me avisa quando estiver a caminho.`;
   }
 
   return `Olá, ${params.customerFirstName}. Seu pedido ${params.orderCode} está pronto para ${actionWord}. Saldo restante: ${amount} (Pix: ${params.pixKey}). Pode confirmar o horário?`;
@@ -170,15 +170,15 @@ export function validateAccountForm(input: AccountFormInput): AccountFormErrors 
   const trimmedEmail = input.email.trim();
 
   if (trimmedName.length < 3) {
-    errors.atelierName = 'Informe o nome da sua confeitaria (mínimo 3 letras).';
+    errors.atelierName = 'Coloca o nome da sua confeitaria (mínimo 3 letras).';
   }
 
   if (digits.length < 10 || digits.length > 13) {
-    errors.whatsapp = 'Informe um WhatsApp com DDD (ex: 11 99999-9999).';
+    errors.whatsapp = 'Manda o número com DDD, tipo (11) 99999-9999.';
   }
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-    errors.email = 'Digite um e-mail válido para acessar seu painel.';
+    errors.email = 'Confere esse e-mail? Ele precisa estar certinho pra acessar o painel.';
   }
 
   return errors;

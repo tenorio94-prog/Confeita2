@@ -61,7 +61,7 @@ export function SettingsView() {
             Pix e sinal de reserva
           </h2>
           <p className="text-xs text-[#61554E]">
-            Zero intermediação: a cliente envia o Pix direto para a sua conta.
+            Sem intermediário: a cliente manda o Pix direto pra sua conta.
           </p>
         </div>
 
@@ -216,12 +216,12 @@ export function SettingsView() {
               {
                 id: 'carinhoso',
                 title: 'Carinhoso',
-                desc: 'Próximo, acolhedor e artesanal',
+                desc: 'Próximo e simpático, como no dia a dia',
               },
               {
                 id: 'direto',
                 title: 'Direto',
-                desc: 'Objetivo, curto e rápido de ler',
+                desc: 'Curto e direto ao ponto',
               },
             ] as const
           ).map((tone) => {

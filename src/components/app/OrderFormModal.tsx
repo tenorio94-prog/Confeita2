@@ -166,7 +166,7 @@ export function OrderFormModal({
     e.preventDefault();
     const parsedIso = parsePtBrDateToIso(dateInput);
     if (!parsedIso) {
-      setDateError('Informe uma data válida no formato dd/mm/aaaa.');
+      setDateError('Coloca uma data válida no formato dd/mm/aaaa.');
       return;
     }
     if (parsedIso !== deliveryDate) {
@@ -191,7 +191,7 @@ export function OrderFormModal({
         depositPercent,
         notes: notes.trim(),
       });
-      showToast(`Pedido ${editingOrder.code} atualizado!`);
+      showToast(`Encomenda ${editingOrder.code} atualizada.`);
       onClose();
       return;
     }
@@ -215,7 +215,7 @@ export function OrderFormModal({
       notes: notes.trim(),
       initialPaidCents: alreadyPaidDeposit ? split.depositCents : 0,
     });
-    showToast(`Comanda ${created.code} criada na agenda!`);
+    showToast(`Comanda ${created.code} criada na agenda.`);
     onSaved?.(created);
     onClose();
   }
@@ -562,7 +562,7 @@ export function OrderFormModal({
                     <p className="text-xs font-semibold text-[#B91C1C] flex items-center gap-1.5">
                       <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                       <span>
-                        Alerta vermelho automático ativado para: {liveAllergies.join(', ')}
+                        Alerta em vermelho na comanda: {liveAllergies.join(', ')}
                       </span>
                     </p>
                   )}

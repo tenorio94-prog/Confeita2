@@ -251,7 +251,7 @@ function buildInitialState(): PersistedState {
       totalCents: 16500,
       depositPercent: 50,
       status: 'Solicitado',
-      notes: 'Decoração clean com framboesas frescas no topo',
+      notes: 'Decoração lisa com framboesas frescas no topo',
       payments: [],
       createdAt: new Date(Date.now() - 1800 * 1000).toISOString(),
     },
@@ -572,7 +572,7 @@ export function ConfeitaStoreProvider({ children }: { children: ReactNode }) {
       }
       try {
         await signInWithPopup(auth, googleProvider);
-        showToast('Conta Google conectada com sucesso!');
+        showToast('Conta Google conectada.');
         return { ok: true };
       } catch (err) {
         pendingSignupMetaRef.current = null;
@@ -612,7 +612,7 @@ export function ConfeitaStoreProvider({ children }: { children: ReactNode }) {
         void sendEmailVerification(credential.user).catch(() => {
           // Non-blocking verification email dispatch
         });
-        showToast('Conta criada! Bem-vinda ao Confeita.');
+        showToast('Conta criada. Bem-vinda ao Confeita.');
         return { ok: true };
       } catch (err) {
         pendingSignupMetaRef.current = null;
@@ -627,7 +627,7 @@ export function ConfeitaStoreProvider({ children }: { children: ReactNode }) {
     async (params: { email: string; password: string }): Promise<AuthActionResult> => {
       try {
         await signInWithEmailAndPassword(auth, params.email.trim(), params.password);
-        showToast('Bem-vinda de volta ao seu painel!');
+        showToast('Bem-vinda de volta ao painel.');
         return { ok: true };
       } catch (err) {
         console.error('Email Sign-In failed:', err);
@@ -660,7 +660,7 @@ export function ConfeitaStoreProvider({ children }: { children: ReactNode }) {
       orders: starter.orders,
     });
     setCloudSeeded(true);
-    showToast('Cardápio e encomendas de exemplo carregados na nuvem!');
+    showToast('Cardápio e encomendas de exemplo carregados na nuvem.');
   }, [firebaseUser, cloudSlug, cloudSeeded, showToast]);
 
   const updateProfile = useCallback(
@@ -992,7 +992,7 @@ export function ConfeitaStoreProvider({ children }: { children: ReactNode }) {
 
       if (affectedIds.length > 0) {
         const revertIds = [...affectedIds];
-        showToast('Pix conferido no seu caixa!', {
+        showToast('Pix conferido e somado ao caixa.', {
           label: 'Desfazer',
           onUndo: () => {
             const current = stateRef.current.orders.find((o) => o.id === orderId);
@@ -1091,7 +1091,7 @@ export function ConfeitaStoreProvider({ children }: { children: ReactNode }) {
 
   const resetDemoData = useCallback(() => {
     if (isCloudActive) {
-      showToast('Sua conta está salva no Firebase. Use Sair para voltar à demonstração.');
+      showToast('Sua conta está salva na nuvem. Clique em Sair da conta para voltar à demonstração.');
       return;
     }
     const fresh = buildInitialState();

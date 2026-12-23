@@ -209,7 +209,7 @@ export function LandingPage() {
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div className="space-y-2 max-w-2xl">
                   <p className="text-xs font-semibold text-[#8C7E75]">
-                    Editorial de cardápio
+                    Seu cardápio na bio
                   </p>
                   <h2 className="font-display text-2xl sm:text-[2.15rem] font-medium tracking-[-0.025em] leading-[1.1] text-[#1F1714]">
                     Sua vitrine agora fica aberta{' '}
@@ -421,7 +421,7 @@ export function LandingPage() {
 
                     <div className="px-3 py-1.5 rounded-xl bg-[#FEE2E2] text-[#B91C1C] text-xs font-semibold flex items-center gap-2">
                       <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                      <span>Alerta automático · Alergia a nozes</span>
+                      <span>Alerta na comanda · Alergia a nozes</span>
                     </div>
                   </div>
 
@@ -452,7 +452,7 @@ export function LandingPage() {
                 onClick={() => goToSignup('gratis')}
                 className="min-h-[48px] px-7 py-3 rounded-full bg-[#1F1714] hover:bg-[#352924] text-[#FFFDF9] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors duration-200 cursor-pointer whitespace-nowrap"
               >
-                <span>Eu quero isso</span>
+                <span>É isso que eu quero</span>
                 <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               </button>
             </div>
@@ -477,7 +477,7 @@ export function LandingPage() {
                 <em className="italic font-normal text-[#C92A4F]">caderninho</em> da bancada.
               </h2>
               <p className="text-base text-[#61554E]">
-                Enquanto você decora, o atendimento roda sozinho.
+                As encomendas chegam fechadas enquanto você decora.
               </p>
             </div>
 
@@ -508,7 +508,7 @@ export function LandingPage() {
             </div>
 
             <p className="text-xs text-[#8C7E75]">
-              Resultados relatados pelas primeiras confeitarias usuárias. Valores aproximados.*
+              Relatos das primeiras confeiteiras no Confeita. Valores aproximados.*
             </p>
           </div>
         </section>
@@ -705,8 +705,8 @@ export function LandingPage() {
                   <em className="italic font-normal text-[#C92A4F]">café</em>.
                 </h2>
                 <p className="text-base text-[#61554E]">
-                  Link na bio em dois minutos, até 10 encomendas por mês no R$ 0, Pix
-                  caindo direto na sua chave.
+                  Link na bio em dois minutos, até 10 encomendas por mês sem pagar
+                  nada, com o Pix caindo direto na sua chave.
                 </p>
                 <p className="text-xs text-[#8C7E75]">
                   Sem cartão · Dados seus, exportáveis em JSON quando quiser.

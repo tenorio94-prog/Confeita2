@@ -20,11 +20,11 @@ import { detectAllergyAlerts, formatBRL } from '../utils/confeita';
 import { AppLink, useRouter } from '../utils/router';
 
 const TIMELINE: Array<{ status: OrderStatus; label: string; desc: string }> = [
-  { status: 'Solicitado', label: 'Pedido enviado', desc: 'Aguardando confirmação da confeitaria' },
+  { status: 'Solicitado', label: 'Pedido enviado', desc: 'Falta a confeitaria confirmar seu pedido.' },
   { status: 'Confirmado', label: 'Confirmado na agenda', desc: 'Data reservada no forno' },
   { status: 'Em produção', label: 'Na cozinha', desc: 'Seu doce está sendo preparado' },
-  { status: 'Pronto', label: 'Pronto!', desc: 'Liberado para retirada ou entrega' },
-  { status: 'Entregue', label: 'Entregue', desc: 'Esperamos que você ame cada fatia' },
+  { status: 'Pronto', label: 'Pronto', desc: 'Liberado para retirada ou entrega' },
+  { status: 'Entregue', label: 'Entregue', desc: 'Bom apetite — agora é só aproveitar.' },
 ];
 
 export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
@@ -121,7 +121,7 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
                   : 'Digite o código do seu pedido'}
               </h1>
               <p className="text-sm text-[#61554E]">
-                Informe o código que você recebeu na confirmação (por exemplo,{' '}
+                Coloca o código que você recebeu na confirmação (por exemplo,{' '}
                 <strong className="text-[#1F1714]">CF-1042</strong>).
               </p>
             </div>
@@ -254,7 +254,7 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
               {balance.dueCents === 0 ? (
                 <div className="rounded-2xl bg-[#E7F3EE] p-4 text-xs font-semibold text-[#1E6B52] flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
-                  <span>Seu pedido já está 100% quitado! Obrigada pela confiança.</span>
+                  <span>Encomenda quitada. Obrigada pelo pedido.</span>
                 </div>
               ) : (
                 <div className="space-y-4">
@@ -277,14 +277,14 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
                       ) : (
                         <Copy className="w-3.5 h-3.5" />
                       )}
-                      <span>{copiedPix ? 'Chave copiada!' : 'Copiar chave Pix'}</span>
+                      <span>{copiedPix ? 'Chave copiada' : 'Copiar chave Pix'}</span>
                     </button>
                   </div>
 
                   {balance.reportedCents > 0 || justReported ? (
                     <div className="rounded-2xl bg-[#FEF3C7] border border-[#B45309]/20 p-4 space-y-1">
                       <p className="text-xs font-bold text-[#B45309] tabular-nums">
-                        Aviso enviado! Pix de {formatBRL(balance.reportedCents)} aguardando conferência
+                        Aviso enviado. Pix de {formatBRL(balance.reportedCents)} aguardando conferência
                       </p>
                       <p className="text-xs text-[#92400E]">
                         A {profile.atelierName} já recebeu seu aviso no painel e vai conferir no extrato bancário.

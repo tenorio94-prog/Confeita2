@@ -61,21 +61,21 @@ export function validateSignupForm(input: {
   const trimmedEmail = input.email.trim();
 
   if (!trimmedName) {
-    errors.atelierName = 'Informe o nome da sua confeitaria.';
+    errors.atelierName = 'Coloca o nome da sua confeitaria pra começar.';
   } else if (trimmedName.length < 2) {
-    errors.atelierName = 'O nome da confeitaria precisa ter pelo menos 2 caracteres.';
+    errors.atelierName = 'Esse nome ficou curto — usa pelo menos 2 caracteres.';
   }
 
   if (!trimmedEmail) {
-    errors.email = 'Informe seu e-mail.';
+    errors.email = 'Coloca seu e-mail pra continuar.';
   } else if (!isValidEmail(trimmedEmail)) {
-    errors.email = 'Digite um e-mail válido, como voce@exemplo.com.';
+    errors.email = 'Confere esse e-mail — usa um formato tipo voce@exemplo.com.';
   }
 
   if (!input.password) {
-    errors.password = 'Crie uma senha para acessar sua conta.';
+    errors.password = 'Cria uma senha pra acessar sua conta.';
   } else if (input.password.length < MIN_PASSWORD_LENGTH) {
-    errors.password = `A senha precisa ter pelo menos ${MIN_PASSWORD_LENGTH} caracteres.`;
+    errors.password = `Sua senha precisa ter pelo menos ${MIN_PASSWORD_LENGTH} caracteres.`;
   }
 
   return errors;
@@ -89,15 +89,15 @@ export function validateLoginForm(input: {
   const trimmedEmail = input.email.trim();
 
   if (!trimmedEmail) {
-    errors.email = 'Informe o e-mail da sua conta.';
+    errors.email = 'Coloca o e-mail da sua conta pra entrar.';
   } else if (!isValidEmail(trimmedEmail)) {
-    errors.email = 'Digite um e-mail válido.';
+    errors.email = 'Confere esse e-mail? Ele não parece válido.';
   }
 
   if (!input.password) {
-    errors.password = 'Informe sua senha.';
+    errors.password = 'Coloca sua senha pra entrar.';
   } else if (input.password.length < MIN_PASSWORD_LENGTH) {
-    errors.password = `A senha deve ter pelo menos ${MIN_PASSWORD_LENGTH} caracteres.`;
+    errors.password = `Sua senha precisa ter pelo menos ${MIN_PASSWORD_LENGTH} caracteres.`;
   }
 
   return errors;
@@ -106,10 +106,10 @@ export function validateLoginForm(input: {
 export function validateResetEmail(email: string): string | null {
   const trimmed = email.trim();
   if (!trimmed) {
-    return 'Informe o e-mail cadastrado para receber o link de recuperação.';
+    return 'Coloca o e-mail cadastrado pra receber o link de recuperação.';
   }
   if (!isValidEmail(trimmed)) {
-    return 'Digite um e-mail válido para enviarmos a recuperação.';
+    return 'Confere esse e-mail? Sem ele não dá pra enviar o link.';
   }
   return null;
 }
@@ -130,7 +130,7 @@ export function mapFirebaseAuthError(error: unknown): string {
     case 'auth/weak-password':
       return 'Escolha uma senha um pouco mais forte, com pelo menos 6 caracteres.';
     case 'auth/invalid-email':
-      return 'O endereço de e-mail informado não parece válido.';
+      return 'Esse e-mail não parece válido — confere se digitou certinho.';
     case 'auth/too-many-requests':
       return 'Muitas tentativas em sequência. Aguarde alguns minutos e tente novamente.';
     case 'auth/network-request-failed':
@@ -142,10 +142,10 @@ export function mapFirebaseAuthError(error: unknown): string {
     case 'auth/cancelled-popup-request':
       return 'Outra janela de login já está aberta. Conclua ou tente novamente.';
     case 'auth/operation-not-allowed':
-      return 'O acesso com e-mail e senha ainda precisa ser habilitado no painel do Firebase. Você pode usar "Continuar com Google" enquanto isso.';
+      return 'O acesso com e-mail e senha não está ativo agora. Use "Continuar com Google" para entrar.';
     case 'auth/unauthorized-domain':
-      return 'Este domínio ainda não foi autorizado no Firebase Authentication. Tente novamente após autorizar o domínio.';
+      return 'Este endereço ainda não está liberado para login. Tente novamente em instantes.';
     default:
-      return 'Não foi possível concluir o acesso agora. Tente novamente em instantes.';
+      return 'Não consegui concluir seu acesso agora — tenta de novo em instantes.';
   }
 }

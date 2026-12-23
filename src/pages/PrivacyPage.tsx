@@ -31,7 +31,7 @@ export function PrivacyPage() {
             Política de Privacidade
           </h1>
           <p className="text-sm text-[#61554E]">
-            Última atualização: 2026 · Escrita em português claro, sem letra miúda.
+            Última atualização: 2026 · Como o Confeita trata seus dados e os das suas clientes.
           </p>
         </div>
 
@@ -41,7 +41,7 @@ export function PrivacyPage() {
               1. Quais dados coletamos
             </h2>
             <p>
-              Para que a confeiteira organize encomendas e para que a cliente receba seu doce no horário combinado, coletamos apenas o essencial: nome da confeitaria, e-mail, WhatsApp, chave Pix informada pela própria confeiteira e os dados de cada encomenda (nome da cliente, telefone, endereço quando houver entrega e observações sobre alergias).
+              Para que a confeiteira organize encomendas e para que a cliente receba seu doce no horário combinado, coletamos apenas o essencial: nome da confeitaria, e-mail, WhatsApp, chave Pix cadastrada pela própria confeiteira e os dados de cada encomenda (nome da cliente, telefone, endereço quando houver entrega e observações sobre alergias).
             </p>
           </section>
 

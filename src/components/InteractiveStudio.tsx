@@ -381,7 +381,7 @@ export function InteractiveStudio({
                 onClick={() => onOpenAccount('gratis')}
                 className="w-full min-h-[48px] px-6 py-3 rounded-full bg-[#C92A4F] hover:bg-[#AD2041] text-[#FFFDF9] text-sm font-semibold shadow-[0_6px_18px_rgba(201,42,79,0.22)] inline-flex items-center justify-center gap-2 transition-colors duration-200 cursor-pointer whitespace-nowrap"
               >
-                <span>Gerar meu teste</span>
+                <span>Criar meu teste grátis</span>
                 <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               </button>
             </div>
@@ -390,7 +390,7 @@ export function InteractiveStudio({
           {/* Right: Device / Safari Mini-Browser Preview Frame */}
           <div className="lg:col-span-7 space-y-2.5">
             <p className="text-xs font-medium text-[#61554E] px-1">
-              Ao vivo — igualzinho ao que sua cliente vai ver.
+              Ao vivo — igual ao que sua cliente vai ver.
             </p>
             <div className="rounded-[28px] border-[6px] border-[#1F1714]/90 shadow-[0_24px_60px_rgba(31,23,20,0.16)] bg-[#FFFDF9] overflow-hidden">
               {/* Safari-mobile Style Top Chrome */}
@@ -414,7 +414,7 @@ export function InteractiveStudio({
                 </div>
 
                 <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#E7F3EE] text-[#1E6B52] text-[11px] font-semibold whitespace-nowrap shrink-0">
-                  Ao vivo
+                  Prévia
                 </span>
               </div>
 
@@ -686,7 +686,7 @@ export function InteractiveStudio({
                               >
                                 <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
                                 <span>
-                                  Alerta automático na comanda: {liveAllergies.join(' · ')}
+                                  Alerta em destaque na comanda: {liveAllergies.join(' · ')}
                                 </span>
                               </div>
                             )}
@@ -791,7 +791,7 @@ export function InteractiveStudio({
                     </div>
                     <div className="border-l border-[#1F1714]/[0.08] pl-3">
                       <span className="block text-[11px] font-medium text-[#8C7E75]">
-                        Falta na entrega
+                        A receber na entrega
                       </span>
                       <span
                         data-testid="cashflow-remaining"

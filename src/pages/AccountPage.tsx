@@ -163,7 +163,7 @@ export function AccountPage({ initialMode = 'signup' }: AccountPageProps) {
       } else {
         setFormError(
           result.error ||
-            'Não foi possível concluir o acesso com Google. Tente novamente ou use seu e-mail.'
+            'Deu ruim com o Google. Tenta de novo ou entra com seu e-mail.'
         );
       }
     } finally {
@@ -190,7 +190,8 @@ export function AccountPage({ initialMode = 'signup' }: AccountPageProps) {
           setResetSuccessEmail(email.trim());
         } else {
           setFormError(
-            result.error || 'Não foi possível enviar o link de recuperação agora.'
+            result.error ||
+              'Não consegui mandar o link agora — tenta outra vez em instantes.'
           );
         }
       } finally {
@@ -218,7 +219,8 @@ export function AccountPage({ initialMode = 'signup' }: AccountPageProps) {
           navigate('/app');
         } else {
           setFormError(
-            result.error || 'Não foi possível criar sua conta agora. Tente novamente.'
+            result.error ||
+              'Não consegui criar sua conta agora — tenta de novo daqui a pouquinho.'
           );
         }
       } finally {
@@ -240,7 +242,8 @@ export function AccountPage({ initialMode = 'signup' }: AccountPageProps) {
         navigate('/app');
       } else {
         setFormError(
-          result.error || 'Não foi possível entrar agora. Confira seus dados.'
+          result.error ||
+            'Não deu pra entrar agora — confere se o e-mail e a senha estão certinhos.'
         );
       }
     } finally {
@@ -302,14 +305,14 @@ export function AccountPage({ initialMode = 'signup' }: AccountPageProps) {
 
           <div className="space-y-3.5">
             <h2 className="font-display text-3xl font-medium tracking-[-0.025em] leading-[1.1] text-[#1F1714]">
-              Menos tempo respondendo tabela, mais tempo no{' '}
-              <em className="italic font-normal text-[#C92A4F]">forno</em>.
+              O cardápio responde o preço. Você decide a hora de{' '}
+              <em className="italic font-normal text-[#C92A4F]">assar</em>.
             </h2>
             <ul className="space-y-2.5 text-sm text-[#61554E]">
               {[
                 'Seus pedidos, clientes e cardápio sincronizados na nuvem',
                 'Zero comissão sobre os seus bolos — Pix direto na sua conta',
-                'Trava automática de vagas quando o dia lotar',
+                'Trava as vagas sozinha quando o dia lota',
               ].map((line) => (
                 <li key={line} className="flex items-center gap-2.5">
                   <span
@@ -411,7 +414,7 @@ export function AccountPage({ initialMode = 'signup' }: AccountPageProps) {
               </p>
               <h1 className="font-display text-[28px] sm:text-3xl font-medium tracking-[-0.025em] leading-[1.1] text-[#1F1714]">
                 {mode === 'signup'
-                  ? 'Crie sua confeitaria em 1 toque'
+                  ? 'Crie a conta da sua confeitaria'
                   : forgotPassword
                     ? 'Recuperar sua senha'
                     : 'Acesse sua agenda'}
@@ -420,7 +423,7 @@ export function AccountPage({ initialMode = 'signup' }: AccountPageProps) {
                 {mode === 'signup'
                   ? 'Cadastre seu e-mail ou continue com Google para salvar cardápio, encomendas e clientes na nuvem.'
                   : forgotPassword
-                    ? 'Informe o e-mail da sua conta para receber o link de redefinição de senha.'
+                    ? 'Coloca o e-mail da sua conta pra receber o link de redefinição de senha.'
                     : 'Acesse seu painel para acompanhar encomendas, cardápio e clientes.'}
               </p>
             </div>
@@ -692,7 +695,7 @@ export function AccountPage({ initialMode = 'signup' }: AccountPageProps) {
                   className="min-h-[38px] px-3 rounded-[10px] text-xs font-semibold text-[#61554E] hover:text-[#1F1714] hover:bg-[#F5F0E8] inline-flex items-center justify-center gap-1.5 transition-colors"
                 >
                   <Sparkle size={14} weight="fill" className="text-[#C92A4F]" aria-hidden="true" />
-                  <span>Prefere testar antes? Explorar demonstração</span>
+                  <span>Prefere testar antes? Abrir painel demo</span>
                 </AppLink>
               </div>
             )}

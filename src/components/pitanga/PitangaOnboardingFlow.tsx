@@ -153,7 +153,7 @@ export function PitangaOnboardingFlow({
     }
     setCopiedLink(true);
     setEmotion('celebrating');
-    sonnerToast('Link copiado! Agora é só colar na bio do Instagram.');
+    sonnerToast('Link copiado. Agora é só colar na bio do Instagram.');
     window.setTimeout(() => setCopiedLink(false), 2600);
   }
 
@@ -188,7 +188,7 @@ export function PitangaOnboardingFlow({
         {step === 1 && (
           <div className="space-y-4">
             <div className="rounded-2xl rounded-bl-sm bg-[#FFFFFF] border border-[#1F1714]/[0.09] px-3.5 py-3 text-[13px] leading-relaxed text-[#1F1714]">
-              Vamos deixar sua vitrine com a sua cara! Qual é o{' '}
+              Qual é o{' '}
               <strong className="font-semibold">nome da sua confeitaria</strong> e
               qual cor combina mais com o seu ateliê?
             </div>
@@ -228,7 +228,7 @@ export function PitangaOnboardingFlow({
             <div className="space-y-2">
               <p className="text-xs font-semibold text-[#1F1714]">
                 Paleta do ateliê{' '}
-                <span className="font-normal text-[#8C7E75]">(troca minha faixa ao vivo)</span>
+                <span className="font-normal text-[#8C7E75]">(muda minha faixa na hora)</span>
               </p>
               <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Paleta de cores do ateliê">
                 {PITANGA_ONBOARDING_PALETTES.map((palette) => {
@@ -263,9 +263,9 @@ export function PitangaOnboardingFlow({
         {step === 2 && (
           <div className="space-y-4">
             <div className="rounded-2xl rounded-bl-sm bg-[#FFFFFF] border border-[#1F1714]/[0.09] px-3.5 py-3 text-[13px] leading-relaxed text-[#1F1714]">
-              Perfeito! Agora me conta o ritmo do seu{' '}
+              Agora me conta o limite do seu{' '}
               <strong className="font-semibold">Termômetro de Forno</strong> e o sinal
-              no Pix para travar as datas automaticamente.
+              no Pix para travar a agenda quando o dia lotar.
             </div>
 
             <div className="space-y-2">
@@ -350,14 +350,13 @@ export function PitangaOnboardingFlow({
         {step === 3 && (
           <div className="space-y-4">
             <div className="rounded-2xl rounded-bl-sm bg-[#FFFFFF] border border-[#1F1714]/[0.09] px-3.5 py-3 text-[13px] leading-relaxed text-[#1F1714]">
-              Hora do cardápio! Cadastre 1 ou 2 carros-chefe tocando numa sugestão
-              rápida ou preenchendo o seu doce abaixo.
+              Agora o cardápio: escolha um doce de exemplo ou cadastre o seu abaixo.
             </div>
 
             {/* Quick 1-tap starter products */}
             <div className="space-y-1.5">
               <p className="text-[11px] font-semibold text-[#61554E]">
-                Adicionar em 1 toque
+                Sugestões rápidas
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {ONBOARDING_STARTER_PRODUCTS.map((starter) => {
@@ -460,7 +459,7 @@ export function PitangaOnboardingFlow({
         {step === 4 && (
           <div className="space-y-4">
             <div className="rounded-2xl rounded-bl-sm bg-[#FFFFFF] border border-[#1F1714]/[0.09] px-3.5 py-3 text-[13px] leading-relaxed text-[#1F1714]">
-              <strong className="font-semibold">Sua vitrine está no ar!</strong>{' '}
+              <strong className="font-semibold">Sua vitrine está no ar.</strong>{' '}
               Agora é só colar esse link na bio do Instagram e deixar as encomendas
               chegarem organizadas no seu painel.
             </div>
@@ -493,7 +492,7 @@ export function PitangaOnboardingFlow({
                 {copiedLink ? (
                   <>
                     <Check size={16} weight="bold" aria-hidden="true" />
-                    <span>Link copiado para a bio!</span>
+                    <span>Link copiado para a bio</span>
                   </>
                 ) : (
                   <>
@@ -531,7 +530,7 @@ export function PitangaOnboardingFlow({
             <span>Voltar</span>
           </button>
         ) : (
-          <span className="text-[11px] text-[#8C7E75]">Leva menos de 1 min</span>
+          <span className="text-[11px] text-[#8C7E75]">4 passos rápidos</span>
         )}
 
         {step === 1 && (

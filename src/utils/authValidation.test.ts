@@ -115,6 +115,6 @@ test('mapFirebaseAuthError translates Firebase codes to friendly Portuguese mess
   );
   assert.match(
     mapFirebaseAuthError({ code: 'auth/unknown-code' }),
-    /Não foi possível concluir/i
+    /Não consegui concluir/i
   );
 });

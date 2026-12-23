@@ -235,7 +235,7 @@ export function buildPitangaReply(
 
   if (q.includes('gratis') || q.includes('plano') || q.includes('cartao') || q.includes('preco')) {
     return {
-      text: 'O plano grátis é para sempre até 10 pedidos por mês, sem pedir cartão de crédito. Você já tem link pra bio, controle de vagas no forno e gestão de sinal no Pix.',
+      text: 'O plano grátis cobre até 10 encomendas por mês, sem pedir cartão de crédito. Você já tem link pra bio, trava de vagas no forno e sinal no Pix.',
       nextState: 'celebrating',
     };
   }
@@ -258,14 +258,14 @@ export function buildPitangaReply(
 
   if (action === 'pause-flavor' || q.includes('pausar') || q.includes('sabor')) {
     return {
-      text: `Você tem ${live.activeProductsCount} itens ativos na vitrine agora. Na próxima etapa vou pausar qualquer sabor direto daqui com 1 toque — por enquanto, você já pode alternar na aba Meu Link.`,
+      text: `Você tem ${live.activeProductsCount} itens ativos na vitrine agora. Pode pausar ou ativar qualquer sabor direto por aqui ou na aba Meu Link.`,
       nextState: 'curious',
     };
   }
 
   if (action === 'new-product' || q.includes('cadastrar') || q.includes('novo doce')) {
     return {
-      text: 'Legal! Me diga o nome e o preço base do doce que vamos estruturar a ficha dele (na próxima etapa eu já salvo direto no seu cardápio).',
+      text: 'Me diga o nome e o preço base do doce para eu montar a ficha e salvar no seu cardápio.',
       nextState: 'curious',
     };
   }
@@ -273,7 +273,7 @@ export function buildPitangaReply(
   if (action === 'whatsapp-msg' || q.includes('whatsapp') || q.includes('mensagem')) {
     const sample =
       live.tone === 'carinhoso'
-        ? `Oi! Passando com carinho aqui da ${live.atelierName} para avisar que já abrimos a agenda de encomendas da semana. Pode escolher seu sabor pelo nosso link da bio!`
+        ? `Oi! Aqui é da ${live.atelierName}. A agenda da semana está aberta — dá pra ver os sabores e reservar sua data pelo link da bio.`
         : `Olá! Agenda da semana aberta na ${live.atelierName}. Encomendas direto pelo link da bio com sinal via Pix.`;
 
     return {

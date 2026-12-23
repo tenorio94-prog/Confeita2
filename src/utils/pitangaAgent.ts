@@ -57,7 +57,7 @@ export function buildQuickStoreProduct(input: QuickProductInput): StoreProduct |
   const category = input.category?.trim() || inferCategoryFromName(name);
   const subtitle =
     input.description?.trim() ||
-    'Produção artesanal feita sob encomenda com ingredientes selecionados';
+    'Feito sob encomenda na nossa cozinha';
 
   const fallbackPhoto = pickPhotoForCategory(category);
   const slug = slugifyAtelier(name);
@@ -216,31 +216,35 @@ export function buildPitangaWhatsAppMessage(
   const link = storefrontUrl.startsWith('http') ? storefrontUrl : `https://${storefrontUrl}`;
 
   if (scenario === 'cobranca-sinal') {
-    const client = sampleOrder?.customerName.split(' ')[0] || 'querida';
+    const clientName = sampleOrder?.customerName.split(' ')[0];
+    const warmGreeting = clientName ? `Oi, ${clientName}!` : 'Oi!';
+    const directGreeting = clientName ? `Olá, ${clientName}.` : 'Olá.';
     const item = sampleOrder?.productName || 'sua encomenda';
     const depositVal = sampleOrder
       ? formatBRL(Math.round((sampleOrder.totalCents * sampleOrder.depositPercent) / 100))
       : `${profile.depositPercent}%`;
-    const pixLine = profile.pixKey ? `Chave Pix: ${profile.pixKey}` : 'Posso te mandar a chave Pix por aqui!';
+    const pixLine = profile.pixKey ? `Chave Pix: ${profile.pixKey}` : 'Posso te mandar a chave Pix por aqui.';
 
     return tone === 'carinhoso'
-      ? `Oi, ${client}! Tudo bem? Passando com carinho aqui da ${atelier} para confirmar a reserva de ${item}. Para segurar sua vaga no forno, o sinal é de ${depositVal} (${profile.depositPercent}%). ${pixLine} Assim que enviar o comprovante, já coloco na nossa fila com todo capricho!`
-      : `Olá, ${client}. Segue o lembrete do sinal de ${depositVal} (${profile.depositPercent}%) para confirmar ${item} na ${atelier}. ${pixLine} Aguardo o comprovante para travar a data na agenda.`;
+      ? `${warmGreeting} Aqui é da ${atelier}, passando pra confirmar a reserva de ${item}. O sinal para segurar sua vaga no forno é de ${depositVal} (${profile.depositPercent}%). ${pixLine} Assim que mandar o comprovante, já reservo sua data com carinho.`
+      : `${directGreeting} Segue o lembrete do sinal de ${depositVal} (${profile.depositPercent}%) para confirmar ${item} na ${atelier}. ${pixLine} Aguardo o comprovante para travar a data na agenda.`;
   }
 
   if (scenario === 'bolo-pronto') {
-    const client = sampleOrder?.customerName.split(' ')[0] || 'querida';
+    const clientName = sampleOrder?.customerName.split(' ')[0];
+    const warmGreeting = clientName ? `Oi, ${clientName}!` : 'Oi!';
+    const directGreeting = clientName ? `Olá, ${clientName}.` : 'Olá.';
     const item = sampleOrder?.productName || 'seu doce';
     const time = sampleOrder?.time || 'no horário combinado';
 
     return tone === 'carinhoso'
-      ? `Oi, ${client}! Passando para contar que ${item} já está prontinho e lindo aqui na ${atelier}! Te esperamos às ${time}. Qualquer coisa no caminho, é só me chamar por aqui.`
-      : `Olá, ${client}. ${item} está pronto na ${atelier} para retirada/entrega às ${time}. Avise quando estiver a caminho.`;
+      ? `${warmGreeting} Seu pedido (${item}) acabou de ficar pronto aqui na ${atelier}. Te esperamos às ${time} — qualquer coisa no caminho, é só chamar por aqui.`
+      : `${directGreeting} ${item} está pronto na ${atelier} para retirada/entrega às ${time}. Avise quando estiver a caminho.`;
   }
 
   // agenda-aberta
   return tone === 'carinhoso'
-    ? `Oi! Passando com carinho aqui da ${atelier} para avisar que nossa agenda da semana já está aberta. Você pode ver as fotos, escolher sabores e reservar sua data direto no nosso cardápio online: ${link}`
+    ? `Oi! Aqui é da ${atelier}. A agenda da semana já está aberta — dá pra ver as fotos, escolher sabores e reservar sua data direto no cardápio online: ${link}`
     : `Olá! Agenda da semana aberta na ${atelier}. Veja sabores, valores e reserve sua data pelo cardápio online: ${link}`;
 }
 

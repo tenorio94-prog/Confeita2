@@ -74,11 +74,11 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
   const tabMeta: Record<BakerTab, { title: string; subtitle: string }> = {
     agenda: {
       title: 'Hoje na cozinha',
-      subtitle: 'Timeline da semana, vagas do forno e ritmo de produção.',
+      subtitle: 'Agenda da semana, vagas do forno e fila de produção.',
     },
     link: {
       title: 'Meu Link e Cardápio',
-      subtitle: 'Personalize sua vitrine e gerencie os doces disponíveis.',
+      subtitle: 'Edite sua vitrine, os preços e os doces disponíveis.',
     },
     clientes: {
       title: 'Clientes',
@@ -86,7 +86,7 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
     },
     dinheiro: {
       title: 'Dinheiro e Pix',
-      subtitle: 'Sinais conferidos, comprovantes pendentes e saldo previsto.',
+      subtitle: 'Sinais recebidos, o que falta conferir e quanto ainda entra.',
     },
     ajustes: {
       title: 'Ajustes da confeitaria',
@@ -245,7 +245,7 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
                   Sua confeitaria está pronta na nuvem
                 </p>
                 <p className="text-xs text-[#5C504A]">
-                  Carregue 4 doces e 3 encomendas de exemplo para personalizar rapidamente.
+                  Carregue doces e encomendas de exemplo para testar o painel.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2 shrink-0">

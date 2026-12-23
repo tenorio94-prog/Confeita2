@@ -117,7 +117,7 @@ function PitangaPanelContent({
       : isThinking
         ? 'Pitanga pensando...'
         : state === 'celebrating'
-          ? 'Feito com sucesso!'
+          ? 'Tudo salvo'
           : state === 'alert'
             ? 'Atenção no forno hoje'
             : state === 'curious'

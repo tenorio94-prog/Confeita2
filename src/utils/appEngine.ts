@@ -405,19 +405,19 @@ export function buildOrderWhatsAppTemplate(params: {
   if (kind === 'deposit') {
     const needed = Math.max(0, bal.expectedDepositCents - bal.confirmedCents);
     return warm
-      ? `Oi, ${firstName}! Passando rapidinho para lembrar do sinal de ${formatBRL(needed || bal.dueCents)} do pedido ${order.code} (${order.productName}) para travar sua data (${dateLabel}). Chave Pix: ${profile.pixKey} (${profile.pixRecipient}). Me manda o comprovante por aqui assim que fizer!`
+      ? `Oi, ${firstName}! Lembrete do sinal de ${formatBRL(needed || bal.dueCents)} da encomenda ${order.code} (${order.productName}) para garantir sua data (${dateLabel}). Chave Pix: ${profile.pixKey} (${profile.pixRecipient}). Pode me mandar o comprovante por aqui quando fizer.`
       : `Olá, ${firstName}. Lembrete do sinal de ${formatBRL(needed || bal.dueCents)} referente ao pedido ${order.code} (${dateLabel}). Chave Pix: ${profile.pixKey}.`;
   }
 
   if (kind === 'eve') {
     return warm
-      ? `Oi, ${firstName}! Tudo certinho para amanhã (${dateLabel} às ${order.time})? Seu ${order.productName} já está no nosso cronograma de produção! ${bal.dueCents > 0 ? `Saldo restante na ${order.fulfillment.toLowerCase()}: ${formatBRL(bal.dueCents)}.` : 'Pagamento já está 100% quitado.'}`
+      ? `Oi, ${firstName}! Tudo certo para amanhã (${dateLabel} às ${order.time})? Seu ${order.productName} já está separado na fila da cozinha. ${bal.dueCents > 0 ? `Saldo restante na ${order.fulfillment.toLowerCase()}: ${formatBRL(bal.dueCents)}.` : 'Pagamento já quitado.'}`
       : `Olá, ${firstName}. Confirmando seu pedido ${order.code} para amanhã às ${order.time} (${order.fulfillment}). ${bal.dueCents > 0 ? `Saldo restante: ${formatBRL(bal.dueCents)}.` : 'Pagamento quitado.'}`;
   }
 
   const modeWord = order.fulfillment === 'Entrega' ? 'entrega' : 'retirada';
   return warm
-    ? `Oi, ${firstName}! Boas notícias: seu pedido ${order.code} (${order.productName}) acabou de ficar pronto com todo carinho! ${bal.dueCents > 0 ? `O saldo restante na ${modeWord} é ${formatBRL(bal.dueCents)} na chave Pix ${profile.pixKey}. ` : ''}Me avisa quando estiver a caminho!`
+    ? `Oi, ${firstName}! Sua encomenda ${order.code} (${order.productName}) acabou de ficar pronta. ${bal.dueCents > 0 ? `O saldo restante na ${modeWord} é ${formatBRL(bal.dueCents)} na chave Pix ${profile.pixKey}. ` : ''}Me avisa quando estiver a caminho.`
     : `Olá, ${firstName}. Seu pedido ${order.code} está pronto para ${modeWord}. ${bal.dueCents > 0 ? `Saldo restante: ${formatBRL(bal.dueCents)} (Pix: ${profile.pixKey}). ` : ''}Pode confirmar o horário?`;
 }
 

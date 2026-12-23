@@ -282,7 +282,7 @@ export const BAKER_STORIES: BakerStory[] = [
   },
   {
     quote:
-      'Adoram o visual do cardápio — e eu adoro a trava de sábado. Acabou aceitar encomenda além do que eu aguento.',
+      'Adoram o visual do cardápio — e eu adoro a trava de sábado. Assim não tem como eu aceitar encomenda além do que dou conta.',
     outcome: 'Todo sinal de 50% entra conferido*',
     name: 'Letícia Prado',
     atelier: 'Prado Confeitaria',
@@ -290,7 +290,7 @@ export const BAKER_STORIES: BakerStory[] = [
   },
   {
     quote:
-      'Uma mãe escreveu "sem lactose" nas observações e aquele aviso vermelho me salvou na sexta à noite. Foi amor à primeira vista.',
+      'Uma mãe escreveu "sem lactose" nas observações e aquele aviso vermelho me salvou na sexta à noite.',
     outcome: '38 encomendas num mês, nenhuma no caderno*',
     name: 'Renata Queiroz',
     atelier: 'Queiroz Bolos Artesanais',
@@ -324,7 +324,7 @@ export const PRICING_TIERS: PricingTier[] = [
     features: [
       'Até 10 encomendas por mês',
       'Cardápio online com fotos e sua cor',
-      'Trava automática de vagas por dia',
+      'Trava de vagas quando o dia lota',
       'Pedido pronto e Pix no WhatsApp',
     ],
     ctaLabel: 'Começar de graça',
@@ -336,12 +336,12 @@ export const PRICING_TIERS: PricingTier[] = [
     price: 'R$ 49,90',
     period: '/mês',
     billingNote: '7 dias antes de cobrar · cancela quando quiser',
-    summary: 'Pra produção semanal cheia, sem assumir compromisso anual.',
+    summary: 'Pra produção semanal cheia, sem fidelidade.',
     features: [
       'Encomendas ilimitadas no mês',
-      'Alertas automáticos de alergia',
+      'Alerta em vermelho para alergias',
       'Histórico de clientes e sabores favoritos',
-      'Avisos de bolo pronto em 1 toque',
+      'Aviso de bolo pronto pro WhatsApp',
     ],
     ctaLabel: 'Assinar mensal',
   },
@@ -389,12 +389,12 @@ export const FAQ_ENTRIES: FaqEntry[] = [
   {
     question: 'Uso outra plataforma. Dá pra migrar?',
     answer:
-      'Ainda não temos importação automática.\n\nEm compensação, cadastrar fotos, tamanhos, massas e recheios leva poucos minutos direto no painel — e você exporta todo o seu backup em JSON pela aba Ajustes quando quiser.',
+      'Ainda não temos importação pronta.\n\nVocê cadastra fotos, tamanhos, massas e recheios direto no painel — e pode baixar seu backup em JSON pela aba Ajustes quando quiser.',
   },
   {
     question: 'Como funciona o período de teste e o cancelamento?',
     answer:
-      'Sete dias antes de cobrar.\n\nNos planos Profissionais você testa tudo por 7 dias e pode cancelar quando quiser, sem multa e sem burocracia, mantendo acesso até o fim do período já pago.',
+      'Sete dias antes de cobrar.\n\nNos planos Profissionais você testa tudo por 7 dias e cancela quando quiser pelo painel, sem multa, mantendo acesso até o fim do período já pago.',
   },
   {
     question: 'Funciona pra salgado também?',

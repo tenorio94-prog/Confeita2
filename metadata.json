@@ -1,6 +1,6 @@
 {
   "name": "Confeita",
-  "description": "Cardápio online e agenda de encomendas para confeiteiras artesanais, com pedidos prontos e cobrança de sinal no Pix pelo WhatsApp.",
+  "description": "Cardápio online no link da bio, trava de vagas na agenda, alerta de alergia e sinal via Pix para confeiteiras artesanais.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

@@ -350,7 +350,7 @@ export function PitangaProvider({ children }: { children: ReactNode }) {
     setMode('chat');
     setIsOpen(false);
     pulseEmotion('celebrating');
-    sonnerToast('Ateliê configurado! Seu link já está pronto para receber encomendas.');
+    sonnerToast('Ateliê configurado. Seu link já pode receber encomendas.');
   }, [onboardingKeySuffix, pulseEmotion]);
 
   const exitOnboardingToChat = useCallback(() => {
@@ -450,7 +450,7 @@ export function PitangaProvider({ children }: { children: ReactNode }) {
                 {
                   id: `pit-${Date.now()}`,
                   sender: 'pitanga',
-                  text: 'Toque no sabor abaixo para pausar ou reativar na sua vitrine em 1 segundo:',
+                  text: 'Toque no sabor abaixo para pausar ou reativar na sua vitrine:',
                   tool: 'pause-flavor',
                   createdAt: Date.now(),
                 },

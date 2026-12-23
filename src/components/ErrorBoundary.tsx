@@ -46,12 +46,12 @@ export class ErrorBoundary extends Component<
           <div className="space-y-2">
             <h1 className="font-display text-2xl font-medium text-[#1F1714]">
               {isQuota
-                ? 'Limite diário do banco atingido'
+                ? 'Limite diário de acessos atingido'
                 : 'Algo saiu do esperado'}
             </h1>
             <p className="text-sm text-[#61554E] leading-relaxed">
               {isQuota
-                ? 'A cota gratuita diária do Firestore foi atingida hoje. Ela é renovada automaticamente à meia-noite (horário do Pacífico).'
+                ? 'O limite diário de sincronização na nuvem foi atingido hoje. Ele volta ao normal na próxima virada de cota.'
                 : 'Tivemos um contratempo ao carregar os dados. Recarregue a página para tentar novamente.'}
             </p>
           </div>

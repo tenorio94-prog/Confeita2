@@ -157,19 +157,19 @@ export function StorefrontOrderDrawer({
     e.preventDefault();
     if (!product) return;
     if (!deliveryDate) {
-      setFormError('Escolha uma data disponível na etapa Fornada.');
+      setFormError('Escolha uma data livre na etapa Fornada.');
       return;
     }
     if (!customerName.trim() || !phone.trim()) {
-      setFormError('Informe seu nome e WhatsApp para confirmarmos a encomenda.');
+      setFormError('Preencha seu nome e WhatsApp pra continuar.');
       return;
     }
     if (fulfillment === 'Entrega' && !address.trim()) {
-      setFormError('Informe o endereço completo para entrega.');
+      setFormError('Coloque o endereço completo da entrega.');
       return;
     }
     if (!lgpdConsent) {
-      setFormError('Confirme o consentimento para enviarmos o pedido.');
+      setFormError('Marque a caixinha pra autorizar o envio do pedido.');
       return;
     }
 
@@ -198,7 +198,7 @@ export function StorefrontOrderDrawer({
     );
 
     setConfirmedOrder(created);
-    showToast(`Pedido ${created.code} enviado para ${profile.atelierName}!`);
+    showToast(`Encomenda ${created.code} enviada para ${profile.atelierName}.`);
   }
 
   function handleCopyPix() {
@@ -206,7 +206,7 @@ export function StorefrontOrderDrawer({
       navigator.clipboard.writeText(profile.pixKey).catch(() => {});
     }
     setCopiedPix(true);
-    showToast('Chave Pix copiada!');
+    showToast('Chave Pix copiada.');
     window.setTimeout(() => setCopiedPix(false), 1800);
   }
 
@@ -313,7 +313,7 @@ export function StorefrontOrderDrawer({
                   }}
                   className="w-full min-h-[48px] px-5 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] text-[#FEFCF9] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
-                  <span>Acompanhar pedido e avisar Pix</span>
+                  <span>Acompanhar o pedido</span>
                   <ArrowRight className="w-4 h-4" weight="bold" />
                 </button>
 
@@ -357,7 +357,7 @@ export function StorefrontOrderDrawer({
                         ? 'Escolha tamanho, massa e recheio'
                         : step === 2
                           ? 'Selecione uma data livre no forno'
-                          : 'Confira os itens e informe seus dados'}
+                          : 'Confira os itens e preencha seus dados'}
                     </Drawer.Description>
                   </div>
 

@@ -56,10 +56,10 @@ export function ClientsView({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="font-display text-2xl font-medium text-[#1F1714]">
-            Base de clientes ({clients.length})
+            Suas clientes ({clients.length})
           </h2>
           <p className="text-xs text-[#61554E]">
-            Montada automaticamente a partir das suas encomendas, com sabores favoritos e alergias salvas.
+            Preenchida a cada encomenda, com sabores favoritos e alergias anotadas.
           </p>
         </div>
 
@@ -229,7 +229,7 @@ export function ClientsView({
 
                 <div className="space-y-2.5">
                   <p className="text-xs font-semibold text-[#61554E]">
-                    Pedidos realizados
+                    Encomendas anteriores
                   </p>
                   {activeClient.orders.map((ord) => (
                     <button

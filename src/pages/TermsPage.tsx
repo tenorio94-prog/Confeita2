@@ -31,7 +31,7 @@ export function TermsPage() {
             Termos de Uso
           </h1>
           <p className="text-sm text-[#61554E]">
-            Última atualização: 2026 · Regras simples, transparentes e sem letra miúda.
+            Última atualização: 2026 · Regras diretas de uso do Confeita.
           </p>
         </div>
 
@@ -59,7 +59,7 @@ export function TermsPage() {
               3. Pagamentos via Pix e zero comissão
             </h2>
             <p>
-              O Confeita não intermedia pagamentos nem cobra comissão sobre os bolos e doces vendidos. O sinal ou pagamento integral via Pix é combinado e transferido diretamente para a conta informada pela confeiteira, cabendo a ela confirmar o recebimento e emitir eventual comprovante ou nota fiscal.
+              O Confeita não intermedia pagamentos nem cobra comissão sobre os bolos e doces vendidos. O sinal ou pagamento integral via Pix é combinado e transferido diretamente para a conta cadastrada pela confeiteira, cabendo a ela confirmar o recebimento e emitir eventual comprovante ou nota fiscal.
             </p>
           </section>
 
@@ -68,7 +68,7 @@ export function TermsPage() {
               4. Planos, testes e cancelamento
             </h2>
             <p>
-              O Plano Grátis pode ser usado sem cartão de crédito dentro do limite mensal informado na página de planos. Nos planos profissionais, você pode cancelar a renovação a qualquer momento sem multa, mantendo acesso até o fim do período contratado.
+              O Plano Grátis pode ser usado sem cartão de crédito dentro do limite mensal exibido na página de planos. Nos planos profissionais, você pode cancelar a renovação a qualquer momento sem multa, mantendo acesso até o fim do período contratado.
             </p>
           </section>
 

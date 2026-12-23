@@ -93,7 +93,7 @@ function PauseFlavorTool({
     >
       <div className="px-3.5 py-2.5 bg-[#F5F0E8]/65 border-b border-[#1F1714]/[0.08] flex items-center justify-between gap-2">
         <span className="text-xs font-semibold text-[#1F1714]">
-          Cardápio ao vivo · toque para pausar
+          Seu cardápio · toque para pausar
         </span>
         <span className="text-[11px] font-medium text-[#61554E] tabular-nums">
           {products.filter((p) => p.active).length}/{products.length} ativos
@@ -300,7 +300,7 @@ function NewProductTool({
     setSavedName(created.name);
     onCelebrate('celebrating');
     onCompleteNote?.(
-      `Prontinho! ${created.name} (${formatBRL(created.basePriceCents)}) já está ativo no seu cardápio e na sua vitrine.`
+      `${created.name} (${formatBRL(created.basePriceCents)}) já está ativo no seu cardápio e na vitrine.`
     );
   }
 
@@ -308,7 +308,7 @@ function NewProductTool({
     return (
       <div className="rounded-2xl bg-[#E7F3EE] border border-[#1E6B52]/20 px-3.5 py-3 flex items-center gap-2 text-xs font-semibold text-[#1E6B52]">
         <Check size={15} weight="bold" aria-hidden="true" />
-        <span>{savedName} publicado na sua vitrine!</span>
+        <span>{savedName} publicado na vitrine.</span>
       </div>
     );
   }
@@ -429,7 +429,7 @@ function WhatsAppMessageTool({
     }
     setCopied(true);
     onCelebrate('celebrating');
-    sonnerToast('Mensagem copiada! Pronta para colar no WhatsApp.');
+    sonnerToast('Mensagem copiada. Pronta para colar no WhatsApp.');
     window.setTimeout(() => setCopied(false), 2400);
   }
 
@@ -497,7 +497,7 @@ function WhatsAppMessageTool({
         {copied ? (
           <>
             <Check size={14} weight="bold" aria-hidden="true" />
-            <span>Copiado para o WhatsApp!</span>
+            <span>Copiado para o WhatsApp</span>
           </>
         ) : (
           <>
