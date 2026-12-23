@@ -91,7 +91,7 @@ export function validateLoginForm(input: {
   if (!trimmedEmail) {
     errors.email = 'Coloca o e-mail da sua conta pra entrar.';
   } else if (!isValidEmail(trimmedEmail)) {
-    errors.email = 'Confere esse e-mail? Ele não parece válido.';
+    errors.email = 'Confere esse e-mail — usa um formato tipo voce@exemplo.com.';
   }
 
   if (!input.password) {
@@ -109,7 +109,7 @@ export function validateResetEmail(email: string): string | null {
     return 'Coloca o e-mail cadastrado pra receber o link de recuperação.';
   }
   if (!isValidEmail(trimmed)) {
-    return 'Confere esse e-mail? Sem ele não dá pra enviar o link.';
+    return 'Confere esse e-mail — usa um formato tipo voce@exemplo.com.';
   }
   return null;
 }
@@ -130,7 +130,7 @@ export function mapFirebaseAuthError(error: unknown): string {
     case 'auth/weak-password':
       return 'Escolha uma senha um pouco mais forte, com pelo menos 6 caracteres.';
     case 'auth/invalid-email':
-      return 'Esse e-mail não parece válido — confere se digitou certinho.';
+      return 'Confere esse e-mail — usa um formato tipo voce@exemplo.com.';
     case 'auth/too-many-requests':
       return 'Muitas tentativas em sequência. Aguarde alguns minutos e tente novamente.';
     case 'auth/network-request-failed':

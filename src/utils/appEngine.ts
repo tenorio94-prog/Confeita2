@@ -398,27 +398,27 @@ export function buildOrderWhatsAppTemplate(params: {
 
   if (kind === 'confirm') {
     return warm
-      ? `Oi, ${firstName}! Recebi seu pedido ${order.code} (${order.productName} · ${order.sizeLabel}) para ${dateLabel} às ${order.time} na ${profile.atelierName}. Para segurar a data na agenda, o sinal de ${order.depositPercent}% é ${formatBRL(bal.expectedDepositCents)} na chave Pix ${profile.pixKey}. Você pode acompanhar tudo aqui: ${trackUrl}`
-      : `Olá, ${firstName}. Pedido ${order.code} (${order.productName}) recebido para ${dateLabel} às ${order.time}. Sinal de ${order.depositPercent}%: ${formatBRL(bal.expectedDepositCents)} (Pix: ${profile.pixKey}). Acompanhe em: ${trackUrl}`;
+      ? `Oi, ${firstName}! Recebi sua encomenda ${order.code} (${order.productName} · ${order.sizeLabel}) para ${dateLabel} às ${order.time} na ${profile.atelierName}. Para segurar a data na agenda, o sinal de ${order.depositPercent}% é ${formatBRL(bal.expectedDepositCents)} na chave Pix ${profile.pixKey}. Você pode acompanhar tudo aqui: ${trackUrl}`
+      : `Olá, ${firstName}. Encomenda ${order.code} (${order.productName}) recebida para ${dateLabel} às ${order.time}. Sinal de ${order.depositPercent}%: ${formatBRL(bal.expectedDepositCents)} (Pix: ${profile.pixKey}). Acompanhe em: ${trackUrl}`;
   }
 
   if (kind === 'deposit') {
     const needed = Math.max(0, bal.expectedDepositCents - bal.confirmedCents);
     return warm
       ? `Oi, ${firstName}! Lembrete do sinal de ${formatBRL(needed || bal.dueCents)} da encomenda ${order.code} (${order.productName}) para garantir sua data (${dateLabel}). Chave Pix: ${profile.pixKey} (${profile.pixRecipient}). Pode me mandar o comprovante por aqui quando fizer.`
-      : `Olá, ${firstName}. Lembrete do sinal de ${formatBRL(needed || bal.dueCents)} referente ao pedido ${order.code} (${dateLabel}). Chave Pix: ${profile.pixKey}.`;
+      : `Olá, ${firstName}. Lembrete do sinal de ${formatBRL(needed || bal.dueCents)} referente à encomenda ${order.code} (${dateLabel}). Chave Pix: ${profile.pixKey}.`;
   }
 
   if (kind === 'eve') {
     return warm
       ? `Oi, ${firstName}! Tudo certo para amanhã (${dateLabel} às ${order.time})? Seu ${order.productName} já está separado na fila da cozinha. ${bal.dueCents > 0 ? `Saldo restante na ${order.fulfillment.toLowerCase()}: ${formatBRL(bal.dueCents)}.` : 'Pagamento já quitado.'}`
-      : `Olá, ${firstName}. Confirmando seu pedido ${order.code} para amanhã às ${order.time} (${order.fulfillment}). ${bal.dueCents > 0 ? `Saldo restante: ${formatBRL(bal.dueCents)}.` : 'Pagamento quitado.'}`;
+      : `Olá, ${firstName}. Confirmando sua encomenda ${order.code} para amanhã às ${order.time} (${order.fulfillment}). ${bal.dueCents > 0 ? `Saldo restante: ${formatBRL(bal.dueCents)}.` : 'Pagamento quitado.'}`;
   }
 
   const modeWord = order.fulfillment === 'Entrega' ? 'entrega' : 'retirada';
   return warm
     ? `Oi, ${firstName}! Sua encomenda ${order.code} (${order.productName}) acabou de ficar pronta. ${bal.dueCents > 0 ? `O saldo restante na ${modeWord} é ${formatBRL(bal.dueCents)} na chave Pix ${profile.pixKey}. ` : ''}Me avisa quando estiver a caminho.`
-    : `Olá, ${firstName}. Seu pedido ${order.code} está pronto para ${modeWord}. ${bal.dueCents > 0 ? `Saldo restante: ${formatBRL(bal.dueCents)} (Pix: ${profile.pixKey}). ` : ''}Pode confirmar o horário?`;
+    : `Olá, ${firstName}. Sua encomenda ${order.code} está pronta para ${modeWord}. ${bal.dueCents > 0 ? `Saldo restante: ${formatBRL(bal.dueCents)} (Pix: ${profile.pixKey}). ` : ''}Pode confirmar o horário?`;
 }
 
 export function buildWhatsAppHref(phone: string, text: string): string {

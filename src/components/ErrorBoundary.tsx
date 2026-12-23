@@ -51,7 +51,7 @@ export class ErrorBoundary extends Component<
             </h1>
             <p className="text-sm text-[#61554E] leading-relaxed">
               {isQuota
-                ? 'O limite diário de sincronização na nuvem foi atingido hoje. Ele volta ao normal na próxima virada de cota.'
+                ? 'O limite diário de sincronização na nuvem foi atingido hoje. Mais tarde ele libera sozinho — suas mudanças sobem automaticamente.'
                 : 'Tivemos um contratempo ao carregar os dados. Recarregue a página para tentar novamente.'}
             </p>
           </div>

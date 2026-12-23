@@ -163,7 +163,7 @@ export function AccountPage({ initialMode = 'signup' }: AccountPageProps) {
       } else {
         setFormError(
           result.error ||
-            'Deu ruim com o Google. Tenta de novo ou entra com seu e-mail.'
+            'O Google não respondeu agora — tenta de novo ou entra com seu e-mail.'
         );
       }
     } finally {
@@ -310,7 +310,7 @@ export function AccountPage({ initialMode = 'signup' }: AccountPageProps) {
             </h2>
             <ul className="space-y-2.5 text-sm text-[#61554E]">
               {[
-                'Seus pedidos, clientes e cardápio sincronizados na nuvem',
+                'Suas encomendas, clientes e cardápio sincronizados na nuvem',
                 'Zero comissão sobre os seus bolos — Pix direto na sua conta',
                 'Trava as vagas sozinha quando o dia lota',
               ].map((line) => (
@@ -423,7 +423,7 @@ export function AccountPage({ initialMode = 'signup' }: AccountPageProps) {
                 {mode === 'signup'
                   ? 'Cadastre seu e-mail ou continue com Google para salvar cardápio, encomendas e clientes na nuvem.'
                   : forgotPassword
-                    ? 'Coloca o e-mail da sua conta pra receber o link de redefinição de senha.'
+                    ? 'Coloca o e-mail cadastrado pra receber o link de recuperação.'
                     : 'Acesse seu painel para acompanhar encomendas, cardápio e clientes.'}
               </p>
             </div>

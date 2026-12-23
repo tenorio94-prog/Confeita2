@@ -123,10 +123,10 @@ export function buildReadyWhatsAppMessage(params: {
   const actionWord = params.fulfillment === 'Entrega' ? 'entrega' : 'retirada';
 
   if (params.tone === 'carinhoso') {
-    return `Oi, ${params.customerFirstName}! Boas notícias: seu pedido ${params.orderCode} acabou de ficar pronto. O saldo restante na ${actionWord} é ${amount} na chave Pix ${params.pixKey}. Me avisa quando estiver a caminho.`;
+    return `Oi, ${params.customerFirstName}! Boas notícias: sua encomenda ${params.orderCode} acabou de ficar pronta. O saldo restante na ${actionWord} é ${amount} na chave Pix ${params.pixKey}. Me avisa quando estiver a caminho.`;
   }
 
-  return `Olá, ${params.customerFirstName}. Seu pedido ${params.orderCode} está pronto para ${actionWord}. Saldo restante: ${amount} (Pix: ${params.pixKey}). Pode confirmar o horário?`;
+  return `Olá, ${params.customerFirstName}. Sua encomenda ${params.orderCode} está pronta para ${actionWord}. Saldo restante: ${amount} (Pix: ${params.pixKey}). Pode confirmar o horário?`;
 }
 
 export function buildNewOrderWhatsAppMessage(params: {
@@ -178,7 +178,7 @@ export function validateAccountForm(input: AccountFormInput): AccountFormErrors 
   }
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-    errors.email = 'Confere esse e-mail? Ele precisa estar certinho pra acessar o painel.';
+    errors.email = 'Confere esse e-mail — usa um formato tipo voce@exemplo.com.';
   }
 
   return errors;

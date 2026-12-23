@@ -390,7 +390,7 @@ export function InteractiveStudio({
           {/* Right: Device / Safari Mini-Browser Preview Frame */}
           <div className="lg:col-span-7 space-y-2.5">
             <p className="text-xs font-medium text-[#61554E] px-1">
-              Ao vivo — igual ao que sua cliente vai ver.
+              Como sua cliente vai ver.
             </p>
             <div className="rounded-[28px] border-[6px] border-[#1F1714]/90 shadow-[0_24px_60px_rgba(31,23,20,0.16)] bg-[#FFFDF9] overflow-hidden">
               {/* Safari-mobile Style Top Chrome */}
@@ -686,7 +686,7 @@ export function InteractiveStudio({
                               >
                                 <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
                                 <span>
-                                  Alerta em destaque na comanda: {liveAllergies.join(' · ')}
+                                  Alerta de alergia na comanda: {liveAllergies.join(' · ')}
                                 </span>
                               </div>
                             )}

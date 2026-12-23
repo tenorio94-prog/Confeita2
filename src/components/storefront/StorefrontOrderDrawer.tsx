@@ -161,15 +161,15 @@ export function StorefrontOrderDrawer({
       return;
     }
     if (!customerName.trim() || !phone.trim()) {
-      setFormError('Preencha seu nome e WhatsApp pra continuar.');
+      setFormError('Coloca seu nome e WhatsApp pra continuar.');
       return;
     }
     if (fulfillment === 'Entrega' && !address.trim()) {
-      setFormError('Coloque o endereço completo da entrega.');
+      setFormError('Coloca o endereço completo da entrega.');
       return;
     }
     if (!lgpdConsent) {
-      setFormError('Marque a caixinha pra autorizar o envio do pedido.');
+      setFormError('Marca a caixa pra liberar o pedido.');
       return;
     }
 
@@ -244,7 +244,7 @@ export function StorefrontOrderDrawer({
 
               <div className="space-y-1.5">
                 <p className="text-xs font-semibold text-[#1E6B52] tabular-nums">
-                  Pedido {confirmedOrder.code} recebido
+                  Encomenda {confirmedOrder.code} recebida
                 </p>
                 <Drawer.Title className="font-display text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-[#1F1714]">
                   Sua encomenda foi enviada.
@@ -313,14 +313,14 @@ export function StorefrontOrderDrawer({
                   }}
                   className="w-full min-h-[48px] px-5 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] text-[#FEFCF9] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
-                  <span>Acompanhar o pedido</span>
+                  <span>Acompanhar a encomenda</span>
                   <ArrowRight className="w-4 h-4" weight="bold" />
                 </button>
 
                 <a
                   href={buildWhatsAppHref(
                     profile.whatsapp,
-                    `Oi, ${profile.atelierName}! Acabei de fazer o pedido ${confirmedOrder.code} (${confirmedOrder.productName} · ${confirmedOrder.sizeLabel}) para ${formatFriendlyDate(confirmedOrder.deliveryDate, todayIso)} às ${confirmedOrder.time}.`
+                    `Oi, ${profile.atelierName}! Acabei de fazer a encomenda ${confirmedOrder.code} (${confirmedOrder.productName} · ${confirmedOrder.sizeLabel}) para ${formatFriendlyDate(confirmedOrder.deliveryDate, todayIso)} às ${confirmedOrder.time}.`
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -350,14 +350,14 @@ export function StorefrontOrderDrawer({
 
                   <div className="text-center min-w-0">
                     <Drawer.Title className="font-display text-lg font-medium text-[#1F1714] truncate">
-                      {step === 3 ? 'Revisar pedido' : product.name}
+                      {step === 3 ? 'Revisar encomenda' : product.name}
                     </Drawer.Title>
                     <Drawer.Description className="text-[11px] text-[#887B73] truncate">
                       {step === 1
                         ? 'Escolha tamanho, massa e recheio'
                         : step === 2
                           ? 'Selecione uma data livre no forno'
-                          : 'Confira os itens e preencha seus dados'}
+                          : 'Confira os itens e coloca seus dados'}
                     </Drawer.Description>
                   </div>
 
@@ -837,7 +837,7 @@ export function StorefrontOrderDrawer({
                         className="mt-0.5 w-4 h-4 accent-[#1F1714]"
                       />
                       <span>
-                        Concordo com o uso do meu nome e WhatsApp apenas para confirmar e entregar este pedido (
+                        Concordo com o uso do meu nome e WhatsApp apenas para confirmar e entregar esta encomenda (
                         <AppLink to="/privacidade" className="underline text-[#1F1714]">
                           Privacidade
                         </AppLink>
@@ -873,7 +873,7 @@ export function StorefrontOrderDrawer({
                     }}
                     className="flex-1 max-w-[240px] min-h-[48px] px-5 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] disabled:opacity-50 text-[#FEFCF9] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
                   >
-                    <span>{step === 1 ? 'Escolher data' : 'Revisar pedido'}</span>
+                    <span>{step === 1 ? 'Escolher data' : 'Revisar encomenda'}</span>
                     <ArrowRight className="w-4 h-4" weight="bold" />
                   </button>
                 ) : (
@@ -884,7 +884,7 @@ export function StorefrontOrderDrawer({
                     className="flex-1 max-w-[260px] min-h-[48px] px-5 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] text-[#FEFCF9] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
                   >
                     <Check className="w-4 h-4" weight="bold" />
-                    <span>Confirmar pedido</span>
+                    <span>Confirmar encomenda</span>
                   </button>
                 )}
               </div>

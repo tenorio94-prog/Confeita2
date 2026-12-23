@@ -515,7 +515,7 @@ export function OrderDetailSheet({ order, onClose, onEdit }: OrderDetailSheetPro
                   className="min-h-[40px] px-4 rounded-[10px] bg-[#F5F0E8] hover:bg-[#1F1714] text-[#1F1714] hover:text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <PencilSimple className="w-3.5 h-3.5" weight="bold" />
-                  <span>Editar pedido</span>
+                  <span>Editar encomenda</span>
                 </button>
 
                 {order.status !== 'Cancelado' && (

@@ -370,7 +370,7 @@ export function AgendaView({ onSelectOrder, onNewOrder }: AgendaViewProps) {
                 Nenhum doce na fila de produção
               </p>
               <p className="text-sm text-[#5C504A]">
-                Novos pedidos aparecem aqui, agrupados por data. Pra começar, lance um em “Novo pedido”.
+                Novas encomendas aparecem aqui, agrupadas por data. Pra começar, lance uma em “Novo pedido”.
               </p>
             </div>
           ) : (

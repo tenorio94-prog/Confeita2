@@ -31,7 +31,7 @@ export function TermsPage() {
             Termos de Uso
           </h1>
           <p className="text-sm text-[#61554E]">
-            Última atualização: 2026 · Regras diretas de uso do Confeita.
+            Última atualização: 2026 · Regras diretas, sem letra miúda.
           </p>
         </div>
 

@@ -101,7 +101,7 @@ export function ClientsView({
                   {formatBRL(client.totalSpentCents)}
                 </p>
                 <p className="text-[11px] text-[#8C7E75]">
-                  {client.orderCount} {client.orderCount === 1 ? 'pedido' : 'pedidos'}
+                  {client.orderCount} {client.orderCount === 1 ? 'encomenda' : 'encomendas'}
                 </p>
               </div>
             </div>

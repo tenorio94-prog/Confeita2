@@ -133,7 +133,7 @@ export function PitangaOnboardingFlow({
       description: prodDesc,
     });
     if (!created) {
-      setProdError('Informe o nome do doce e um valor válido (ex.: 145,00).');
+      setProdError('Coloca o nome do doce e um valor válido (ex.: 145,00).');
       return;
     }
     upsertProduct(created);
@@ -188,7 +188,7 @@ export function PitangaOnboardingFlow({
         {step === 1 && (
           <div className="space-y-4">
             <div className="rounded-2xl rounded-bl-sm bg-[#FFFFFF] border border-[#1F1714]/[0.09] px-3.5 py-3 text-[13px] leading-relaxed text-[#1F1714]">
-              Qual é o{' '}
+              Boa! Qual é o{' '}
               <strong className="font-semibold">nome da sua confeitaria</strong> e
               qual cor combina mais com o seu ateliê?
             </div>
@@ -263,7 +263,7 @@ export function PitangaOnboardingFlow({
         {step === 2 && (
           <div className="space-y-4">
             <div className="rounded-2xl rounded-bl-sm bg-[#FFFFFF] border border-[#1F1714]/[0.09] px-3.5 py-3 text-[13px] leading-relaxed text-[#1F1714]">
-              Agora me conta o limite do seu{' '}
+              Perfeito — agora me conta o limite do seu{' '}
               <strong className="font-semibold">Termômetro de Forno</strong> e o sinal
               no Pix para travar a agenda quando o dia lotar.
             </div>
@@ -530,7 +530,7 @@ export function PitangaOnboardingFlow({
             <span>Voltar</span>
           </button>
         ) : (
-          <span className="text-[11px] text-[#8C7E75]">4 passos rápidos</span>
+          <span className="text-[11px] text-[#8C7E75]">Leva menos de 1 min</span>
         )}
 
         {step === 1 && (

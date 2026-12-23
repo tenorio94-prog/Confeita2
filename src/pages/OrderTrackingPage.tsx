@@ -20,7 +20,7 @@ import { detectAllergyAlerts, formatBRL } from '../utils/confeita';
 import { AppLink, useRouter } from '../utils/router';
 
 const TIMELINE: Array<{ status: OrderStatus; label: string; desc: string }> = [
-  { status: 'Solicitado', label: 'Pedido enviado', desc: 'Falta a confeitaria confirmar seu pedido.' },
+  { status: 'Solicitado', label: 'Encomenda enviada', desc: 'Falta a confeitaria confirmar sua encomenda.' },
   { status: 'Confirmado', label: 'Confirmado na agenda', desc: 'Data reservada no forno' },
   { status: 'Em produção', label: 'Na cozinha', desc: 'Seu doce está sendo preparado' },
   { status: 'Pronto', label: 'Pronto', desc: 'Liberado para retirada ou entrega' },
@@ -117,8 +117,8 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
               </p>
               <h1 className="font-display text-3xl font-medium text-[#1F1714]">
                 {normalizedParam
-                  ? `Não encontramos o pedido #${normalizedParam}`
-                  : 'Digite o código do seu pedido'}
+                  ? `Não encontramos a encomenda #${normalizedParam}`
+                  : 'Digite o código da sua encomenda'}
               </h1>
               <p className="text-sm text-[#61554E]">
                 Coloca o código que você recebeu na confirmação (por exemplo,{' '}
@@ -155,7 +155,7 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="space-y-1">
                   <p className="text-xs font-semibold text-[#8C7E75] tabular-nums">
-                    {profile.atelierName} · Pedido {order.code}
+                    {profile.atelierName} · Encomenda {order.code}
                   </p>
                   <h1 className="font-display text-3xl font-medium tracking-[-0.02em] text-[#1F1714]">
                     Oi, {order.customerName.split(' ')[0]}!
@@ -254,7 +254,7 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
               {balance.dueCents === 0 ? (
                 <div className="rounded-2xl bg-[#E7F3EE] p-4 text-xs font-semibold text-[#1E6B52] flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
-                  <span>Encomenda quitada. Obrigada pelo pedido.</span>
+                  <span>Encomenda quitada. Obrigada pela preferência.</span>
                 </div>
               ) : (
                 <div className="space-y-4">
@@ -352,7 +352,7 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
                 <a
                   href={buildWhatsAppHref(
                     profile.whatsapp,
-                    `Oi, ${profile.atelierName}! Tudo bem? Estou falando sobre o meu pedido ${order.code}.`
+                    `Oi, ${profile.atelierName}! Tudo bem? Estou falando sobre a minha encomenda ${order.code}.`
                   )}
                   target="_blank"
                   rel="noopener noreferrer"

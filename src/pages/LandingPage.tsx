@@ -125,7 +125,7 @@ export function LandingPage() {
                     onClick={() => goToSignup('gratis')}
                     className="w-full sm:w-auto min-h-[50px] px-7 py-3 rounded-full bg-[#C92A4F] hover:bg-[#AD2041] text-[#FFFDF9] text-sm font-semibold shadow-[0_8px_22px_rgba(201,42,79,0.24)] inline-flex items-center justify-center gap-2.5 transition-colors duration-200 cursor-pointer whitespace-nowrap shrink-0"
                   >
-                    <span>Quero meu link</span>
+                    <span>Quero meu link grátis</span>
                     <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
                   </button>
                   <button
@@ -188,7 +188,7 @@ export function LandingPage() {
                     className="absolute bottom-3.5 right-3.5 sm:bottom-5 sm:right-5 max-w-[calc(100%-1.75rem)] rounded-2xl bg-[#FFFDF9]/92 backdrop-blur-md shadow-xl border border-white/60 px-3.5 py-3 space-y-1.5"
                   >
                     <p className="text-xs font-semibold text-[#1F1714] whitespace-nowrap">
-                      Novo pedido · Bolo Ninho
+                      Nova encomenda · Bolo Ninho
                     </p>
                     <div className="flex items-center justify-between gap-3">
                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#E7F3EE] text-[#1E6B52] text-[11px] font-semibold tabular-nums whitespace-nowrap">
@@ -300,7 +300,7 @@ export function LandingPage() {
               <p className="text-base leading-relaxed text-[#61554E]">
                 Sem o Confeita, é alguém perguntando quanto custa um bolo de Ninho
                 de 2 kg, se dá pra retirar no domingo e qual é o Pix. Com o Confeita,
-                é a notificação de um pedido novo com tudo escolhido — e a chave Pix
+                é a notificação de uma encomenda nova com tudo escolhido — e a chave Pix
                 que você cadastrou.
               </p>
             </div>
@@ -421,7 +421,7 @@ export function LandingPage() {
 
                     <div className="px-3 py-1.5 rounded-xl bg-[#FEE2E2] text-[#B91C1C] text-xs font-semibold flex items-center gap-2">
                       <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                      <span>Alerta na comanda · Alergia a nozes</span>
+                      <span>Alerta de alergia · Nozes</span>
                     </div>
                   </div>
 
@@ -452,7 +452,7 @@ export function LandingPage() {
                 onClick={() => goToSignup('gratis')}
                 className="min-h-[48px] px-7 py-3 rounded-full bg-[#1F1714] hover:bg-[#352924] text-[#FFFDF9] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors duration-200 cursor-pointer whitespace-nowrap"
               >
-                <span>É isso que eu quero</span>
+                <span>Quero meu link grátis</span>
                 <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               </button>
             </div>
@@ -701,7 +701,7 @@ export function LandingPage() {
             <div className="rounded-3xl bg-[#FFFDF9] border border-[#1F1714]/[0.1] shadow-[0_20px_54px_-28px_rgba(31,23,20,0.14)] p-8 sm:p-12 lg:p-14 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
               <div className="space-y-4 max-w-2xl">
                 <h2 className="font-display text-3xl sm:text-[2.5rem] font-medium tracking-[-0.025em] leading-[1.08] text-[#1F1714]">
-                  Próximo pedido pode cair antes de você terminar esse{' '}
+                  Próxima encomenda pode cair antes de você terminar esse{' '}
                   <em className="italic font-normal text-[#C92A4F]">café</em>.
                 </h2>
                 <p className="text-base text-[#61554E]">
@@ -759,7 +759,7 @@ export function LandingPage() {
               to="/meu-pedido/CF-1042"
               className="hover:text-[#1F1714] transition-colors whitespace-nowrap"
             >
-              Acompanhar pedido
+              Acompanhar encomenda
             </AppLink>
             <AppLink
               to="/termos"

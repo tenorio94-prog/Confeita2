@@ -104,7 +104,7 @@ test('buildReadyWhatsAppMessage adapts copy between carinhoso and direto tones',
 
   assert.match(warm, /Boas notícias/);
   assert.match(warm, /145,00/);
-  assert.match(direct, /está pronto para retirada/);
+  assert.match(direct, /está pronta para retirada/);
   assert.notEqual(warm, direct);
 });
 

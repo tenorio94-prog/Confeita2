@@ -284,14 +284,14 @@ export function buildPitangaReply(
 
   if (role === 'landing') {
     return {
-      text: 'Posso te mostrar como fica o painel na prática ou tirar dúvidas sobre o plano grátis (até 10 pedidos/mês, sem CNPJ e zero comissão). Quer abrir a simulação?',
+      text: 'Posso te mostrar como fica o painel na prática ou tirar dúvidas sobre o plano grátis (até 10 encomendas/mês, sem CNPJ e zero comissão). Quer abrir a simulação?',
       nextState: 'curious',
     };
   }
 
   if (role === 'auth') {
     return {
-      text: 'Pode criar sua conta tranquila: é grátis até 10 pedidos/mês, não pede cartão e você já sai com seu link pronto para colocar na bio do Instagram.',
+      text: 'Pode criar sua conta tranquila: é grátis até 10 encomendas/mês, não pede cartão e você já sai com seu link pronto para colocar na bio do Instagram.',
       nextState: 'idle',
     };
   }

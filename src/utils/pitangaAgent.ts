@@ -167,7 +167,7 @@ export function buildOvenStatusSnapshot(
     const pItems: string[] = [];
     if (pendingConfirmations > 0) {
       pItems.push(
-        `${pendingConfirmations} ${pendingConfirmations === 1 ? 'pedido novo' : 'pedidos novos'}`
+        `${pendingConfirmations} ${pendingConfirmations === 1 ? 'encomenda nova' : 'encomendas novas'}`
       );
     }
     if (pendingPixChecks > 0) {
@@ -238,7 +238,7 @@ export function buildPitangaWhatsAppMessage(
     const time = sampleOrder?.time || 'no horário combinado';
 
     return tone === 'carinhoso'
-      ? `${warmGreeting} Seu pedido (${item}) acabou de ficar pronto aqui na ${atelier}. Te esperamos às ${time} — qualquer coisa no caminho, é só chamar por aqui.`
+      ? `${warmGreeting} Sua encomenda (${item}) acabou de ficar pronta aqui na ${atelier}. Te esperamos às ${time} — qualquer coisa no caminho, é só chamar por aqui.`
       : `${directGreeting} ${item} está pronto na ${atelier} para retirada/entrega às ${time}. Avise quando estiver a caminho.`;
   }
 

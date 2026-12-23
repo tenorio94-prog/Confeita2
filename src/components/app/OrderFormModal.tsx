@@ -562,7 +562,7 @@ export function OrderFormModal({
                     <p className="text-xs font-semibold text-[#B91C1C] flex items-center gap-1.5">
                       <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                       <span>
-                        Alerta em vermelho na comanda: {liveAllergies.join(', ')}
+                        Alerta de alergia na comanda: {liveAllergies.join(', ')}
                       </span>
                     </p>
                   )}

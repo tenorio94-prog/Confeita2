@@ -247,7 +247,7 @@ export interface ComparisonRow {
 export const BEFORE_AFTER_ROWS: ComparisonRow[] = [
   {
     before: 'Alguém manda print do seu story antigo perguntando se o preço ainda é aquele.',
-    after: 'A cliente monta o pedido sozinha no cardápio atualizado e o resumo chega pra você com sabor, tamanho e data.',
+    after: 'A cliente monta a encomenda sozinha no cardápio atualizado e o resumo chega pra você com sabor, tamanho e data.',
   },
   {
     before: 'Vinte áudios pra descobrir depois qual era o recheio e se tinha alergia.',
@@ -259,7 +259,7 @@ export const BEFORE_AFTER_ROWS: ComparisonRow[] = [
   },
   {
     before: 'Sinal cobrado com jeitinho, metade esquecida na hora da entrega.',
-    after: 'Cinquenta por cento do valor pago na hora do pedido, direto na sua chave Pix.',
+    after: 'Cinquenta por cento do valor pago na hora da encomenda, direto na sua chave Pix.',
   },
 ];
 
@@ -325,7 +325,7 @@ export const PRICING_TIERS: PricingTier[] = [
       'Até 10 encomendas por mês',
       'Cardápio online com fotos e sua cor',
       'Trava de vagas quando o dia lota',
-      'Pedido pronto e Pix no WhatsApp',
+      'Encomenda pronta e Pix no WhatsApp',
     ],
     ctaLabel: 'Começar de graça',
   },
@@ -339,7 +339,7 @@ export const PRICING_TIERS: PricingTier[] = [
     summary: 'Pra produção semanal cheia, sem fidelidade.',
     features: [
       'Encomendas ilimitadas no mês',
-      'Alerta em vermelho para alergias',
+      'Alerta de alergia na comanda',
       'Histórico de clientes e sabores favoritos',
       'Aviso de bolo pronto pro WhatsApp',
     ],
@@ -379,7 +379,7 @@ export const FAQ_ENTRIES: FaqEntry[] = [
   {
     question: 'E se eu tiver mais de 10 encomendas no mês?',
     answer:
-      'A gente avisa antes de bater o limite.\n\nO plano de R$ 0/mês cobre até 10 encomendas sem pedir cartão. Quando sua agenda passar disso, você decide se quer migrar pro Profissional para liberar pedidos ilimitados — nada é cobrado sem você confirmar.',
+      'A gente avisa antes de bater o limite.\n\nO plano de R$ 0/mês cobre até 10 encomendas sem pedir cartão. Quando sua agenda passar disso, você decide se quer migrar pro Profissional para liberar encomendas ilimitadas — nada é cobrado sem você confirmar.',
   },
   {
     question: 'Meus clientes precisam baixar algum app?',

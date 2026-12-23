@@ -31,7 +31,7 @@ export function PrivacyPage() {
             Política de Privacidade
           </h1>
           <p className="text-sm text-[#61554E]">
-            Última atualização: 2026 · Como o Confeita trata seus dados e os das suas clientes.
+            Última atualização: 2026 · Como o Confeita trata seus dados — em português claro, sem letra miúda.
           </p>
         </div>
 
@@ -59,7 +59,7 @@ export function PrivacyPage() {
               3. Uso dos dados das clientes
             </h2>
             <p>
-              Os dados enviados por uma cliente em uma vitrine pública (<strong className="text-[#1F1714]">/p/nome-da-confeitaria</strong>) são utilizados exclusivamente pela confeitaria escolhida para confirmar o pedido, verificar restrições alimentares, enviar atualizações no WhatsApp e concluir a entrega ou retirada. Nunca vendemos ou compartilhamos listas de clientes com terceiros.
+              Os dados enviados por uma cliente em uma vitrine pública (<strong className="text-[#1F1714]">/p/nome-da-confeitaria</strong>) são utilizados exclusivamente pela confeitaria escolhida para confirmar a encomenda, verificar restrições alimentares, enviar atualizações no WhatsApp e concluir a entrega ou retirada. Nunca vendemos ou compartilhamos listas de clientes com terceiros.
             </p>
           </section>
 

@@ -206,7 +206,7 @@ export function SettingsView() {
             Jeito de falar no WhatsApp
           </h2>
           <p className="text-xs text-[#61554E]">
-            Define o tom das mensagens prontas na ficha de cada pedido.
+            Define o tom das mensagens prontas na ficha de cada encomenda.
           </p>
         </div>
 
