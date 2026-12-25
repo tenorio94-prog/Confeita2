@@ -39,69 +39,78 @@ export function MoneyView({ onSelectOrder }: MoneyViewProps) {
 
   return (
     <div className="space-y-6">
-      {/* Studio KPI Strip with NumberFlow */}
+      {/* Studio KPI Strip with Espresso Anchor & Semantic Tints */}
       <section
         aria-label="Resumo financeiro"
         className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 tabular-nums"
       >
-        <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] p-4 space-y-1">
-          <p className="text-xs font-medium text-[#887B73]">Total confirmado</p>
-          <p className="font-display text-2xl font-semibold text-[#1F1714]">
+        {/* Espresso Anchor Card */}
+        <div className="rounded-2xl bg-[#1F1714] text-[#FEFCF9] border border-[#1F1714] shadow-[0_10px_24px_-12px_rgba(31,23,20,0.45)] p-4 space-y-1">
+          <p className="text-xs font-semibold text-[#D7CCC4]">Total confirmado</p>
+          <p className="font-display text-2xl font-bold text-[#FEFCF9]">
             <CurrencyFlow cents={summary.totalConfirmedCents} />
           </p>
-          <p className="text-[11px] text-[#5C504A]">
-            <CountFlow value={summary.activeCount} /> encomendas ativas
+          <p className="text-xs font-medium text-[#F6C8D2]">
+            <CountFlow value={summary.activeCount} />{' '}
+            {summary.activeCount === 1 ? 'encomenda ativa' : 'encomendas ativas'}
           </p>
         </div>
 
-        <div className="rounded-2xl bg-[#E7F3EE]/50 border border-[#1E6B52]/15 p-4 space-y-1">
-          <p className="text-xs font-medium text-[#1E6B52]">Conferido no Pix</p>
-          <p className="font-display text-2xl font-semibold text-[#1E6B52]">
+        {/* Soft Sage Confirmed Card */}
+        <div className="rounded-2xl bg-[#ECF6F1] border border-[#1E6B52]/18 p-4 space-y-1">
+          <p className="text-xs font-semibold text-[#1E6B52]">Conferido no Pix</p>
+          <p className="font-display text-2xl font-bold text-[#14533E]">
             <CurrencyFlow cents={summary.receivedCents} />
           </p>
-          <p className="text-[11px] text-[#1E6B52]/80">
+          <p className="text-xs font-medium text-[#14533E]/85">
             <CountFlow value={summary.paidPercent} suffix="%" /> já está na conta
           </p>
         </div>
 
+        {/* Soft Honey Pending Pix Card */}
         <div
           className={`rounded-2xl border p-4 space-y-1 ${
             summary.reportedPendingCents > 0
-              ? 'bg-[#FEF3C7]/65 border-[#B45309]/25'
-              : 'bg-[#FFFFFF] border-[#1F1714]/[0.09]'
+              ? 'bg-[#FDF6E7] border-[#B45309]/22'
+              : 'bg-[#FFFFFF] border-[#1F1714]/[0.08] shadow-[0_2px_10px_-4px_rgba(31,23,20,0.08)]'
           }`}
         >
-          <p className="text-xs font-medium text-[#B45309]">Pix a conferir</p>
-          <p className="font-display text-2xl font-semibold text-[#B45309]">
+          <p className="text-xs font-semibold text-[#B45309]">Pix a conferir</p>
+          <p
+            className={`font-display text-2xl font-bold ${
+              summary.reportedPendingCents > 0 ? 'text-[#92400E]' : 'text-[#1F1714]'
+            }`}
+          >
             <CurrencyFlow cents={summary.reportedPendingCents} />
           </p>
-          <p className="text-[11px] text-[#92400E]">
+          <p className="text-xs font-medium text-[#92400E]">
             {summary.reportedPendingCents > 0
               ? 'Avisado pela cliente · valide no banco'
               : 'Nenhum comprovante pendente'}
           </p>
         </div>
 
-        <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] p-4 space-y-1">
-          <p className="text-xs font-medium text-[#887B73]">Falta receber</p>
-          <p className="font-display text-2xl font-semibold text-[#1F1714]">
+        {/* Pure White Balance Due Card */}
+        <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.08] shadow-[0_2px_10px_-4px_rgba(31,23,20,0.08)] p-4 space-y-1">
+          <p className="text-xs font-semibold text-[#5C504A]">Falta receber</p>
+          <p className="font-display text-2xl font-bold text-[#1F1714]">
             <CurrencyFlow cents={summary.dueCents} />
           </p>
-          <p className="text-[11px] text-[#5C504A]">Saldo previsto nas entregas</p>
+          <p className="text-xs font-medium text-[#5C504A]">Saldo previsto nas entregas</p>
         </div>
       </section>
 
       {/* Progress Strip */}
-      <section className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] p-4 space-y-2.5">
+      <section className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.08] shadow-[0_2px_10px_-4px_rgba(31,23,20,0.08)] p-4 space-y-2.5">
         <div className="flex items-center justify-between gap-2 text-xs tabular-nums">
           <span className="font-semibold text-[#1F1714]">
             Recebimento da agenda
           </span>
-          <span className="font-bold text-[#1E6B52]">
+          <span className="font-bold text-[#14533E]">
             <CountFlow value={summary.paidPercent} suffix="% conferido" />
           </span>
         </div>
-        <div className="h-2 rounded-full bg-[#F5F0E8] overflow-hidden">
+        <div className="h-2 rounded-full bg-[#F0E9DD] overflow-hidden">
           <div
             style={{ width: `${summary.paidPercent}%` }}
             className="h-full rounded-full bg-[#1E6B52] transition-all duration-300"
@@ -135,7 +144,7 @@ export function MoneyView({ onSelectOrder }: MoneyViewProps) {
       </div>
 
       {/* Hairline Ledger List */}
-      <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] divide-y divide-[#1F1714]/[0.07] overflow-hidden">
+      <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.08] shadow-[0_2px_10px_-4px_rgba(31,23,20,0.08)] divide-y divide-[#1F1714]/[0.07] overflow-hidden">
         {ledgerOrders.map((order) => {
           const bal = getOrderBalance(order);
           const tag = computeMoneyTag(order);
@@ -143,35 +152,34 @@ export function MoneyView({ onSelectOrder }: MoneyViewProps) {
           return (
             <div
               key={order.id}
-              className="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+              className="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-[#FEFCF9] transition-colors"
             >
               <button
                 type="button"
                 onClick={() => onSelectOrder(order)}
-                className="text-left min-w-0 space-y-0.5 cursor-pointer group"
+                className="text-left min-w-0 space-y-1 cursor-pointer group"
               >
-                <p className="text-xs text-[#887B73] tabular-nums flex flex-wrap items-center gap-x-1.5">
-                  <span className="font-semibold text-[#1F1714]">
+                <div className="text-xs text-[#887B73] tabular-nums flex flex-wrap items-center gap-2">
+                  <span className="font-semibold text-[#5C504A]">
                     {formatFriendlyDate(order.deliveryDate, todayIso)}
                   </span>
-                  <span aria-hidden="true">·</span>
                   <span
-                    className={`font-semibold ${
+                    className={`px-2.5 py-0.5 rounded-full text-xs font-semibold leading-tight ${
                       tag.kind === 'paid' || tag.kind === 'partial'
-                        ? 'text-[#1E6B52]'
+                        ? 'bg-[#D5EDE2] text-[#14533E]'
                         : tag.kind === 'check'
-                          ? 'text-[#B45309]'
+                          ? 'bg-[#FEF0CE] text-[#92400E]'
                           : tag.kind === 'late'
-                            ? 'text-[#B91C1C]'
-                            : 'text-[#5C504A]'
+                            ? 'bg-[#FEE2E2] text-[#B91C1C]'
+                            : 'bg-[#F3EFEA] text-[#5C504A]'
                     }`}
                   >
                     {tag.label}
                   </span>
-                </p>
-                <p className="font-display text-base font-medium text-[#1F1714] group-hover:text-[#C92A4F] transition-colors">
+                </div>
+                <p className="font-display text-base font-semibold text-[#1F1714] group-hover:text-[#C92A4F] transition-colors">
                   {order.customerName}{' '}
-                  <span className="font-sans text-xs font-normal text-[#5C504A]">
+                  <span className="font-sans text-xs font-medium text-[#5C504A]">
                     — {order.productName}
                   </span>
                 </p>
@@ -180,13 +188,13 @@ export function MoneyView({ onSelectOrder }: MoneyViewProps) {
               <div className="flex flex-wrap items-center justify-between lg:justify-end gap-4 tabular-nums">
                 <div className="flex items-center gap-4 text-xs">
                   <div>
-                    <p className="text-[#887B73]">Conferido</p>
+                    <p className="font-medium text-[#5C504A]">Conferido</p>
                     <p className="font-bold text-[#1E6B52]">
                       {formatBRL(bal.confirmedCents)}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[#887B73]">Falta</p>
+                    <p className="font-medium text-[#5C504A]">Falta</p>
                     <p className="font-bold text-[#1F1714]">
                       {formatBRL(bal.dueCents)}
                     </p>

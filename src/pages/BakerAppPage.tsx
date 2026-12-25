@@ -148,18 +148,18 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#FEFCF9] text-[#1F1714] flex">
+    <div className="min-h-screen bg-[#F6F1E9] text-[#1F1714] flex">
       {/* Desktop Calm Sidebar (248px) */}
-      <aside className="hidden lg:flex w-[248px] shrink-0 flex-col justify-between bg-[#FFFFFF] border-r border-[#1F1714]/[0.09] sticky top-0 h-screen p-5">
+      <aside className="hidden lg:flex w-[248px] shrink-0 flex-col justify-between bg-[#FEFCF9] border-r border-[#1F1714]/[0.09] sticky top-0 h-screen p-5">
         <div className="space-y-6">
           <div className="px-1.5 space-y-0.5">
             <AppLink
               to="/"
-              className="font-display font-semibold text-2xl tracking-[-0.03em] text-[#1F1714] inline-block"
+              className="font-display font-bold text-2xl tracking-[-0.03em] text-[#1F1714] inline-block"
             >
               confeita<span className="text-[#C92A4F]">.</span>
             </AppLink>
-            <p className="text-xs text-[#887B73] truncate">{profile.atelierName}</p>
+            <p className="text-xs font-medium text-[#5C504A] truncate">{profile.atelierName}</p>
           </div>
 
           <button
@@ -228,7 +228,7 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
                     : 'pendências na agenda'}
                 </span>
               </p>
-              <p className="text-[11px] text-[#92400E]/85 pl-[22px] leading-snug">
+              <p className="text-xs font-medium text-[#92400E]/90 pl-[22px] leading-snug">
                 Revisar encomendas e conferir Pix
               </p>
             </button>
@@ -238,10 +238,10 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
         <div className="space-y-2.5 pt-4 border-t border-[#1F1714]/[0.08]">
           <div className="rounded-[12px] bg-[#F5F0E8]/75 border border-[#1F1714]/[0.08] p-2.5 space-y-2">
             <div className="min-w-0 px-0.5">
-              <p className="text-xs font-semibold text-[#1F1714] truncate">
+              <p className="text-xs font-bold text-[#1F1714] truncate">
                 {profile.atelierName}
               </p>
-              <p className="text-[11px] text-[#887B73] truncate">
+              <p className="text-xs font-medium text-[#5C504A] truncate">
                 {storefrontDisplayUrl}
               </p>
             </div>
@@ -249,7 +249,7 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
               <button
                 type="button"
                 onClick={handleCopyStorefrontLink}
-                className="min-h-[34px] px-2 rounded-[9px] bg-[#FFFFFF] border border-[#1F1714]/[0.1] hover:border-[#1F1714]/30 text-[11px] font-semibold text-[#1F1714] inline-flex items-center justify-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
+                className="min-h-[34px] px-2 rounded-[9px] bg-[#FFFFFF] border border-[#1F1714]/[0.1] hover:border-[#1F1714]/30 text-xs font-semibold text-[#1F1714] inline-flex items-center justify-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
               >
                 {copiedStorefrontLink ? (
                   <>
@@ -270,7 +270,7 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
               <button
                 type="button"
                 onClick={() => navigate(`/p/${profile.slug}`)}
-                className="min-h-[34px] px-2 rounded-[9px] bg-[#1F1714] hover:bg-[#332722] text-[#FEFCF9] text-[11px] font-semibold inline-flex items-center justify-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
+                className="min-h-[34px] px-2 rounded-[9px] bg-[#1F1714] hover:bg-[#332722] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
               >
                 <span>Vitrine</span>
                 <ArrowUpRight className="w-3 h-3 shrink-0" weight="bold" aria-hidden="true" />
@@ -281,7 +281,7 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
             <button
               type="button"
               onClick={() => void signInWithGoogle()}
-              className="w-full text-center text-[11px] font-semibold text-[#C92A4F] hover:underline py-1 cursor-pointer"
+              className="w-full text-center text-xs font-semibold text-[#C92A4F] hover:underline py-1 cursor-pointer"
             >
               Entrar com Google
             </button>
@@ -298,21 +298,22 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
               isWideKanban ? 'max-w-[1160px]' : 'max-w-4xl'
             } mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4 transition-[max-width] duration-200`}
           >
-            <div className="min-w-0 flex items-center gap-3">
+            <div className="min-w-0 flex items-center gap-2 sm:gap-3">
               <AppLink
                 to="/"
-                className="lg:hidden font-display font-semibold text-xl tracking-[-0.03em] text-[#1F1714] shrink-0"
+                className="lg:hidden font-display font-bold text-xl tracking-[-0.03em] text-[#1F1714] shrink-0"
               >
                 confeita<span className="text-[#C92A4F]">.</span>
               </AppLink>
               <div className="hidden lg:block min-w-0">
-                <h1 className="font-display text-xl font-medium tracking-[-0.02em] text-[#1F1714] truncate">
+                <h1 className="font-display text-xl font-bold tracking-[-0.02em] text-[#1F1714] truncate">
                   {tabMeta[activeTab].title}
                 </h1>
               </div>
               {isDemo && !cloudSynced && (
-                <span className="text-xs font-medium text-[#887B73] whitespace-nowrap">
-                  · Demonstração
+                <span className="text-xs font-semibold text-[#5C504A] truncate">
+                  <span className="sm:hidden">· Demo</span>
+                  <span className="hidden sm:inline">· Demonstração</span>
                 </span>
               )}
             </div>
@@ -348,10 +349,10 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
           {cloudSynced && !cloudSeeded && products.length === 0 && orders.length === 0 && (
             <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.1] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1">
-                <p className="font-display text-lg font-medium text-[#1F1714]">
+                <p className="font-display text-lg font-bold text-[#1F1714]">
                   Sua confeitaria está pronta na nuvem
                 </p>
-                <p className="text-xs text-[#5C504A]">
+                <p className="text-xs font-medium text-[#5C504A]">
                   Carregue doces e encomendas de exemplo para testar o painel.
                 </p>
               </div>
@@ -383,10 +384,10 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
           )}
 
           <div className="lg:hidden space-y-0.5">
-            <h1 className="font-display text-2xl font-medium tracking-[-0.02em] text-[#1F1714]">
+            <h1 className="font-display text-2xl font-bold tracking-[-0.02em] text-[#1F1714]">
               {tabMeta[activeTab].title}
             </h1>
-            <p className="text-xs text-[#5C504A]">{tabMeta[activeTab].subtitle}</p>
+            <p className="text-xs font-medium text-[#5C504A]">{tabMeta[activeTab].subtitle}</p>
           </div>
 
           {activeTab === 'agenda' && (

@@ -147,7 +147,7 @@ export function OrderDetailSheet({ order, onClose, onEdit }: OrderDetailSheetPro
               {/* Header */}
               <div className="px-5 sm:px-6 pb-3 pt-1 border-b border-[#1F1714]/[0.08] flex items-start justify-between gap-4 shrink-0">
                 <div className="min-w-0 space-y-0.5">
-                  <p className="text-xs tabular-nums flex flex-wrap items-center gap-1.5 text-[#887B73]">
+                  <p className="text-xs font-medium tabular-nums flex flex-wrap items-center gap-1.5 text-[#5C504A]">
                     <span>{order.source === 'link' ? 'Pelo link' : 'Manual'}</span>
                     <span aria-hidden="true">·</span>
                     <span
@@ -168,7 +168,7 @@ export function OrderDetailSheet({ order, onClose, onEdit }: OrderDetailSheetPro
                       type="button"
                       onClick={() => copyText(order.code, 'order-code', 'Código copiado.')}
                       aria-label={`Copiar código ${order.code}`}
-                      className="text-[#887B73] hover:text-[#1F1714] font-medium inline-flex items-center gap-1 transition-colors cursor-pointer"
+                      className="text-[#5C504A] hover:text-[#1F1714] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
                     >
                       <span>{order.code}</span>
                       {copiedId === 'order-code' ? (
@@ -178,10 +178,10 @@ export function OrderDetailSheet({ order, onClose, onEdit }: OrderDetailSheetPro
                       )}
                     </button>
                   </p>
-                  <Drawer.Title className="font-display text-2xl font-medium tracking-[-0.02em] text-[#1F1714] truncate leading-tight">
+                  <Drawer.Title className="font-display text-2xl font-bold tracking-[-0.02em] text-[#1F1714] truncate leading-tight">
                     {order.customerName}
                   </Drawer.Title>
-                  <Drawer.Description className="text-xs text-[#5C504A] tabular-nums">
+                  <Drawer.Description className="text-xs font-medium text-[#5C504A] tabular-nums">
                     {formatFriendlyDate(order.deliveryDate, todayIso)} às {order.time} ·{' '}
                     {order.fulfillment}
                   </Drawer.Description>
@@ -220,7 +220,7 @@ export function OrderDetailSheet({ order, onClose, onEdit }: OrderDetailSheetPro
                 {/* Kitchen Stepper */}
                 <section className="rounded-xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] p-3.5 space-y-2.5">
                   <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="font-semibold text-[#5C504A]">Etapa na cozinha</span>
+                    <span className="font-bold text-[#1F1714]">Etapa na cozinha</span>
                     {order.status === 'Cancelado' && (
                       <span className="font-semibold text-[#B91C1C]">Cancelado</span>
                     )}
@@ -233,7 +233,7 @@ export function OrderDetailSheet({ order, onClose, onEdit }: OrderDetailSheetPro
                           key={st}
                           type="button"
                           onClick={() => updateOrderStatus(order.id, st)}
-                          className={`flex-1 min-w-fit h-[36px] px-2.5 rounded-[10px] border text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer inline-flex items-center justify-center ${
+                          className={`flex-1 min-w-fit h-[36px] px-2.5 rounded-[10px] border text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer inline-flex items-center justify-center ${
                             active
                               ? 'bg-[#1F1714] text-[#FEFCF9] border-[#1F1714]'
                               : 'bg-[#FEFCF9] text-[#5C504A] border-[#1F1714]/[0.09] hover:border-[#1F1714]/30 hover:text-[#1F1714]'
@@ -249,7 +249,7 @@ export function OrderDetailSheet({ order, onClose, onEdit }: OrderDetailSheetPro
                 {/* Comanda Details */}
                 <section className="rounded-xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] divide-y divide-[#1F1714]/[0.07] text-xs">
                   <div className="px-3.5 py-2.5 flex items-baseline justify-between gap-3">
-                    <h3 className="font-display text-base font-medium text-[#1F1714]">
+                    <h3 className="font-display text-base font-bold text-[#1F1714]">
                       {order.productName}
                     </h3>
                     <span className="text-sm font-bold text-[#1F1714] tabular-nums shrink-0">
@@ -259,14 +259,14 @@ export function OrderDetailSheet({ order, onClose, onEdit }: OrderDetailSheetPro
 
                   <dl className="px-3.5 py-2.5 grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-2">
                     <div>
-                      <dt className="text-[#887B73]">Tamanho</dt>
+                      <dt className="font-medium text-[#5C504A]">Tamanho</dt>
                       <dd className="font-semibold text-[#1F1714] mt-0.5">
                         {order.sizeLabel}
                       </dd>
                     </div>
                     {order.batter && (
                       <div>
-                        <dt className="text-[#887B73]">Massa / Base</dt>
+                        <dt className="font-medium text-[#5C504A]">Massa / Base</dt>
                         <dd className="font-semibold text-[#1F1714] mt-0.5">
                           {order.batter}
                         </dd>
@@ -274,34 +274,34 @@ export function OrderDetailSheet({ order, onClose, onEdit }: OrderDetailSheetPro
                     )}
                     {order.filling && (
                       <div>
-                        <dt className="text-[#887B73]">Recheio / Acabamento</dt>
+                        <dt className="font-medium text-[#5C504A]">Recheio / Acabamento</dt>
                         <dd className="font-semibold text-[#1F1714] mt-0.5">
                           {order.filling}
                         </dd>
                       </div>
                     )}
                     <div>
-                      <dt className="text-[#887B73]">Contato</dt>
+                      <dt className="font-medium text-[#5C504A]">Contato</dt>
                       <dd className="font-semibold text-[#1F1714] mt-0.5 inline-flex items-center gap-1.5 tabular-nums">
-                        <Phone className="w-3.5 h-3.5 text-[#887B73]" />
+                        <Phone className="w-3.5 h-3.5 text-[#5C504A]" />
                         <span>{order.phone}</span>
                       </dd>
                     </div>
                   </dl>
 
                   {order.fulfillment === 'Entrega' && order.address && (
-                    <div className="px-3.5 py-2.5 flex items-start gap-2 text-[#5C504A]">
-                      <MapPin className="w-4 h-4 text-[#887B73] shrink-0 mt-0.5" />
+                    <div className="px-3.5 py-2.5 flex items-start gap-2 font-medium text-[#5C504A]">
+                      <MapPin className="w-4 h-4 text-[#5C504A] shrink-0 mt-0.5" />
                       <span>{order.address}</span>
                     </div>
                   )}
 
                   {order.notes && (
                     <div className="px-3.5 py-2.5 bg-[#F5F0E8]/45 space-y-0.5">
-                      <p className="text-[11px] font-semibold text-[#887B73]">
+                      <p className="text-xs font-semibold text-[#5C504A]">
                         Observações
                       </p>
-                      <p className="text-[#1F1714] leading-snug">{order.notes}</p>
+                      <p className="font-medium text-[#1F1714] leading-snug">{order.notes}</p>
                     </div>
                   )}
                 </section>
@@ -309,29 +309,29 @@ export function OrderDetailSheet({ order, onClose, onEdit }: OrderDetailSheetPro
                 {/* Pix & Animated Balance */}
                 <section className="rounded-xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] p-3.5 space-y-2.5">
                   <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="font-semibold text-[#5C504A]">Pix e pagamentos</span>
-                    <span className="text-[11px] text-[#887B73] tabular-nums">
+                    <span className="font-bold text-[#1F1714]">Pix e pagamentos</span>
+                    <span className="text-xs font-medium text-[#5C504A] tabular-nums">
                       Sinal {order.depositPercent}% ({formatBRL(balance.expectedDepositCents)})
                     </span>
                   </div>
 
                   <div className="grid grid-cols-3 gap-2 tabular-nums">
                     <div className="rounded-[10px] bg-[#FEFCF9] border border-[#1F1714]/[0.08] px-2.5 py-2">
-                      <p className="text-[11px] text-[#887B73]">Total</p>
+                      <p className="text-xs font-medium text-[#5C504A]">Total</p>
                       <CurrencyFlow
                         cents={balance.totalCents}
                         className="text-sm font-bold text-[#1F1714] block mt-0.5"
                       />
                     </div>
                     <div className="rounded-[10px] bg-[#E7F3EE]/55 border border-[#1E6B52]/15 px-2.5 py-2">
-                      <p className="text-[11px] text-[#1E6B52]">Conferido</p>
+                      <p className="text-xs font-semibold text-[#1E6B52]">Conferido</p>
                       <CurrencyFlow
                         cents={balance.confirmedCents}
                         className="text-sm font-bold text-[#1E6B52] block mt-0.5"
                       />
                     </div>
                     <div className="rounded-[10px] bg-[#FEFCF9] border border-[#1F1714]/[0.08] px-2.5 py-2">
-                      <p className="text-[11px] text-[#887B73]">Falta</p>
+                      <p className="text-xs font-medium text-[#5C504A]">Falta</p>
                       <CurrencyFlow
                         cents={balance.dueCents}
                         className="text-sm font-bold text-[#1F1714] block mt-0.5"
@@ -345,7 +345,7 @@ export function OrderDetailSheet({ order, onClose, onEdit }: OrderDetailSheetPro
                         <p className="font-bold text-[#B45309] tabular-nums">
                           Cliente avisou Pix de {formatBRL(balance.reportedCents)}
                         </p>
-                        <p className="text-[11px] text-[#92400E]">
+                        <p className="text-xs font-medium text-[#92400E]">
                           Confirme no banco para somar ao caixa.
                         </p>
                       </div>
@@ -463,10 +463,10 @@ export function OrderDetailSheet({ order, onClose, onEdit }: OrderDetailSheetPro
                 {/* WhatsApp Ready Templates */}
                 <section className="rounded-xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] p-4 space-y-3">
                   <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="font-semibold text-[#5C504A]">
+                    <span className="font-bold text-[#1F1714]">
                       Mensagens para WhatsApp
                     </span>
-                    <span className="text-[11px] text-[#887B73]">
+                    <span className="text-xs font-medium text-[#5C504A]">
                       Tom {profile.whatsappTone}
                     </span>
                   </div>

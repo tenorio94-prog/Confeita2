@@ -1,9 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  CLIENT_AVATAR_PALETTE,
   findOrderProductImage,
+  getClientAvatarTone,
+  getClientInitials,
   getKanbanAdvanceLabel,
   getNextKanbanStatus,
+  getStatusColorTokens,
   hasOpenBalance,
   KANBAN_COLUMNS,
 } from './agendaKanban';
@@ -130,3 +134,45 @@ test('hasOpenBalance and findOrderProductImage handle active orders and product 
   );
   assert.equal(findOrderProductImage({ productName: 'Bolo Especial' }, products), null);
 });
+
+test('getStatusColorTokens returns semantic surface tokens for every OrderStatus', () => {
+  const solicit = getStatusColorTokens('Solicitado');
+  assert.equal(solicit.columnBg, '#FDF6E7');
+  assert.equal(solicit.accentColor, '#B45309');
+  assert.equal(solicit.badgeBg, '#FEF0CE');
+  assert.equal(solicit.badgeText, '#92400E');
+
+  const conf = getStatusColorTokens('Confirmado');
+  assert.equal(conf.columnBg, '#EEF4FA');
+  assert.equal(conf.accentColor, '#2E5A88');
+
+  const prod = getStatusColorTokens('Em produção');
+  assert.equal(prod.columnBg, '#FDF1EC');
+  assert.equal(prod.accentColor, '#E24A24');
+
+  const ready = getStatusColorTokens('Pronto');
+  assert.equal(ready.columnBg, '#ECF6F1');
+  assert.equal(ready.accentColor, '#1E6B52');
+
+  const delivered = getStatusColorTokens('Entregue');
+  assert.equal(delivered.badgeBg, '#E7F3EE');
+  assert.equal(delivered.badgeText, '#1E6B52');
+
+  const canceled = getStatusColorTokens('Cancelado');
+  assert.equal(canceled.badgeBg, '#F3EFEA');
+  assert.equal(canceled.badgeText, '#887B73');
+});
+
+test('client avatar helpers produce deterministic editorial tones and clean initials', () => {
+  assert.equal(CLIENT_AVATAR_PALETTE.length, 5);
+  const t1 = getClientAvatarTone('Camila Ferreira');
+  const t2 = getClientAvatarTone('  camila ferreira ');
+  assert.deepEqual(t1, t2);
+  assert.ok(CLIENT_AVATAR_PALETTE.includes(t1));
+
+  assert.equal(getClientInitials('Camila Ferreira'), 'CF');
+  assert.equal(getClientInitials('Ana Maria Braga'), 'AB');
+  assert.equal(getClientInitials('Marina'), 'MA');
+  assert.equal(getClientInitials(''), 'CL');
+});
+

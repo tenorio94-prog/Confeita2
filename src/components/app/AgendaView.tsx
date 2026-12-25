@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import {
   Cake,
   CaretRight,
@@ -19,6 +19,7 @@ import {
   findOrderProductImage,
   getKanbanAdvanceLabel,
   getNextKanbanStatus,
+  getStatusColorTokens,
   hasOpenBalance,
   KANBAN_COLUMNS,
   type KanbanStageStatus,
@@ -182,7 +183,7 @@ export function AgendaView({
       {(pendingLinkOrders.length > 0 || pixToVerifyOrders.length > 0) && (
         <section
           aria-label="Aguardando sua confirmação"
-          className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] overflow-hidden"
+          className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] shadow-[0_2px_10px_-4px_rgba(31,23,20,0.08)] overflow-hidden"
         >
           <div className="px-4 py-3 border-b border-[#1F1714]/[0.08] flex items-center justify-between gap-2 bg-[#F5F0E8]/45">
             <div className="flex items-center gap-2 text-xs font-semibold text-[#1F1714]">
@@ -205,12 +206,12 @@ export function AgendaView({
                   onClick={() => onSelectOrder(order)}
                   className="text-left min-w-0 cursor-pointer space-y-0.5"
                 >
-                  <p className="text-xs text-[#887B73] tabular-nums">
-                    <span className="font-semibold text-[#C92A4F]">Novo pelo link</span>
+                  <p className="text-xs font-medium text-[#5C504A] tabular-nums">
+                    <span className="font-bold text-[#C92A4F]">Novo pelo link</span>
                     {' · '}
                     {formatFriendlyDate(order.deliveryDate, todayIso)} às {order.time}
                   </p>
-                  <p className="text-sm font-semibold text-[#1F1714] truncate">
+                  <p className="text-sm font-bold text-[#1F1714] truncate">
                     {order.customerName} — {order.productName}
                   </p>
                 </button>
@@ -237,12 +238,12 @@ export function AgendaView({
                     onClick={() => onSelectOrder(order)}
                     className="text-left min-w-0 cursor-pointer space-y-0.5"
                   >
-                    <p className="text-xs tabular-nums">
-                      <span className="font-semibold text-[#B45309]">Pix a conferir</span>
+                    <p className="text-xs font-medium tabular-nums">
+                      <span className="font-bold text-[#B45309]">Pix a conferir</span>
                       {' · '}
                       <span className="font-bold text-[#92400E]">{formatBRL(reported)}</span>
                     </p>
-                    <p className="text-sm font-semibold text-[#1F1714] truncate">
+                    <p className="text-sm font-bold text-[#1F1714] truncate">
                       {order.customerName} · {order.productName}
                     </p>
                   </button>
@@ -290,18 +291,18 @@ export function AgendaView({
                 key={iso}
                 type="button"
                 onClick={() => setSelectedDay(active ? null : iso)}
-                className={`shrink-0 min-w-[82px] sm:min-w-0 rounded-xl px-2.5 py-2.5 text-left border transition-colors cursor-pointer space-y-2 ${
+                className={`shrink-0 min-w-[82px] sm:min-w-0 rounded-xl px-2.5 py-2.5 text-left border transition-all cursor-pointer space-y-2 ${
                   active
-                    ? 'bg-[#1F1714] text-[#FEFCF9] border-[#1F1714]'
+                    ? 'bg-[#1F1714] text-[#FEFCF9] border-[#1F1714] shadow-[0_6px_16px_-6px_rgba(31,23,20,0.3)]'
                     : cap.closed
-                      ? 'bg-[#F5F0E8]/60 text-[#887B73] border-[#1F1714]/[0.06]'
-                      : 'bg-[#FFFFFF] text-[#1F1714] border-[#1F1714]/[0.09] hover:border-[#1F1714]/30'
+                      ? 'bg-[#EDE6DA]/70 text-[#887B73] border-[#1F1714]/[0.06]'
+                      : 'bg-[#FFFFFF] text-[#1F1714] border-[#1F1714]/[0.09] shadow-[0_2px_8px_-4px_rgba(31,23,20,0.07)] hover:border-[#1F1714]/30'
                 }`}
               >
                 <div className="flex items-baseline justify-between gap-1">
                   <span
-                    className={`text-[11px] font-medium ${
-                      active ? 'text-[#FEFCF9]/75' : isToday ? 'text-[#C92A4F] font-semibold' : 'text-[#887B73]'
+                    className={`text-xs font-semibold ${
+                      active ? 'text-[#FEFCF9]/80' : isToday ? 'text-[#C92A4F] font-bold' : 'text-[#5C504A]'
                     }`}
                   >
                     {isToday ? 'Hoje' : parts.weekday}
@@ -310,19 +311,19 @@ export function AgendaView({
                 </div>
 
                 {cap.closed ? (
-                  <p className="text-[10px] font-medium">Folga</p>
+                  <p className="text-xs font-medium">Folga</p>
                 ) : (
                   <div className="space-y-1">
-                    <div className="text-[11px] font-semibold tabular-nums flex items-center justify-between gap-1">
+                    <div className="text-xs font-bold tabular-nums flex items-center justify-between gap-1">
                       <span>
                         <CountFlow value={cap.booked} />/{cap.limit}
                       </span>
                       {cap.full && !active ? (
-                        <span className="text-[10px] text-[#B91C1C]">Lotado</span>
+                        <span className="text-[11px] font-bold text-[#C92A4F]">Lotado</span>
                       ) : pendingCount > 0 ? (
                         <span
                           data-testid={`day-pending-${iso}`}
-                          className={`text-[10px] font-semibold whitespace-nowrap ${
+                          className={`text-[11px] font-bold whitespace-nowrap ${
                             active ? 'text-[#F6C8D2]' : 'text-[#C92A4F]'
                           }`}
                         >
@@ -331,8 +332,8 @@ export function AgendaView({
                       ) : null}
                     </div>
                     <div
-                      className={`h-1 rounded-full overflow-hidden ${
-                        active ? 'bg-[#FEFCF9]/20' : 'bg-[#F5F0E8]'
+                      className={`h-1.5 rounded-full overflow-hidden ${
+                        active ? 'bg-[#FEFCF9]/20' : 'bg-[#F0E9DD]'
                       }`}
                     >
                       <div
@@ -340,9 +341,9 @@ export function AgendaView({
                         className={`h-full rounded-full transition-all duration-300 ${
                           active
                             ? 'bg-[#FEFCF9]'
-                            : cap.full
-                              ? 'bg-[#B91C1C]'
-                              : cap.nearlyFull
+                            : cap.full || pct > 90
+                              ? 'bg-[#C92A4F]'
+                              : pct > 65
                                 ? 'bg-[#B45309]'
                                 : 'bg-[#1E6B52]'
                         }`}
@@ -357,13 +358,13 @@ export function AgendaView({
       </section>
 
       {/* Controls Bar: View Switcher (Lista | Por etapa), Production, Search & Quick Filters */}
-      <div className="space-y-2.5">
+      <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.08] shadow-[0_2px_10px_-4px_rgba(31,23,20,0.08)] p-3 space-y-2.5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div className="flex flex-wrap items-center gap-2">
             <div
               role="tablist"
               aria-label="Modo de visualização da agenda"
-              className="inline-flex items-center p-1 rounded-[11px] bg-[#F5F0E8] border border-[#1F1714]/[0.08]"
+              className="inline-flex items-center p-1 rounded-[11px] bg-[#F6F1E9] border border-[#1F1714]/[0.08]"
             >
               <button
                 type="button"
@@ -372,7 +373,7 @@ export function AgendaView({
                 onClick={() => selectViewMode('list')}
                 className={`min-h-[32px] px-3 rounded-[8px] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
                   !productionMode && viewMode === 'list'
-                    ? 'bg-[#FFFFFF] text-[#1F1714] shadow-[0_1px_2px_rgba(31,23,20,0.08)]'
+                    ? 'bg-[#FFFFFF] text-[#1F1714] shadow-[0_1px_3px_rgba(31,23,20,0.1)]'
                     : 'text-[#5C504A] hover:text-[#1F1714]'
                 }`}
               >
@@ -386,7 +387,7 @@ export function AgendaView({
                 onClick={() => selectViewMode('kanban')}
                 className={`min-h-[32px] px-3 rounded-[8px] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
                   !productionMode && viewMode === 'kanban'
-                    ? 'bg-[#FFFFFF] text-[#1F1714] shadow-[0_1px_2px_rgba(31,23,20,0.08)]'
+                    ? 'bg-[#FFFFFF] text-[#1F1714] shadow-[0_1px_3px_rgba(31,23,20,0.1)]'
                     : 'text-[#5C504A] hover:text-[#1F1714]'
                 }`}
               >
@@ -401,7 +402,7 @@ export function AgendaView({
               className={`min-h-[40px] px-3.5 rounded-[10px] text-xs font-semibold border inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
                 productionMode
                   ? 'bg-[#C92A4F] text-[#FEFCF9] border-[#C92A4F]'
-                  : 'bg-[#FFFFFF] text-[#1F1714] border-[#1F1714]/[0.12] hover:border-[#1F1714]/35'
+                  : 'bg-[#FEFCF9] text-[#1F1714] border-[#1F1714]/[0.12] hover:border-[#1F1714]/35'
               }`}
             >
               <ListChecks className="w-4 h-4" aria-hidden="true" />
@@ -419,7 +420,7 @@ export function AgendaView({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar cliente ou bolo"
-              className="w-full min-h-[40px] pl-9 pr-3.5 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.1] text-xs text-[#1F1714] placeholder:text-[#887B73] focus:outline-none focus:border-[#1F1714]"
+              className="w-full min-h-[40px] pl-9 pr-3.5 rounded-[10px] bg-[#FEFCF9] border border-[#1F1714]/[0.1] text-xs text-[#1F1714] placeholder:text-[#887B73] focus:outline-none focus:border-[#1F1714]"
             />
           </div>
         </div>
@@ -447,7 +448,7 @@ export function AgendaView({
                 className={`min-h-[34px] px-3 rounded-[9px] text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
                   active
                     ? 'bg-[#1F1714] text-[#FEFCF9] border-[#1F1714]'
-                    : 'bg-[#FFFFFF] text-[#5C504A] border-[#1F1714]/[0.09] hover:border-[#1F1714]/30 hover:text-[#1F1714]'
+                    : 'bg-[#FEFCF9] text-[#5C504A] border-[#1F1714]/[0.09] hover:border-[#1F1714]/30 hover:text-[#1F1714]'
                 }`}
               >
                 {tab.label}
@@ -461,11 +462,11 @@ export function AgendaView({
       {productionMode ? (
         <section aria-label="Lista de produção da cozinha" className="space-y-4 pb-32">
           {productionGroups.length === 0 ? (
-            <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] p-10 text-center space-y-2">
-              <p className="font-display text-xl text-[#1F1714]">
+            <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] shadow-[0_2px_10px_-4px_rgba(31,23,20,0.08)] p-10 text-center space-y-2">
+              <p className="font-display text-xl font-bold text-[#1F1714]">
                 Nenhum doce na fila de produção
               </p>
-              <p className="text-sm text-[#5C504A]">
+              <p className="text-sm font-medium text-[#5C504A]">
                 Novas encomendas aparecem aqui, agrupadas por data. Pra começar, lance uma em “Novo pedido”.
               </p>
             </div>
@@ -473,10 +474,10 @@ export function AgendaView({
             productionGroups.map((group) => (
               <div
                 key={group.date}
-                className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] overflow-hidden"
+                className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] shadow-[0_2px_10px_-4px_rgba(31,23,20,0.08)] overflow-hidden"
               >
                 <div className="px-4 py-3 bg-[#F5F0E8]/60 border-b border-[#1F1714]/[0.08] flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <h3 className="font-display text-base font-medium text-[#1F1714]">
+                  <h3 className="font-display text-base font-bold text-[#1F1714]">
                     {formatFriendlyDate(group.date, todayIso)}
                   </h3>
                   <div className="flex items-center gap-2 tabular-nums text-[#5C504A]">
@@ -484,7 +485,7 @@ export function AgendaView({
                       {group.totalItems} {group.totalItems === 1 ? 'item' : 'itens'}
                     </span>
                     {group.allergyCount > 0 && (
-                      <span className="font-semibold text-[#B91C1C]">
+                      <span className="font-bold text-[#B91C1C]">
                         · {group.allergyCount} com alergia
                       </span>
                     )}
@@ -501,18 +502,18 @@ export function AgendaView({
                         className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                       >
                         <div className="space-y-1 min-w-0">
-                          <p className="text-xs text-[#887B73] tabular-nums">
+                          <p className="text-xs font-medium text-[#5C504A] tabular-nums">
                             <span className="font-bold text-[#1F1714]">{order.time}</span>
                             {' · '}
-                            {order.customerName}
+                            <span className="font-semibold text-[#1F1714]">{order.customerName}</span>
                             {' · '}
                             {order.fulfillment}
                           </p>
-                          <p className="font-display text-base font-medium text-[#1F1714]">
+                          <p className="font-display text-base font-semibold text-[#1F1714]">
                             {order.productName} · {order.sizeLabel}
                           </p>
                           {(order.batter || order.filling) && (
-                            <p className="text-xs text-[#5C504A]">
+                            <p className="text-xs font-medium text-[#5C504A]">
                               {[order.batter, order.filling].filter(Boolean).join(' · ')}
                             </p>
                           )}
@@ -560,7 +561,7 @@ export function AgendaView({
         </section>
       ) : viewMode === 'kanban' ? (
         <section aria-label="Quadro de encomendas por etapa" className="space-y-4 pb-32">
-          {/* Mobile Stage Selector Tabs (1 column at a time, zero horizontal page overflow) */}
+          {/* Mobile Stage Selector Tabs (1 column at a time, colored active stage pill) */}
           <div
             role="tablist"
             aria-label="Etapas de produção"
@@ -575,9 +576,18 @@ export function AgendaView({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setMobileStage(col.status)}
-                  className={`min-h-[40px] px-3 rounded-[10px] border text-xs font-semibold flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                  style={
                     active
-                      ? 'bg-[#1F1714] text-[#FEFCF9] border-[#1F1714]'
+                      ? {
+                          backgroundColor: col.badgeBg,
+                          color: col.badgeText,
+                          borderColor: col.accentColor,
+                        }
+                      : undefined
+                  }
+                  className={`min-h-[40px] px-3 rounded-[11px] border text-xs font-semibold flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                    active
+                      ? 'shadow-[0_2px_8px_-4px_rgba(31,23,20,0.12)]'
                       : 'bg-[#FFFFFF] text-[#5C504A] border-[#1F1714]/[0.09]'
                   }`}
                 >
@@ -590,9 +600,12 @@ export function AgendaView({
                     <span className="truncate">{col.label}</span>
                   </span>
                   <span
-                    className={`text-[11px] font-bold tabular-nums shrink-0 ${
-                      active ? 'text-[#FEFCF9]/80' : 'text-[#887B73]'
-                    }`}
+                    style={
+                      active
+                        ? { backgroundColor: col.accentColor, color: '#FEFCF9' }
+                        : { backgroundColor: col.badgeBg, color: col.badgeText }
+                    }
+                    className="text-xs font-bold px-2 py-0.5 rounded-full tabular-nums shrink-0 leading-none"
                   >
                     {col.orders.length}
                   </span>
@@ -609,8 +622,87 @@ export function AgendaView({
                 <div
                   key={col.status}
                   data-testid={`kanban-col-mobile-${col.status}`}
-                  className="rounded-2xl bg-[#F5F0E8]/60 border border-[#1F1714]/[0.08] p-3 space-y-2.5"
+                  style={{
+                    backgroundColor: col.columnBg,
+                    borderColor: col.columnBorder,
+                  }}
+                  className="rounded-[18px] border overflow-hidden"
                 >
+                  <div
+                    className="h-[3px] w-full"
+                    style={{ backgroundColor: col.accentColor }}
+                    aria-hidden="true"
+                  />
+                  <div className="p-3 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2 px-0.5">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span
+                          className="w-2 h-2 rounded-full shrink-0"
+                          style={{ backgroundColor: col.dotColor }}
+                          aria-hidden="true"
+                        />
+                        <h2 className="text-[13px] font-bold text-[#1F1714] truncate">
+                          {col.label}
+                        </h2>
+                      </div>
+                      <span
+                        style={{
+                          backgroundColor: col.badgeBg,
+                          color: col.badgeText,
+                        }}
+                        className="text-xs font-bold px-2.5 py-0.5 rounded-full tabular-nums shrink-0"
+                      >
+                        {col.orders.length}
+                      </span>
+                    </div>
+
+                    {col.orders.length === 0 ? (
+                      <div
+                        style={{ borderColor: col.columnBorder }}
+                        className="rounded-[14px] border border-dashed bg-[#FFFFFF]/65 px-3 py-6 text-center text-xs font-medium text-[#5C504A]"
+                      >
+                        {col.emptyHint}
+                      </div>
+                    ) : (
+                      <div className="space-y-2.5">
+                        <AnimatePresence initial={false} mode="popLayout">
+                          {col.orders.map((order) => (
+                            <KanbanOrderCard
+                              key={order.id}
+                              order={order}
+                              todayIso={todayIso}
+                              imageUrl={findOrderProductImage(order, products)}
+                              prefersReducedMotion={Boolean(prefersReducedMotion)}
+                              onOpen={() => onSelectOrder(order)}
+                              onAdvance={(next) => updateOrderStatus(order.id, next)}
+                            />
+                          ))}
+                        </AnimatePresence>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+          </div>
+
+          {/* Desktop 4-Column Tinted Board */}
+          <div className="hidden md:grid md:grid-cols-2 xl:grid-cols-4 gap-3.5 items-start">
+            {kanbanColumns.map((col) => (
+              <div
+                key={col.status}
+                data-testid={`kanban-col-${col.status}`}
+                style={{
+                  backgroundColor: col.columnBg,
+                  borderColor: col.columnBorder,
+                }}
+                className="rounded-[18px] border overflow-hidden min-w-0"
+              >
+                <div
+                  className="h-[3px] w-full"
+                  style={{ backgroundColor: col.accentColor }}
+                  aria-hidden="true"
+                />
+                <div className="p-3 space-y-2.5">
                   <div className="flex items-center justify-between gap-2 px-0.5">
                     <div className="flex items-center gap-2 min-w-0">
                       <span
@@ -618,17 +710,26 @@ export function AgendaView({
                         style={{ backgroundColor: col.dotColor }}
                         aria-hidden="true"
                       />
-                      <h2 className="text-xs font-semibold text-[#1F1714] truncate">
+                      <h2 className="text-[13px] font-bold text-[#1F1714] truncate">
                         {col.label}
                       </h2>
                     </div>
-                    <span className="text-[11px] font-bold text-[#5C504A] bg-[#FFFFFF] border border-[#1F1714]/[0.08] px-2 py-0.5 rounded-full tabular-nums">
+                    <span
+                      style={{
+                        backgroundColor: col.badgeBg,
+                        color: col.badgeText,
+                      }}
+                      className="text-xs font-bold px-2.5 py-0.5 rounded-full tabular-nums shrink-0"
+                    >
                       {col.orders.length}
                     </span>
                   </div>
 
                   {col.orders.length === 0 ? (
-                    <div className="rounded-xl border border-dashed border-[#1F1714]/[0.12] bg-[#FEFCF9]/75 px-3 py-6 text-center text-xs text-[#887B73]">
+                    <div
+                      style={{ borderColor: col.columnBorder }}
+                      className="rounded-[14px] border border-dashed bg-[#FFFFFF]/65 px-3 py-7 text-center text-xs font-medium text-[#5C504A] leading-relaxed"
+                    >
                       {col.emptyHint}
                     </div>
                   ) : (
@@ -649,60 +750,12 @@ export function AgendaView({
                     </div>
                   )}
                 </div>
-              ))}
-          </div>
-
-          {/* Desktop 4-Column Board */}
-          <div className="hidden md:grid md:grid-cols-2 xl:grid-cols-4 gap-3.5 items-start">
-            {kanbanColumns.map((col) => (
-              <div
-                key={col.status}
-                data-testid={`kanban-col-${col.status}`}
-                className="rounded-2xl bg-[#F5F0E8]/60 border border-[#1F1714]/[0.08] p-3 space-y-2.5 min-w-0"
-              >
-                <div className="flex items-center justify-between gap-2 px-0.5">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span
-                      className="w-2 h-2 rounded-full shrink-0"
-                      style={{ backgroundColor: col.dotColor }}
-                      aria-hidden="true"
-                    />
-                    <h2 className="text-xs font-semibold text-[#1F1714] truncate">
-                      {col.label}
-                    </h2>
-                  </div>
-                  <span className="text-[11px] font-bold text-[#5C504A] bg-[#FFFFFF] border border-[#1F1714]/[0.08] px-2 py-0.5 rounded-full tabular-nums shrink-0">
-                    {col.orders.length}
-                  </span>
-                </div>
-
-                {col.orders.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-[#1F1714]/[0.12] bg-[#FEFCF9]/75 px-3 py-7 text-center text-xs text-[#887B73] leading-relaxed">
-                    {col.emptyHint}
-                  </div>
-                ) : (
-                  <div className="space-y-2.5">
-                    <AnimatePresence initial={false} mode="popLayout">
-                      {col.orders.map((order) => (
-                        <KanbanOrderCard
-                          key={order.id}
-                          order={order}
-                          todayIso={todayIso}
-                          imageUrl={findOrderProductImage(order, products)}
-                          prefersReducedMotion={Boolean(prefersReducedMotion)}
-                          onOpen={() => onSelectOrder(order)}
-                          onAdvance={(next) => updateOrderStatus(order.id, next)}
-                        />
-                      ))}
-                    </AnimatePresence>
-                  </div>
-                )}
               </div>
             ))}
           </div>
 
           {deliveredInFilterCount > 0 && (
-            <p className="text-xs text-[#887B73] text-center tabular-nums">
+            <p className="text-xs font-medium text-[#5C504A] text-center tabular-nums">
               {deliveredInFilterCount}{' '}
               {deliveredInFilterCount === 1
                 ? 'encomenda já entregue neste filtro — consulte na aba Lista.'
@@ -713,12 +766,12 @@ export function AgendaView({
       ) : (
         <section aria-label="Lista de encomendas por dia" className="space-y-6 pb-32">
           {timelineGroups.length === 0 ? (
-            <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] p-10 text-center space-y-4">
+            <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] shadow-[0_2px_10px_-4px_rgba(31,23,20,0.08)] p-10 text-center space-y-4">
               <div className="space-y-1">
-                <p className="font-display text-xl text-[#1F1714]">
+                <p className="font-display text-xl font-bold text-[#1F1714]">
                   Nenhuma encomenda nesse filtro
                 </p>
-                <p className="text-sm text-[#5C504A]">
+                <p className="text-sm font-medium text-[#5C504A]">
                   Limpe o filtro de data ou lance uma nova comanda agora.
                 </p>
               </div>
@@ -736,20 +789,21 @@ export function AgendaView({
               <div key={group.date} className="space-y-2.5">
                 {/* Clean Day Divider Header */}
                 <div className="flex items-center gap-3">
-                  <h2 className="font-display text-base font-medium text-[#1F1714] whitespace-nowrap">
+                  <h2 className="font-display text-lg font-bold text-[#1F1714] whitespace-nowrap">
                     {group.label}
                   </h2>
-                  <span className="h-px flex-1 bg-[#1F1714]/[0.08]" aria-hidden="true" />
-                  <span className="text-[11px] font-semibold text-[#887B73] tabular-nums whitespace-nowrap">
+                  <span className="h-px flex-1 bg-[#1F1714]/[0.09]" aria-hidden="true" />
+                  <span className="text-xs font-semibold text-[#5C504A] tabular-nums whitespace-nowrap">
                     {group.orders.length}{' '}
                     {group.orders.length === 1 ? 'encomenda' : 'encomendas'}
                   </span>
                 </div>
 
-                {/* Amie-Style Left Time Rail + Light Porcelain Cards */}
+                {/* Amie-Style Left Time Rail + Crisp White Cards with Semantic Left Bar */}
                 <div className="space-y-2">
                   {group.orders.map((order) => {
                     const moneyTag = computeMoneyTag(order);
+                    const statusTokens = getStatusColorTokens(order.status);
                     const allergies = detectAllergyAlerts(order.notes);
                     const isDone =
                       order.status === 'Pronto' || order.status === 'Entregue';
@@ -761,13 +815,16 @@ export function AgendaView({
                       >
                         {/* Calm Time Rail */}
                         <div className="w-12 shrink-0 pt-3.5 text-right">
-                          <span className="text-xs font-semibold text-[#887B73] tabular-nums">
+                          <span className="text-xs font-semibold text-[#5C504A] tabular-nums">
                             {order.time}
                           </span>
                         </div>
 
-                        {/* Light Tactile Card */}
-                        <div className="flex-1 min-w-0 rounded-xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] hover:border-[#1F1714]/25 transition-colors p-3.5 sm:p-4 flex flex-col gap-2.5">
+                        {/* Layer 2 Pure White Card + 3.5px Semantic Left Accent */}
+                        <div
+                          style={{ borderLeftColor: statusTokens.accentColor }}
+                          className="flex-1 min-w-0 rounded-xl bg-[#FFFFFF] border border-[#1F1714]/[0.08] border-l-[3.5px] shadow-[0_2px_10px_-4px_rgba(31,23,20,0.08)] hover:border-[#1F1714]/20 hover:shadow-[0_6px_16px_-6px_rgba(31,23,20,0.12)] transition-all p-3.5 sm:p-4 flex flex-col gap-2.5"
+                        >
                           <div className="flex items-start gap-3">
                             {/* Amie-inspired quick check toggle */}
                             <button
@@ -798,33 +855,30 @@ export function AgendaView({
                               aria-label={`Abrir encomenda de ${order.customerName} — ${order.productName}`}
                               className="flex-1 min-w-0 text-left flex flex-col sm:flex-row sm:items-center justify-between gap-2 cursor-pointer group"
                             >
-                              <div className="min-w-0 space-y-0.5">
+                              <div className="min-w-0 space-y-1">
                                 <h3
-                                  className={`font-display text-base font-medium group-hover:text-[#C92A4F] transition-colors truncate ${
+                                  className={`font-display text-base font-semibold group-hover:text-[#C92A4F] transition-colors truncate ${
                                     isDone
                                       ? 'line-through text-[#887B73]'
                                       : 'text-[#1F1714]'
                                   }`}
                                 >
                                   {order.customerName}{' '}
-                                  <span className="font-sans text-xs font-normal text-[#5C504A]">
+                                  <span className="font-sans text-xs font-medium text-[#5C504A]">
                                     — {order.productName} · {order.sizeLabel}
                                   </span>
                                 </h3>
-                                <p className="text-xs text-[#887B73] tabular-nums flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                                  <span>{order.fulfillment}</span>
-                                  <span aria-hidden="true">·</span>
+                                <div className="text-xs font-medium text-[#5C504A] tabular-nums flex flex-wrap items-center gap-x-2 gap-y-1">
                                   <span
-                                    className={`font-semibold ${
-                                      order.status === 'Solicitado'
-                                        ? 'text-[#C92A4F]'
-                                        : isDone
-                                          ? 'text-[#1E6B52]'
-                                          : 'text-[#1F1714]'
-                                    }`}
+                                    style={{
+                                      backgroundColor: statusTokens.badgeBg,
+                                      color: statusTokens.badgeText,
+                                    }}
+                                    className="px-2.5 py-0.5 rounded-full text-xs font-semibold leading-tight"
                                   >
                                     {order.status}
                                   </span>
+                                  <span>{order.fulfillment}</span>
                                   <span aria-hidden="true">·</span>
                                   <span
                                     className={`font-semibold ${
@@ -834,12 +888,12 @@ export function AgendaView({
                                           ? 'text-[#B45309]'
                                           : moneyTag.kind === 'late'
                                             ? 'text-[#B91C1C]'
-                                            : 'text-[#887B73]'
+                                            : 'text-[#5C504A]'
                                     }`}
                                   >
                                     {moneyTag.label}
                                   </span>
-                                </p>
+                                </div>
                               </div>
 
                               <div className="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
@@ -894,11 +948,11 @@ function KanbanOrderCard({
   onAdvance,
 }: KanbanOrderCardProps) {
   const moneyTag = computeMoneyTag(order);
+  const statusTokens = getStatusColorTokens(order.status);
   const balance = getOrderBalance(order);
   const allergies = detectAllergyAlerts(order.notes);
   const nextStatus = getNextKanbanStatus(order.status);
   const advanceLabel = getKanbanAdvanceLabel(order.status);
-  const isReadyStage = order.status === 'Pronto';
 
   const financeStatusText =
     moneyTag.kind === 'paid'
@@ -924,14 +978,14 @@ function KanbanOrderCard({
           ? { duration: 0 }
           : { type: 'tween', duration: 0.2, ease: [0.16, 1, 0.3, 1] }
       }
-      className="rounded-xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] hover:border-[#1F1714]/25 transition-colors p-3 space-y-2.5 shadow-[0_1px_2px_rgba(31,23,20,0.03)]"
+      className="rounded-[14px] bg-[#FFFFFF] border border-[#1F1714]/[0.08] shadow-[0_4px_14px_-6px_rgba(31,23,20,0.12)] hover:border-[#1F1714]/20 hover:shadow-[0_8px_20px_-8px_rgba(31,23,20,0.16)] transition-all p-3 space-y-2.5"
     >
       {/* Top Row: Friendly Date & Time + Fulfillment */}
-      <div className="flex items-center justify-between gap-2 text-[11px] tabular-nums">
+      <div className="flex items-center justify-between gap-2 text-xs tabular-nums">
         <span className="font-semibold text-[#5C504A] truncate">
           {formatFriendlyDate(order.deliveryDate, todayIso)} · {order.time}
         </span>
-        <span className="text-[#887B73] shrink-0">{order.fulfillment}</span>
+        <span className="font-medium text-[#5C504A] shrink-0">{order.fulfillment}</span>
       </div>
 
       {/* Body: 44x44 Product Thumbnail + Customer Name + Product/Size */}
@@ -953,10 +1007,10 @@ function KanbanOrderCard({
         )}
 
         <div className="min-w-0 flex-1 space-y-0.5">
-          <h3 className="font-display text-[15px] font-medium text-[#1F1714] leading-snug truncate">
+          <h3 className="font-display text-[15px] font-semibold text-[#1F1714] leading-snug truncate">
             {order.customerName}
           </h3>
-          <p className="text-xs text-[#5C504A] leading-snug line-clamp-2">
+          <p className="text-xs font-medium text-[#5C504A] leading-snug line-clamp-2">
             {order.productName} · {order.sizeLabel}
           </p>
         </div>
@@ -964,7 +1018,7 @@ function KanbanOrderCard({
 
       {/* Allergy Pill */}
       {allergies.length > 0 && (
-        <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-[8px] bg-[#FEE2E2] text-[#B91C1C] text-[11px] font-semibold max-w-full">
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-[#FEE2E2] text-[#B91C1C] text-xs font-semibold max-w-full">
           <Warning className="w-3.5 h-3.5 shrink-0" weight="fill" aria-hidden="true" />
           <span className="truncate">Restrição: {allergies.join(', ')}</span>
         </div>
@@ -996,7 +1050,7 @@ function KanbanOrderCard({
             type="button"
             onClick={onOpen}
             aria-label={`Abrir encomenda de ${order.customerName} — ${order.productName}`}
-            className="min-h-[34px] px-2.5 rounded-[9px] bg-[#F5F0E8] hover:bg-[#EAE1D4] text-[#1F1714] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+            className="min-h-[34px] px-2.5 rounded-[9px] bg-[#F6F1E9] hover:bg-[#EAE1D4] text-[#1F1714] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
           >
             Abrir
           </button>
@@ -1005,11 +1059,14 @@ function KanbanOrderCard({
               type="button"
               onClick={() => onAdvance(nextStatus)}
               aria-label={`${advanceLabel} encomenda de ${order.customerName}`}
-              className={`min-h-[34px] px-2.5 rounded-[9px] text-xs font-semibold inline-flex items-center justify-center transition-colors cursor-pointer whitespace-nowrap ${
-                isReadyStage
-                  ? 'bg-[#E7F3EE] hover:bg-[#1E6B52] text-[#1E6B52] hover:text-[#FEFCF9]'
-                  : 'bg-[#1F1714] hover:bg-[#332722] text-[#FEFCF9]'
-              }`}
+              style={
+                {
+                  '--stage-badge-bg': statusTokens.badgeBg,
+                  '--stage-badge-text': statusTokens.badgeText,
+                  '--stage-hover-bg': statusTokens.buttonHoverBg,
+                } as CSSProperties
+              }
+              className="kanban-stage-btn min-h-[34px] px-2.5 rounded-[9px] text-xs font-semibold inline-flex items-center justify-center cursor-pointer whitespace-nowrap"
             >
               {advanceLabel}
             </button>
