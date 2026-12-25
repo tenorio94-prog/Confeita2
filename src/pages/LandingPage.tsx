@@ -79,19 +79,20 @@ export function LandingPage() {
             </AppLink>
           </nav>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <AppLink
               to="/entrar"
-              className="hidden sm:inline-flex text-sm font-semibold text-[#5C504A] hover:text-[#1F1714] transition-colors whitespace-nowrap"
+              className="inline-flex items-center min-h-[40px] px-2.5 sm:px-3 text-xs sm:text-sm font-semibold text-[#5C504A] hover:text-[#1F1714] rounded-full transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
             >
               Entrar
             </AppLink>
             <button
               type="button"
               onClick={() => goToSignup('gratis')}
-              className="min-h-[42px] px-5 py-2 rounded-full bg-[#C92A4F] hover:bg-[#AD2041] text-[#FEFCF9] text-xs sm:text-sm font-semibold shadow-[0_4px_14px_rgba(201,42,79,0.22)] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer whitespace-nowrap shrink-0"
+              className="min-h-[40px] sm:min-h-[42px] px-3.5 sm:px-5 py-2 rounded-full bg-[#C92A4F] hover:bg-[#AD2041] text-[#FEFCF9] text-xs sm:text-sm font-semibold shadow-[0_4px_14px_rgba(201,42,79,0.22)] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer whitespace-nowrap shrink-0"
             >
-              Criar meu link
+              <span className="sm:hidden">Criar conta</span>
+              <span className="hidden sm:inline">Criar meu link</span>
             </button>
           </div>
         </div>

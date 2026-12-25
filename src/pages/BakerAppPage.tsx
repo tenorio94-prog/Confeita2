@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import {
   ArrowUpRight,
   CalendarBlank,
+  CaretRight,
   Check,
   Copy,
   GearSix,
@@ -56,7 +57,6 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
     cloudSynced,
     cloudSeeded,
     seedExampleDataToCloud,
-    signInWithGoogle,
     showToast,
   } = useConfeitaStore();
   const { navigate } = useRouter();
@@ -317,13 +317,23 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
             </button>
           </div>
           {!cloudSynced && (
-            <button
-              type="button"
-              onClick={() => void signInWithGoogle()}
-              className="w-full text-center text-xs font-semibold text-[#C92A4F] hover:underline py-1 rounded-[10px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
+            <div
+              data-testid="sidebar-auth-actions"
+              className="flex items-center gap-1.5"
             >
-              Entrar com Google
-            </button>
+              <AppLink
+                to="/cadastro"
+                className="flex-1 min-h-[36px] px-2.5 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] active:scale-[0.98] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
+              >
+                Criar conta grátis
+              </AppLink>
+              <AppLink
+                to="/entrar"
+                className="shrink-0 min-h-[36px] px-3 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.12] hover:border-[#1F1714]/30 active:scale-[0.98] text-[#1F1714] text-xs font-semibold inline-flex items-center justify-center transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
+              >
+                Entrar
+              </AppLink>
+            </div>
           )}
         </div>
       </aside>
@@ -335,12 +345,12 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
           <div
             className={`${
               isWideKanban ? 'max-w-[1160px]' : 'max-w-4xl'
-            } mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4 transition-[max-width] duration-300 ease-out`}
+            } mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4 transition-[max-width] duration-300 ease-out`}
           >
             <div className="min-w-0 flex items-center gap-2 sm:gap-3">
               <AppLink
                 to="/"
-                className="lg:hidden font-display font-bold text-xl tracking-[-0.03em] text-[#1F1714] shrink-0"
+                className="lg:hidden font-display font-bold text-xl tracking-[-0.03em] text-[#1F1714] shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 rounded-[10px]"
               >
                 confeita<span className="text-[#C92A4F]">.</span>
               </AppLink>
@@ -350,29 +360,50 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
                 </h1>
               </div>
               {isDemo && !cloudSynced && (
-                <span className="text-xs font-semibold text-[#5C504A] truncate">
-                  <span className="sm:hidden">· Demo</span>
-                  <span className="hidden sm:inline">· Demonstração</span>
+                <span className="hidden sm:inline text-xs font-semibold text-[#5C504A] truncate">
+                  · Demonstração
                 </span>
               )}
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={handleCopyStorefrontLink}
+                aria-label="Copiar link da vitrine"
+                title="Copiar link da vitrine"
+                data-testid="mobile-header-copy-link"
+                className="lg:hidden min-w-[38px] min-h-[38px] rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.12] hover:border-[#1F1714]/35 active:scale-[0.98] text-[#1F1714] inline-flex items-center justify-center cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
+              >
+                {copiedStorefrontLink ? (
+                  <Check
+                    className="w-4 h-4 text-[#1E6B52]"
+                    weight="bold"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <Copy
+                    className="w-4 h-4 text-[#5C504A]"
+                    aria-hidden="true"
+                  />
+                )}
+              </button>
+
               <button
                 type="button"
                 onClick={() => navigate(`/p/${profile.slug}`)}
-                className="min-h-[38px] px-3 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.12] hover:border-[#1F1714]/35 active:scale-[0.98] text-xs font-semibold text-[#1F1714] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
+                className="min-h-[38px] px-2.5 sm:px-3 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.12] hover:border-[#1F1714]/35 active:scale-[0.98] text-xs font-semibold text-[#1F1714] inline-flex items-center gap-1 sm:gap-1.5 cursor-pointer whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
               >
                 <span>Vitrine</span>
-                <ArrowUpRight className="w-3.5 h-3.5 text-[#887B73]" weight="bold" />
+                <ArrowUpRight className="w-3.5 h-3.5 text-[#887B73]" weight="bold" aria-hidden="true" />
               </button>
 
               <button
                 type="button"
                 onClick={() => openNewOrder()}
-                className="lg:hidden min-h-[38px] px-3 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] active:scale-[0.98] text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
+                className="lg:hidden min-h-[38px] px-2.5 sm:px-3 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] active:scale-[0.98] text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
               >
-                <Plus className="w-3.5 h-3.5" weight="bold" />
+                <Plus className="w-3.5 h-3.5" weight="bold" aria-hidden="true" />
                 <span>Pedido</span>
               </button>
             </div>
@@ -423,6 +454,67 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
           )}
 
           <InstallPwaBanner />
+
+          {!cloudSynced && (
+            <div
+              data-testid="mobile-auth-banner"
+              className="lg:hidden rounded-[14px] bg-[#1F1714] text-[#FEFCF9] px-3.5 py-3 flex flex-wrap min-[388px]:flex-nowrap items-center justify-between gap-2.5 sm:gap-3"
+            >
+              <div className="min-w-[140px] flex-1 space-y-0.5">
+                <p className="text-xs font-bold leading-snug text-[#FEFCF9]">
+                  {isDemo ? 'Modo demonstração' : 'Salve seu ateliê na nuvem'}
+                </p>
+                <p className="text-xs font-medium leading-snug text-[#D7CCC4]">
+                  {isDemo
+                    ? 'Crie sua conta grátis para salvar seu ateliê'
+                    : 'Entre para não perder suas encomendas'}
+                </p>
+              </div>
+              <div className="shrink-0 flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => navigate('/entrar')}
+                  className="bg-[#FFFFFF]/12 hover:bg-[#FFFFFF]/20 active:scale-[0.98] text-[#FEFCF9] rounded-[10px] min-h-[36px] px-2.5 text-xs font-semibold inline-flex items-center justify-center transition-all cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 focus-visible:ring-offset-[#1F1714]"
+                >
+                  Entrar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate('/cadastro')}
+                  className="bg-[#C92A4F] hover:bg-[#AD2041] active:scale-[0.98] text-[#FEFCF9] rounded-[10px] min-h-[36px] px-3 text-xs font-semibold inline-flex items-center justify-center transition-all cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FEFCF9] focus-visible:ring-offset-1 focus-visible:ring-offset-[#1F1714]"
+                >
+                  Criar conta
+                </button>
+              </div>
+            </div>
+          )}
+
+          {activeTab !== 'agenda' && proactivePendingCount > 0 && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('agenda')}
+              data-testid="mobile-pending-alert"
+              className="lg:hidden w-full text-left rounded-[14px] bg-[#FEF3C7]/75 hover:bg-[#FEF3C7] active:scale-[0.98] border border-[#B45309]/20 px-3.5 py-2.5 flex items-center justify-between gap-2 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
+            >
+              <span className="text-xs font-bold text-[#92400E] flex items-center gap-1.5 min-w-0 tabular-nums">
+                <WarningCircle
+                  className="w-4 h-4 text-[#B45309] shrink-0"
+                  weight="fill"
+                  aria-hidden="true"
+                />
+                <span className="truncate">
+                  {proactivePendingCount}{' '}
+                  {proactivePendingCount === 1
+                    ? 'pendência na agenda'
+                    : 'pendências na agenda'}
+                </span>
+              </span>
+              <span className="text-xs font-semibold text-[#B45309] inline-flex items-center gap-1 shrink-0 whitespace-nowrap">
+                <span>Ver agora</span>
+                <CaretRight className="w-3.5 h-3.5" weight="bold" aria-hidden="true" />
+              </span>
+            </button>
+          )}
 
           <div className="lg:hidden space-y-0.5">
             <h1 className="font-display text-2xl font-bold tracking-[-0.02em] text-[#1F1714]">
