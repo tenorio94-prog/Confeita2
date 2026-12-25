@@ -49,6 +49,10 @@ export interface AppOrder {
   notes: string;
   payments: OrderPayment[];
   createdAt: string;
+  /** Populated only by the baker after accepting an order (never on Solicitado/Cancelado). */
+  authorizedPixKey?: string;
+  authorizedPixRecipient?: string;
+  authorizedPixPayload?: string;
 }
 
 export interface ProductOption {
@@ -70,6 +74,8 @@ export interface StoreProduct {
   fillings: string[];
 }
 
+export type DeliveryFeeMode = 'none' | 'fixed' | 'consult';
+
 export interface AtelierProfile {
   atelierName: string;
   slug: string;
@@ -85,9 +91,21 @@ export interface AtelierProfile {
   dailyLimit: number;
   closedWeekdays: number[]; // 0=Dom .. 6=Sab
   blockedDates: string[]; // YYYY-MM-DD
+  deliveryFeeMode?: DeliveryFeeMode;
+  deliveryFeeCents?: number;
   whatsappTone: MessageTone;
   plan: 'gratis' | 'mensal' | 'anual';
   isAuthenticated: boolean;
+}
+
+export function getOrderDeliveryFeeCents(
+  profile: Pick<AtelierProfile, 'deliveryFeeMode' | 'deliveryFeeCents'>,
+  fulfillment: 'Entrega' | 'Retirada'
+): number {
+  if (fulfillment !== 'Entrega') return 0;
+  if (profile.deliveryFeeMode !== 'fixed') return 0;
+  const cents = profile.deliveryFeeCents ?? 0;
+  return Number.isFinite(cents) && cents > 0 ? Math.round(cents) : 0;
 }
 
 export interface MoneyTag {

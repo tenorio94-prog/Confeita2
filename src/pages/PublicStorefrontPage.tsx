@@ -63,16 +63,24 @@ export function PublicStorefrontPage({ slug }: { slug?: string }) {
         bio: remoteStore.storefront.bio,
         instagram: remoteStore.storefront.instagram,
         whatsapp: remoteStore.storefront.whatsapp,
-        pixKey: remoteStore.storefront.pixKey,
-        pixRecipient: remoteStore.storefront.pixRecipient,
+        // Never expose baker Pix credentials on the public storefront
+        pixKey: '',
+        pixRecipient: '',
         paletteId: remoteStore.storefront.paletteId,
         depositPercent: remoteStore.storefront.depositPercent,
         minLeadHours: remoteStore.storefront.minLeadHours,
         dailyLimit: remoteStore.storefront.dailyLimit,
         closedWeekdays: remoteStore.storefront.closedWeekdays,
         blockedDates: remoteStore.storefront.blockedDates,
+        deliveryFeeMode: remoteStore.storefront.deliveryFeeMode ?? 'consult',
+        deliveryFeeCents: remoteStore.storefront.deliveryFeeCents ?? 0,
       }
-    : localProfile;
+    : {
+        ...localProfile,
+        // Keep public storefront payload free of Pix keys even in local demo preview
+        pixKey: '',
+        pixRecipient: '',
+      };
 
   const products = remoteStore ? remoteStore.products : localProducts;
 
@@ -197,7 +205,7 @@ export function PublicStorefrontPage({ slug }: { slug?: string }) {
                 </div>
                 <div className="text-left sm:text-right text-[#FEFCF9]/72">
                   <p>Antecedência: {profile.minLeadHours}h</p>
-                  <p>Sinal de {profile.depositPercent}% no Pix</p>
+                  <p>Sinal de {profile.depositPercent}% via Pix após confirmação</p>
                 </div>
               </div>
 
@@ -250,10 +258,10 @@ export function PublicStorefrontPage({ slug }: { slug?: string }) {
             {visibleProducts.map((prod) => (
               <article
                 key={prod.id}
-                className="group rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] hover:border-[#1F1714]/25 overflow-hidden transition-colors flex flex-col justify-between"
+                className="group rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] hover:border-[#1F1714]/25 confeita-card-surface overflow-hidden transition-all flex flex-col justify-between"
               >
                 <div>
-                  <div className="aspect-[4/3] bg-[#F5F0E8] overflow-hidden">
+                  <div className="aspect-[4/3] bg-[#F5F0E8] overflow-hidden border-b border-[#1F1714]/[0.06]">
                     <ResilientImage
                       src={prod.image}
                       alt={prod.alt}
@@ -263,11 +271,11 @@ export function PublicStorefrontPage({ slug }: { slug?: string }) {
                   </div>
 
                   <div className="p-5 space-y-2">
-                    <p className="text-[11px] font-medium text-[#887B73]">
+                    <p className="text-xs font-medium text-[#887B73]">
                       {prod.category}
                     </p>
                     <div className="flex items-baseline justify-between gap-3">
-                      <h3 className="font-display text-xl font-medium tracking-[-0.015em] text-[#1F1714]">
+                      <h3 className="font-display text-xl font-semibold tracking-[-0.015em] text-[#1F1714]">
                         {prod.name}
                       </h3>
                       <span className="text-sm font-bold text-[#1F1714] tabular-nums whitespace-nowrap shrink-0">
@@ -284,7 +292,7 @@ export function PublicStorefrontPage({ slug }: { slug?: string }) {
                   <button
                     type="button"
                     onClick={() => setSelectedProduct(prod)}
-                    className="w-full min-h-[46px] px-4 rounded-[10px] store-accent-btn text-[#FEFCF9] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-opacity hover:opacity-95 cursor-pointer"
+                    className="w-full min-h-[46px] px-4 rounded-[10px] store-accent-btn text-[#FEFCF9] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all hover:opacity-95 active:scale-[0.985] cursor-pointer"
                   >
                     <span>Personalizar e pedir</span>
                     <ArrowRight className="w-4 h-4" weight="bold" />
@@ -297,7 +305,7 @@ export function PublicStorefrontPage({ slug }: { slug?: string }) {
       </main>
 
       {/* Quiet Storefront Footer */}
-      <footer className="py-8 border-t border-[#1F1714]/[0.08] mt-10">
+      <footer className="py-10 pb-14 sm:py-9 border-t border-[#1F1714]/[0.08] mt-12">
         <div className="max-w-5xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#887B73]">
           <span>
             Vitrine de <strong className="text-[#1F1714]">{profile.atelierName}</strong>

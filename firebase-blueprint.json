@@ -2,7 +2,7 @@
   "entities": {
     "UserAccount": {
       "title": "UserAccount",
-      "description": "Private baker account preferences and storefront pointer isolated by UID.",
+      "description": "Private baker account preferences, Pix credentials, and storefront pointer isolated by UID.",
       "type": "object",
       "properties": {
         "ownerId": {
@@ -22,6 +22,18 @@
           "minLength": 2,
           "maxLength": 64,
           "pattern": "^[a-z0-9\\-]+$"
+        },
+        "pixKey": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Private baker Pix key stored strictly under users/{uid}, never published on storefronts/{slug}."
+        },
+        "pixRecipient": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80,
+          "description": "Private baker Pix recipient name stored strictly under users/{uid}."
         },
         "whatsappTone": {
           "type": "string",
@@ -61,7 +73,7 @@
     },
     "Storefront": {
       "title": "Storefront",
-      "description": "Public bakery storefront configuration, palette, oven capacity rules, and business Pix key.",
+      "description": "Public bakery storefront configuration, palette, delivery policy, and oven capacity rules (strictly excludes Pix keys).",
       "type": "object",
       "properties": {
         "ownerId": {
@@ -96,16 +108,6 @@
           "minLength": 0,
           "maxLength": 30
         },
-        "pixKey": {
-          "type": "string",
-          "minLength": 0,
-          "maxLength": 120
-        },
-        "pixRecipient": {
-          "type": "string",
-          "minLength": 0,
-          "maxLength": 80
-        },
         "paletteId": {
           "type": "string",
           "enum": ["morango", "pistache", "cacau", "maracuja"]
@@ -129,6 +131,14 @@
           "type": "array",
           "description": "Specific YYYY-MM-DD dates blocked by baker (max 60)."
         },
+        "deliveryFeeMode": {
+          "type": "string",
+          "enum": ["none", "fixed", "consult"]
+        },
+        "deliveryFeeCents": {
+          "type": "integer",
+          "description": "Optional fixed delivery fee in cents (0..500000)."
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time"
@@ -145,8 +155,6 @@
         "bio",
         "instagram",
         "whatsapp",
-        "pixKey",
-        "pixRecipient",
         "paletteId",
         "depositPercent",
         "minLeadHours",
@@ -189,7 +197,7 @@
         "image": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 300
+          "maxLength": 200000
         },
         "alt": {
           "type": "string",
@@ -238,7 +246,7 @@
     },
     "Order": {
       "title": "Order",
-      "description": "Private customer order with PII isolated to storefront owner and originating customer UID.",
+      "description": "Private customer order with PII isolated to storefront owner and originating customer UID. Pix credentials are attached by the baker only after order confirmation.",
       "type": "object",
       "properties": {
         "ownerId": {
@@ -345,6 +353,21 @@
         "reportedPaidCents": {
           "type": "integer"
         },
+        "authorizedPixKey": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "authorizedPixRecipient": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "authorizedPixPayload": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 600
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time"
@@ -385,11 +408,11 @@
   "firestore": {
     "/users/{userId}": {
       "schema": { "$ref": "#/entities/UserAccount" },
-      "description": "Private baker account preferences and storefront slug mapping."
+      "description": "Private baker account preferences, Pix credentials, and storefront slug mapping."
     },
     "/storefronts/{slug}": {
       "schema": { "$ref": "#/entities/Storefront" },
-      "description": "Public bakery storefront configuration keyed by URL slug."
+      "description": "Public bakery storefront configuration keyed by URL slug (never contains Pix keys)."
     },
     "/storefronts/{slug}/products/{productId}": {
       "schema": { "$ref": "#/entities/Product" },
@@ -397,7 +420,7 @@
     },
     "/storefronts/{slug}/orders/{orderId}": {
       "schema": { "$ref": "#/entities/Order" },
-      "description": "Orders belonging to a bakery storefront with strict PII isolation."
+      "description": "Orders belonging to a bakery storefront with strict PII and Pix isolation."
     }
   }
 }

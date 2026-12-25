@@ -1,9 +1,12 @@
-import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
   ArrowSquareOut as ExternalLink,
+  Calculator,
   Camera,
+  CaretDown,
   Check,
   Copy,
+  CopySimple,
   Eye,
   EyeSlash as EyeOff,
   InstagramLogo,
@@ -24,6 +27,11 @@ import {
   estimateDataUrlBytes,
   formatFileSizeKb,
 } from '../../utils/imageCompress';
+import {
+  calculateSuggestedPrice,
+  parseBrlToCents,
+  type PricingMultiplier,
+} from '../../utils/pricingHelper';
 import { useRouter } from '../../utils/router';
 import { ResilientImage } from '../ResilientImage';
 
@@ -76,6 +84,22 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
   const [pFillingsText, setPFillingsText] = useState('Ninho com morangos, Brigadeiro belga');
   const photoInputRef = useRef<HTMLInputElement | null>(null);
 
+  // Optional collapsed pricing & profit mini-calculator state
+  const [calcOpen, setCalcOpen] = useState(false);
+  const [calcIngredients, setCalcIngredients] = useState('');
+  const [calcPackaging, setCalcPackaging] = useState('');
+  const [calcMultiplier, setCalcMultiplier] = useState<PricingMultiplier>(2.5);
+
+  const calcResult = useMemo(
+    () =>
+      calculateSuggestedPrice({
+        ingredientsCents: parseBrlToCents(calcIngredients),
+        packagingCents: parseBrlToCents(calcPackaging),
+        multiplier: calcMultiplier,
+      }),
+    [calcIngredients, calcPackaging, calcMultiplier]
+  );
+
   const storefrontPath = `/p/${profile.slug}`;
   const brandDomain = resolveBrandDomain();
   const fullStoreUrl = `${getPublicAppOrigin()}${storefrontPath}`;
@@ -92,6 +116,13 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
     window.setTimeout(() => setCopiedLink(false), 1800);
   }
 
+  function resetPricingCalc() {
+    setCalcOpen(false);
+    setCalcIngredients('');
+    setCalcPackaging('');
+    setCalcMultiplier(2.5);
+  }
+
   function openNewProduct() {
     setEditingId(null);
     setPName('');
@@ -104,6 +135,7 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
     setPSizesText('1,5 kg (15 fatias), 2 kg (20 fatias)');
     setPBattersText('Baunilha amanteigada, Chocolate 50%');
     setPFillingsText('Ninho com morangos, Brigadeiro belga');
+    resetPricingCalc();
     setEditorOpen(true);
   }
 
@@ -121,6 +153,25 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
     setPSizesText(prod.sizes.map((s) => s.label).join(', '));
     setPBattersText(prod.batters.join(', '));
     setPFillingsText(prod.fillings.join(', '));
+    resetPricingCalc();
+    setEditorOpen(true);
+  }
+
+  function openDuplicateProduct(prod: StoreProduct) {
+    setEditingId(null);
+    setPName(`${prod.name} (cópia)`);
+    setPCategory(prod.category);
+    setPSubtitle(prod.subtitle);
+    setPPriceReais((prod.basePriceCents / 100).toFixed(2).replace('.', ','));
+    setPImage(prod.image);
+    setPPhotoBytes(
+      prod.image.startsWith('data:image/') ? estimateDataUrlBytes(prod.image) : null
+    );
+    setPhotoError('');
+    setPSizesText(prod.sizes.map((s) => s.label).join(', '));
+    setPBattersText(prod.batters.join(', '));
+    setPFillingsText(prod.fillings.join(', '));
+    resetPricingCalc();
     setEditorOpen(true);
   }
 
@@ -387,7 +438,7 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
           {products.map((prod) => (
             <article
               key={prod.id}
-              className={`rounded-3xl bg-[#FFFDF9] border border-[#1F1714]/[0.09] p-4 flex gap-4 transition-opacity ${
+              className={`rounded-3xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] confeita-card-surface p-4 flex gap-4 transition-opacity ${
                 prod.active ? 'opacity-100' : 'opacity-65'
               }`}
             >
@@ -403,20 +454,20 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
               <div className="flex-1 min-w-0 flex flex-col justify-between gap-2.5">
                 <div className="space-y-1">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-medium text-[#8C7E75]">
+                    <span className="text-xs font-medium text-[#887B73]">
                       {prod.category}
                     </span>
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
                         prod.active
                           ? 'bg-[#E7F3EE] text-[#1E6B52]'
-                          : 'bg-[#F3EDE4] text-[#61554E]'
+                          : 'bg-[#F3EDE4] text-[#5C504A]'
                       }`}
                     >
                       {prod.active ? 'Na vitrine' : 'Pausado'}
                     </span>
                   </div>
-                  <h4 className="font-display text-base font-medium text-[#1F1714] leading-snug">
+                  <h4 className="font-display text-base font-semibold text-[#1F1714] leading-snug">
                     {prod.name}
                   </h4>
                   <p className="text-sm font-bold text-[#1F1714] tabular-nums">
@@ -428,15 +479,24 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
                   <button
                     type="button"
                     onClick={() => openEditProduct(prod)}
-                    className="min-h-[36px] px-3 rounded-full bg-[#F3EDE4] hover:bg-[#1F1714] text-[#1F1714] hover:text-[#FFFDF9] text-xs font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
+                    className="min-h-[36px] px-3 rounded-full bg-[#F3EDE4] hover:bg-[#1F1714] text-[#1F1714] hover:text-[#FFFDF9] text-xs font-semibold inline-flex items-center gap-1 transition-all active:scale-[0.985] cursor-pointer"
                   >
                     <Pencil className="w-3.5 h-3.5" />
                     <span>Editar</span>
                   </button>
                   <button
                     type="button"
+                    onClick={() => openDuplicateProduct(prod)}
+                    data-testid={`duplicate-product-${prod.id}`}
+                    className="min-h-[36px] px-3 rounded-full bg-[#FAF7F2] border border-[#1F1714]/[0.1] text-[#5C504A] hover:text-[#1F1714] hover:border-[#1F1714]/30 text-xs font-semibold inline-flex items-center gap-1 transition-all active:scale-[0.985] cursor-pointer"
+                  >
+                    <CopySimple className="w-3.5 h-3.5" />
+                    <span>Duplicar</span>
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => toggleProductActive(prod.id)}
-                    className="min-h-[36px] px-3 rounded-full bg-[#FAF7F2] border border-[#1F1714]/[0.1] text-[#61554E] hover:text-[#1F1714] text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                    className="min-h-[36px] px-3 rounded-full bg-[#FAF7F2] border border-[#1F1714]/[0.1] text-[#5C504A] hover:text-[#1F1714] text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
                   >
                     {prod.active ? (
                       <>
@@ -454,7 +514,7 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
                     type="button"
                     onClick={() => deleteProduct(prod.id)}
                     aria-label={`Remover ${prod.name}`}
-                    className="min-h-[36px] px-2.5 rounded-full text-[#8C7E75] hover:bg-[#FEE2E2] hover:text-[#B91C1C] transition-colors cursor-pointer"
+                    className="min-h-[36px] px-2.5 rounded-full text-[#887B73] hover:bg-[#FEE2E2] hover:text-[#B91C1C] transition-colors cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -550,9 +610,133 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
                       type="text"
                       value={pPriceReais}
                       onChange={(e) => setPPriceReais(e.target.value)}
+                      data-testid="product-price-input"
                       className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-sm font-semibold tabular-nums text-[#1F1714]"
                     />
                   </div>
+                </div>
+
+                {/* Optional Collapsed-by-Default Cost & Profit Mini-Calculator */}
+                <div className="rounded-2xl bg-[#FAF7F2] border border-[#1F1714]/[0.1] overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => setCalcOpen((prev) => !prev)}
+                    aria-expanded={calcOpen}
+                    data-testid="pricing-calc-toggle"
+                    className="w-full min-h-[42px] px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs font-semibold text-[#1F1714] hover:bg-[#F3EDE4]/70 transition-colors cursor-pointer"
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <Calculator className="w-4 h-4 text-[#C92A4F]" weight="duotone" aria-hidden="true" />
+                      <span>Calcular preço e lucro</span>
+                    </span>
+                    <CaretDown
+                      className={`w-3.5 h-3.5 text-[#5C504A] transition-transform ${
+                        calcOpen ? 'rotate-180' : ''
+                      }`}
+                      weight="bold"
+                      aria-hidden="true"
+                    />
+                  </button>
+
+                  {calcOpen && (
+                    <div
+                      data-testid="pricing-calc-panel"
+                      className="px-3.5 pb-3.5 pt-2 border-t border-[#1F1714]/[0.08] space-y-3"
+                    >
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <div className="space-y-1">
+                          <label
+                            htmlFor="calc-ingredients-input"
+                            className="text-xs font-medium text-[#5C504A]"
+                          >
+                            Ingredientes (R$)
+                          </label>
+                          <input
+                            id="calc-ingredients-input"
+                            data-testid="calc-ingredients-input"
+                            type="text"
+                            inputMode="decimal"
+                            value={calcIngredients}
+                            onChange={(e) => setCalcIngredients(e.target.value)}
+                            placeholder="Ex: 42,00"
+                            className="w-full min-h-[38px] px-3 rounded-xl bg-[#FFFFFF] border border-[#1F1714]/[0.12] text-xs font-semibold tabular-nums text-[#1F1714]"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <label
+                            htmlFor="calc-packaging-input"
+                            className="text-xs font-medium text-[#5C504A]"
+                          >
+                            Embalagem / topo (R$)
+                          </label>
+                          <input
+                            id="calc-packaging-input"
+                            data-testid="calc-packaging-input"
+                            type="text"
+                            inputMode="decimal"
+                            value={calcPackaging}
+                            onChange={(e) => setCalcPackaging(e.target.value)}
+                            placeholder="Ex: 11,00"
+                            className="w-full min-h-[38px] px-3 rounded-xl bg-[#FFFFFF] border border-[#1F1714]/[0.12] text-xs font-semibold tabular-nums text-[#1F1714]"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="space-y-1">
+                        <span className="text-xs font-medium text-[#5C504A]">
+                          Margem sugerida (multiplicador)
+                        </span>
+                        <div className="grid grid-cols-3 gap-1.5">
+                          {([2, 2.5, 3] as const).map((mult) => (
+                            <button
+                              key={mult}
+                              type="button"
+                              onClick={() => setCalcMultiplier(mult)}
+                              className={`min-h-[36px] rounded-xl text-xs font-semibold tabular-nums transition-colors cursor-pointer ${
+                                calcMultiplier === mult
+                                  ? 'bg-[#1F1714] text-[#FEFCF9]'
+                                  : 'bg-[#FFFFFF] border border-[#1F1714]/[0.1] text-[#5C504A] hover:text-[#1F1714]'
+                              }`}
+                            >
+                              {mult}x {mult === 2.5 ? '· Padrão' : ''}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {calcResult.suggestedPriceCents > 0 ? (
+                        <div className="rounded-xl bg-[#E7F3EE]/65 border border-[#1E6B52]/20 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                          <div className="space-y-0.5 tabular-nums">
+                            <p className="text-xs font-bold text-[#1E6B52]">
+                              Sugerido: {formatBRL(calcResult.suggestedPriceCents)}
+                            </p>
+                            <p className="text-xs font-medium text-[#1F1714]/80">
+                              Lucro líquido: <strong>{formatBRL(calcResult.netProfitCents)}</strong> ({calcResult.marginPercent}%)
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            data-testid="pricing-calc-apply-btn"
+                            onClick={() => {
+                              setPPriceReais(
+                                (calcResult.suggestedPriceCents / 100).toFixed(2).replace('.', ',')
+                              );
+                              showToast(
+                                `Preço preenchido com ${formatBRL(calcResult.suggestedPriceCents)}.`
+                              );
+                            }}
+                            className="min-h-[36px] px-3.5 rounded-[10px] bg-[#1E6B52] hover:bg-[#16523F] text-[#FEFCF9] text-xs font-semibold whitespace-nowrap cursor-pointer shrink-0 transition-all active:scale-[0.985]"
+                          >
+                            Usar este preço
+                          </button>
+                        </div>
+                      ) : (
+                        <p className="text-xs text-[#887B73]">
+                          Coloca o custo aproximado dos ingredientes e da caixa pra ver o preço sugerido arredondado de R$ 5 em R$ 5.
+                        </p>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 <div className="space-y-1.5">

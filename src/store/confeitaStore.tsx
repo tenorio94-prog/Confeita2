@@ -42,16 +42,19 @@ import {
   saveStorefrontPatchToFirestore,
   saveUserPrefsToFirestore,
   seedStarterDocsToFirestore,
+  syncRestoredBackupToFirestore,
   updateOrderInFirestore,
   upsertProductToFirestore,
   type FirestoreOrderDoc,
   type FirestoreProductDoc,
 } from '../services/firestoreSync';
 import { mapFirebaseAuthError } from '../utils/authValidation';
+import type { ParsedConfeitaBackup } from '../utils/backupCodec';
 import { slugifyAtelier } from '../utils/confeita';
 import {
   addDaysIso,
   formatIsoDateLocal,
+  getOrderBalance,
   type AppOrder,
   type AtelierProfile,
   type OrderPayment,
@@ -59,6 +62,7 @@ import {
   type StoreProduct,
 } from '../utils/appEngine';
 import type { ClientExtraMetadata, ClientNotesMap } from '../utils/clientMetadata';
+import { buildPixCopyPasteCode } from '../utils/pixPayload';
 
 const STORAGE_KEY = 'confeita_v2_state_v1';
 const PUBLIC_ORDER_TARGETS_KEY = 'confeita_public_order_targets_v1';
@@ -129,6 +133,45 @@ export interface UndoToast {
 
 function getTodayIso(): string {
   return formatIsoDateLocal(new Date());
+}
+
+function withAuthorizedPixForOrder(order: AppOrder, profile: AtelierProfile): AppOrder {
+  const isAccepted = order.status !== 'Solicitado' && order.status !== 'Cancelado';
+  if (!isAccepted) {
+    return {
+      ...order,
+      authorizedPixKey: undefined,
+      authorizedPixRecipient: undefined,
+      authorizedPixPayload: undefined,
+    };
+  }
+  const pixKey = profile.pixKey?.trim() ?? '';
+  if (!pixKey) return order;
+  const recipient = profile.pixRecipient?.trim() || profile.atelierName;
+  const balance = getOrderBalance(order);
+  const neededDeposit = Math.max(0, balance.expectedDepositCents - balance.confirmedCents);
+  const amountToPay =
+    balance.dueCents > 0
+      ? neededDeposit > 0
+        ? Math.min(neededDeposit, balance.dueCents)
+        : balance.dueCents
+      : 0;
+  const payload =
+    amountToPay > 0
+      ? buildPixCopyPasteCode({
+          pixKey,
+          merchantName: recipient,
+          merchantCity: 'BRASIL',
+          amountCents: amountToPay,
+          txid: order.code,
+        })
+      : '';
+  return {
+    ...order,
+    authorizedPixKey: pixKey,
+    authorizedPixRecipient: recipient,
+    authorizedPixPayload: payload || undefined,
+  };
 }
 
 function buildInitialState(): PersistedState {
@@ -312,28 +355,32 @@ function buildInitialState(): PersistedState {
   const todayWeekday = new Date().getDay();
   const defaultClosedWeekday = todayWeekday === 1 ? 0 : 1;
 
+  const defaultProfile: AtelierProfile = {
+    atelierName: 'Doceria da Marina',
+    slug: 'doceria-da-marina',
+    bio: 'Bolos de festa, tortas autorais e brigadeiros feitos no dia em São Paulo. Pedidos sob encomenda com 48h de antecedência.',
+    instagram: '@doceriadamarina',
+    whatsapp: '(11) 98765-4321',
+    email: 'marina@doceriadamarina.com.br',
+    pixKey: 'pix@doceriadamarina.com.br',
+    pixRecipient: 'Marina Vasconcelos',
+    paletteId: 'morango',
+    depositPercent: 50,
+    minLeadHours: 48,
+    dailyLimit: 4,
+    closedWeekdays: [defaultClosedWeekday],
+    blockedDates: [],
+    deliveryFeeMode: 'consult',
+    deliveryFeeCents: 0,
+    whatsappTone: 'carinhoso',
+    plan: 'gratis',
+    isAuthenticated: false,
+  };
+
   return {
-    profile: {
-      atelierName: 'Doceria da Marina',
-      slug: 'doceria-da-marina',
-      bio: 'Bolos de festa, tortas autorais e brigadeiros feitos no dia em São Paulo. Pedidos sob encomenda com 48h de antecedência.',
-      instagram: '@doceriadamarina',
-      whatsapp: '(11) 98765-4321',
-      email: 'marina@doceriadamarina.com.br',
-      pixKey: 'pix@doceriadamarina.com.br',
-      pixRecipient: 'Marina Vasconcelos',
-      paletteId: 'morango',
-      depositPercent: 50,
-      minLeadHours: 48,
-      dailyLimit: 4,
-      closedWeekdays: [defaultClosedWeekday],
-      blockedDates: [],
-      whatsappTone: 'carinhoso',
-      plan: 'gratis',
-      isAuthenticated: false,
-    },
+    profile: defaultProfile,
     products,
-    orders,
+    orders: orders.map((ord) => withAuthorizedPixForOrder(ord, defaultProfile)),
     nextOrderNum: 1055,
   };
 }
@@ -417,6 +464,7 @@ export interface ConfeitaStoreContextValue {
   toggleProductActive: (productId: string) => void;
   deleteProduct: (productId: string) => void;
   updateClientNotes: (clientKey: string, patch: ClientExtraMetadata) => void;
+  restoreBackup: (parsed: ParsedConfeitaBackup) => void;
   resetDemoData: () => void;
 }
 
@@ -522,14 +570,16 @@ export function ConfeitaStoreProvider({ children }: { children: ReactNode }) {
             instagram: storefront.instagram,
             whatsapp: storefront.whatsapp,
             email: account.email,
-            pixKey: storefront.pixKey,
-            pixRecipient: storefront.pixRecipient,
+            pixKey: account.pixKey ?? storefront.pixKey ?? '',
+            pixRecipient: account.pixRecipient ?? storefront.pixRecipient ?? storefront.atelierName,
             paletteId: storefront.paletteId,
             depositPercent: storefront.depositPercent,
             minLeadHours: storefront.minLeadHours,
             dailyLimit: storefront.dailyLimit,
             closedWeekdays: storefront.closedWeekdays,
             blockedDates: storefront.blockedDates,
+            deliveryFeeMode: storefront.deliveryFeeMode ?? 'consult',
+            deliveryFeeCents: storefront.deliveryFeeCents ?? 0,
             whatsappTone: account.whatsappTone,
             plan: account.plan,
             isAuthenticated: true,
@@ -716,8 +766,15 @@ export function ConfeitaStoreProvider({ children }: { children: ReactNode }) {
           }
           profileDebounceRef.current = window.setTimeout(() => {
             void saveStorefrontPatchToFirestore(cloudSlug, nextProfile);
-            if (patch.whatsappTone !== undefined || patch.plan !== undefined) {
+            if (
+              patch.whatsappTone !== undefined ||
+              patch.plan !== undefined ||
+              patch.pixKey !== undefined ||
+              patch.pixRecipient !== undefined
+            ) {
               void saveUserPrefsToFirestore(firebaseUser.uid, {
+                pixKey: nextProfile.pixKey,
+                pixRecipient: nextProfile.pixRecipient,
                 whatsappTone: nextProfile.whatsappTone,
                 plan: nextProfile.plan,
               });
@@ -794,13 +851,14 @@ export function ConfeitaStoreProvider({ children }: { children: ReactNode }) {
             ]
           : [];
       const { initialPaidCents: _omit, ...rest } = draft;
-      const created: AppOrder = {
+      const baseCreated: AppOrder = {
         ...rest,
         id: sanitizeSafeId(`ord-${num}-${Date.now()}`),
         code,
         payments,
         createdAt: new Date().toISOString(),
       };
+      const created = withAuthorizedPixForOrder(baseCreated, stateRef.current.profile);
 
       setState((prev) => ({
         ...prev,
@@ -857,7 +915,7 @@ export function ConfeitaStoreProvider({ children }: { children: ReactNode }) {
         ...prev,
         orders: prev.orders.map((o) => {
           if (o.id === orderId) {
-            updated = { ...o, ...patch };
+            updated = withAuthorizedPixForOrder({ ...o, ...patch }, prev.profile);
             return updated;
           }
           return o;
@@ -887,7 +945,7 @@ export function ConfeitaStoreProvider({ children }: { children: ReactNode }) {
           if (o.id === orderId) {
             prevStatus = o.status;
             orderCode = o.code;
-            updatedOrder = { ...o, status };
+            updatedOrder = withAuthorizedPixForOrder({ ...o, status }, prev.profile);
             return updatedOrder;
           }
           return o;
@@ -1145,6 +1203,46 @@ export function ConfeitaStoreProvider({ children }: { children: ReactNode }) {
     [showToast]
   );
 
+  const restoreBackup = useCallback(
+    (parsed: ParsedConfeitaBackup) => {
+      const nextSlug = isCloudActive && cloudSlug ? cloudSlug : parsed.profile.slug;
+      const hydratedProfile: AtelierProfile = {
+        ...parsed.profile,
+        slug: nextSlug,
+        isAuthenticated: isCloudActive ? true : stateRef.current.profile.isAuthenticated,
+      };
+      const hydratedOrders = parsed.orders.map((ord) =>
+        withAuthorizedPixForOrder(ord, hydratedProfile)
+      );
+
+      setState({
+        profile: hydratedProfile,
+        products: parsed.products,
+        orders: hydratedOrders,
+        nextOrderNum: parsed.nextOrderNum,
+      });
+
+      setClientNotesByKey(parsed.clientNotesByKey);
+      persistClientNotes(parsed.clientNotesByKey);
+
+      if (isCloudActive && firebaseUser && cloudSlug) {
+        void syncRestoredBackupToFirestore({
+          uid: firebaseUser.uid,
+          slug: cloudSlug,
+          profile: hydratedProfile,
+          products: parsed.products,
+          orders: hydratedOrders,
+          nextOrderNum: parsed.nextOrderNum,
+        });
+      }
+
+      showToast(
+        `Backup restaurado: ${parsed.summary.productsCount} doces e ${parsed.summary.ordersCount} encomendas.`
+      );
+    },
+    [isCloudActive, firebaseUser, cloudSlug, showToast]
+  );
+
   const resetDemoData = useCallback(() => {
     if (isCloudActive) {
       showToast('Sua conta está salva na nuvem. Clique em Sair da conta para voltar à demonstração.');
@@ -1187,6 +1285,7 @@ export function ConfeitaStoreProvider({ children }: { children: ReactNode }) {
       toggleProductActive,
       deleteProduct,
       updateClientNotes,
+      restoreBackup,
       resetDemoData,
     }),
     [
@@ -1220,6 +1319,7 @@ export function ConfeitaStoreProvider({ children }: { children: ReactNode }) {
       toggleProductActive,
       deleteProduct,
       updateClientNotes,
+      restoreBackup,
       resetDemoData,
     ]
   );

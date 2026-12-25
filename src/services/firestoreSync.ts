@@ -1,6 +1,7 @@
 import {
   collection,
   deleteDoc,
+  deleteField,
   doc,
   getDoc,
   getDocs,
@@ -17,6 +18,7 @@ import { db, handleFirestoreError, OperationType } from '../firebase';
 import {
   type AppOrder,
   type AtelierProfile,
+  type DeliveryFeeMode,
   type OrderPayment,
   type StoreProduct,
 } from '../utils/appEngine';
@@ -46,6 +48,8 @@ export interface FirestoreUserAccountDoc {
   ownerId: string;
   email: string;
   slug: string;
+  pixKey?: string;
+  pixRecipient?: string;
   whatsappTone: 'carinhoso' | 'direto';
   plan: 'gratis' | 'mensal' | 'anual';
   nextOrderNum: number;
@@ -54,6 +58,10 @@ export interface FirestoreUserAccountDoc {
   updatedAt?: Timestamp;
 }
 
+/**
+ * Public storefront document. Strictly excludes Pix keys and recipients so
+ * public `/p/[slug]` queries never expose private payment credentials.
+ */
 export interface FirestoreStorefrontDoc {
   ownerId: string;
   slug: string;
@@ -61,14 +69,17 @@ export interface FirestoreStorefrontDoc {
   bio: string;
   instagram: string;
   whatsapp: string;
-  pixKey: string;
-  pixRecipient: string;
   paletteId: AtelierProfile['paletteId'];
   depositPercent: AtelierProfile['depositPercent'];
   minLeadHours: AtelierProfile['minLeadHours'];
   dailyLimit: number;
   closedWeekdays: number[];
   blockedDates: string[];
+  deliveryFeeMode?: DeliveryFeeMode;
+  deliveryFeeCents?: number;
+  /** Legacy fields read-only during migration; never written on new/updated storefronts. */
+  pixKey?: string;
+  pixRecipient?: string;
   createdAt?: Timestamp;
   updatedAt?: Timestamp;
 }
@@ -112,6 +123,9 @@ export interface FirestoreOrderDoc {
   notes: string;
   confirmedPaidCents: number;
   reportedPaidCents: number;
+  authorizedPixKey?: string;
+  authorizedPixRecipient?: string;
+  authorizedPixPayload?: string;
   createdAt?: Timestamp;
   updatedAt?: Timestamp;
 }
@@ -141,6 +155,7 @@ export function mapFirestoreOrderToAppOrder(
       note: 'Avisado pela cliente',
     });
   }
+  const isAccepted = data.status !== 'Solicitado' && data.status !== 'Cancelado';
   return {
     id,
     code: data.code,
@@ -163,6 +178,9 @@ export function mapFirestoreOrderToAppOrder(
     notes: data.notes,
     payments,
     createdAt: createdIso,
+    authorizedPixKey: isAccepted ? data.authorizedPixKey || undefined : undefined,
+    authorizedPixRecipient: isAccepted ? data.authorizedPixRecipient || undefined : undefined,
+    authorizedPixPayload: isAccepted ? data.authorizedPixPayload || undefined : undefined,
   };
 }
 
@@ -206,7 +224,7 @@ export function buildSanitizedProductPayload(
     category: clip(product.category, 60, 'Bolos de festa'),
     subtitle: clip(product.subtitle, 260, ''),
     basePriceCents: Math.max(100, Math.min(5000000, Math.round(product.basePriceCents || 10000))),
-    image: clip(product.image, 300, '/src/assets/images/fresh_cake_morango_ninho_1797800793635.jpg'),
+    image: clip(product.image, 200000, '/src/assets/images/fresh_cake_morango_ninho_1797800793635.jpg'),
     alt: clip(product.alt, 220, product.name),
     active: Boolean(product.active),
     sizes: safeSizes,
@@ -255,6 +273,8 @@ export function buildSanitizedOrderPayload(
     : new Date().toISOString().slice(0, 10);
   const validTime = /^[0-9]{2}:[0-9]{2}$/.test(order.time) ? order.time : '15:00';
 
+  const isAccepted = order.status !== 'Solicitado' && order.status !== 'Cancelado';
+
   const payload: Record<string, unknown> = {
     ownerId,
     customerUid,
@@ -281,6 +301,9 @@ export function buildSanitizedOrderPayload(
     notes: clip(order.notes, 500, ''),
     confirmedPaidCents,
     reportedPaidCents,
+    authorizedPixKey: isAccepted ? clip(order.authorizedPixKey, 120, '') : '',
+    authorizedPixRecipient: isAccepted ? clip(order.authorizedPixRecipient, 80, '') : '',
+    authorizedPixPayload: isAccepted ? clip(order.authorizedPixPayload, 600, '') : '',
     updatedAt: serverTimestamp(),
   };
 
@@ -320,7 +343,7 @@ export async function ensureBakerAccountAndStorefront(params: {
         handleFirestoreError(err, OperationType.GET, sfPath);
       }
 
-      // Recreate storefront doc if missing
+      // Recreate storefront doc if missing (never writes Pix keys to public storefront)
       const rebuiltName = preferredAtelierName?.trim()
         ? clip(preferredAtelierName, 80, 'Minha Confeitaria')
         : clip(
@@ -335,14 +358,14 @@ export async function ensureBakerAccountAndStorefront(params: {
         bio: clip(defaultProfile.bio, 400),
         instagram: clip(defaultProfile.instagram, 60),
         whatsapp: clip(defaultProfile.whatsapp, 30),
-        pixKey: clip(email, 120),
-        pixRecipient: clip(displayName || defaultProfile.pixRecipient, 80),
         paletteId: defaultProfile.paletteId,
         depositPercent: defaultProfile.depositPercent,
         minLeadHours: defaultProfile.minLeadHours,
         dailyLimit: defaultProfile.dailyLimit,
         closedWeekdays: defaultProfile.closedWeekdays.slice(0, 7),
         blockedDates: [],
+        deliveryFeeMode: defaultProfile.deliveryFeeMode ?? 'consult',
+        deliveryFeeCents: defaultProfile.deliveryFeeCents ?? 0,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       };
@@ -353,7 +376,7 @@ export async function ensureBakerAccountAndStorefront(params: {
       };
     }
 
-    // First-time sign-in: bootstrap private account + public storefront cleanly
+    // First-time sign-in: bootstrap private account (with Pix) + public storefront (without Pix)
     const firstName = displayName?.trim().split(/\s+/)[0] || 'Minha';
     const initialName = preferredAtelierName?.trim()
       ? clip(preferredAtelierName, 80, 'Minha Confeitaria')
@@ -368,6 +391,8 @@ export async function ensureBakerAccountAndStorefront(params: {
       ownerId: uid,
       email: clip(email, 120, 'confeiteira@confeita.app'),
       slug,
+      pixKey: clip(email, 120),
+      pixRecipient: clip(displayName || initialName, 80),
       whatsappTone: defaultProfile.whatsappTone,
       plan: chosenPlan,
       nextOrderNum: 1055,
@@ -383,14 +408,14 @@ export async function ensureBakerAccountAndStorefront(params: {
       bio: clip(defaultProfile.bio, 400),
       instagram: clip(`@${slug.replace(/-/g, '')}`, 60),
       whatsapp: clip(defaultProfile.whatsapp, 30),
-      pixKey: clip(email, 120),
-      pixRecipient: clip(displayName || initialName, 80),
       paletteId: defaultProfile.paletteId,
       depositPercent: defaultProfile.depositPercent,
       minLeadHours: defaultProfile.minLeadHours,
       dailyLimit: defaultProfile.dailyLimit,
       closedWeekdays: defaultProfile.closedWeekdays.slice(0, 7),
       blockedDates: [],
+      deliveryFeeMode: defaultProfile.deliveryFeeMode ?? 'consult',
+      deliveryFeeCents: defaultProfile.deliveryFeeCents ?? 0,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     };
@@ -414,20 +439,27 @@ export async function saveStorefrontPatchToFirestore(
   profile: AtelierProfile
 ): Promise<void> {
   const path = `storefronts/${slug}`;
+  const mode: DeliveryFeeMode =
+    profile.deliveryFeeMode === 'none' || profile.deliveryFeeMode === 'fixed'
+      ? profile.deliveryFeeMode
+      : 'consult';
+  const feeCents = Math.max(0, Math.min(500000, Math.round(profile.deliveryFeeCents ?? 0)));
   try {
     await updateDoc(doc(db, 'storefronts', slug), {
       atelierName: clip(profile.atelierName, 80, 'Minha Confeitaria'),
       bio: clip(profile.bio, 400, ''),
       instagram: clip(profile.instagram, 60, ''),
       whatsapp: clip(profile.whatsapp, 30, ''),
-      pixKey: clip(profile.pixKey, 120, ''),
-      pixRecipient: clip(profile.pixRecipient, 80, ''),
       paletteId: profile.paletteId,
       depositPercent: profile.depositPercent,
       minLeadHours: profile.minLeadHours,
       dailyLimit: Math.max(1, Math.min(30, Math.round(profile.dailyLimit))),
       closedWeekdays: profile.closedWeekdays.slice(0, 7),
       blockedDates: profile.blockedDates.slice(0, 60),
+      deliveryFeeMode: mode,
+      deliveryFeeCents: feeCents,
+      pixKey: deleteField(),
+      pixRecipient: deleteField(),
       updatedAt: serverTimestamp(),
     });
   } catch (error) {
@@ -437,12 +469,24 @@ export async function saveStorefrontPatchToFirestore(
 
 export async function saveUserPrefsToFirestore(
   uid: string,
-  patch: Partial<Pick<FirestoreUserAccountDoc, 'whatsappTone' | 'plan' | 'nextOrderNum' | 'seeded'>>
+  patch: Partial<
+    Pick<
+      FirestoreUserAccountDoc,
+      'pixKey' | 'pixRecipient' | 'whatsappTone' | 'plan' | 'nextOrderNum' | 'seeded'
+    >
+  >
 ): Promise<void> {
   const path = `users/${uid}`;
+  const sanitizedPatch: Record<string, unknown> = { ...patch };
+  if (patch.pixKey !== undefined) {
+    sanitizedPatch.pixKey = clip(patch.pixKey, 120, '');
+  }
+  if (patch.pixRecipient !== undefined) {
+    sanitizedPatch.pixRecipient = clip(patch.pixRecipient, 80, '');
+  }
   try {
     await updateDoc(doc(db, 'users', uid), {
-      ...patch,
+      ...sanitizedPatch,
       updatedAt: serverTimestamp(),
     });
   } catch (error) {
@@ -541,6 +585,9 @@ export async function createPublicOrderInFirestore(
         source: 'link',
         status: 'Solicitado',
         payments: [],
+        authorizedPixKey: undefined,
+        authorizedPixRecipient: undefined,
+        authorizedPixPayload: undefined,
       },
       true
     );
@@ -605,6 +652,48 @@ export async function seedStarterDocsToFirestore(params: {
   }
 }
 
+export async function syncRestoredBackupToFirestore(params: {
+  uid: string;
+  slug: string;
+  profile: AtelierProfile;
+  products: StoreProduct[];
+  orders: AppOrder[];
+  nextOrderNum: number;
+}): Promise<void> {
+  const { uid, slug, profile, products, orders, nextOrderNum } = params;
+  const path = `storefronts/${slug}`;
+  try {
+    await saveStorefrontPatchToFirestore(slug, profile);
+    await saveUserPrefsToFirestore(uid, {
+      pixKey: profile.pixKey,
+      pixRecipient: profile.pixRecipient,
+      whatsappTone: profile.whatsappTone,
+      plan: profile.plan,
+      nextOrderNum,
+      seeded: true,
+    });
+
+    const batch = writeBatch(db);
+    for (const prod of products.slice(0, 40)) {
+      const safeId = sanitizeSafeId(prod.id);
+      batch.set(
+        doc(db, 'storefronts', slug, 'products', safeId),
+        buildSanitizedProductPayload(uid, prod, true)
+      );
+    }
+    for (const ord of orders.slice(0, 80)) {
+      const safeId = sanitizeSafeId(ord.id);
+      batch.set(
+        doc(db, 'storefronts', slug, 'orders', safeId),
+        buildSanitizedOrderPayload(uid, uid, ord, true)
+      );
+    }
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
 export async function fetchPublicStorefrontFromFirestore(slug: string): Promise<{
   storefront: FirestoreStorefrontDoc;
   products: StoreProduct[];
@@ -614,7 +703,26 @@ export async function fetchPublicStorefrontFromFirestore(slug: string): Promise<
   try {
     const sfSnap = await getDoc(doc(db, 'storefronts', slug));
     if (!sfSnap.exists()) return null;
-    const storefront = sfSnap.data() as FirestoreStorefrontDoc;
+    const raw = sfSnap.data() as FirestoreStorefrontDoc;
+    // Strip any legacy Pix fields defensively at the service boundary too
+    const storefront: FirestoreStorefrontDoc = {
+      ownerId: raw.ownerId,
+      slug: raw.slug,
+      atelierName: raw.atelierName,
+      bio: raw.bio,
+      instagram: raw.instagram,
+      whatsapp: raw.whatsapp,
+      paletteId: raw.paletteId,
+      depositPercent: raw.depositPercent,
+      minLeadHours: raw.minLeadHours,
+      dailyLimit: raw.dailyLimit,
+      closedWeekdays: raw.closedWeekdays,
+      blockedDates: raw.blockedDates,
+      deliveryFeeMode: raw.deliveryFeeMode ?? 'consult',
+      deliveryFeeCents: raw.deliveryFeeCents ?? 0,
+      createdAt: raw.createdAt,
+      updatedAt: raw.updatedAt,
+    };
 
     const prodPath = `storefronts/${slug}/products`;
     try {

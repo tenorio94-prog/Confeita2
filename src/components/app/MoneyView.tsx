@@ -72,7 +72,7 @@ export function MoneyView({ onSelectOrder }: MoneyViewProps) {
           className={`rounded-2xl border p-4 space-y-1 ${
             summary.reportedPendingCents > 0
               ? 'bg-[#FDF6E7] border-[#B45309]/22'
-              : 'bg-[#FFFFFF] border-[#1F1714]/[0.08] shadow-[0_2px_10px_-4px_rgba(31,23,20,0.08)]'
+              : 'bg-[#FFFFFF] border-[#1F1714]/[0.08] confeita-card-surface'
           }`}
         >
           <p className="text-xs font-semibold text-[#B45309]">Pix a conferir</p>
@@ -91,7 +91,7 @@ export function MoneyView({ onSelectOrder }: MoneyViewProps) {
         </div>
 
         {/* Pure White Balance Due Card */}
-        <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.08] shadow-[0_2px_10px_-4px_rgba(31,23,20,0.08)] p-4 space-y-1">
+        <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.08] confeita-card-surface p-4 space-y-1">
           <p className="text-xs font-semibold text-[#5C504A]">Falta receber</p>
           <p className="font-display text-2xl font-bold text-[#1F1714]">
             <CurrencyFlow cents={summary.dueCents} />
@@ -101,7 +101,7 @@ export function MoneyView({ onSelectOrder }: MoneyViewProps) {
       </section>
 
       {/* Progress Strip */}
-      <section className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.08] shadow-[0_2px_10px_-4px_rgba(31,23,20,0.08)] p-4 space-y-2.5">
+      <section className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.08] confeita-card-surface p-4 space-y-2.5">
         <div className="flex items-center justify-between gap-2 text-xs tabular-nums">
           <span className="font-semibold text-[#1F1714]">
             Recebimento da agenda
@@ -144,7 +144,7 @@ export function MoneyView({ onSelectOrder }: MoneyViewProps) {
       </div>
 
       {/* Hairline Ledger List */}
-      <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.08] shadow-[0_2px_10px_-4px_rgba(31,23,20,0.08)] divide-y divide-[#1F1714]/[0.07] overflow-hidden">
+      <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.08] confeita-card-surface divide-y divide-[#1F1714]/[0.07] overflow-hidden">
         {ledgerOrders.map((order) => {
           const bal = getOrderBalance(order);
           const tag = computeMoneyTag(order);
@@ -206,7 +206,7 @@ export function MoneyView({ onSelectOrder }: MoneyViewProps) {
                     <button
                       type="button"
                       onClick={() => confirmReportedPayments(order.id)}
-                      className="min-h-[38px] px-3.5 rounded-[10px] bg-[#1E6B52] hover:bg-[#16523F] text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                      className="min-h-[38px] px-3.5 rounded-[10px] bg-[#1E6B52] hover:bg-[#16523F] active:scale-[0.985] text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1.5 transition-all cursor-pointer"
                     >
                       <CheckCircle className="w-3.5 h-3.5" weight="bold" />
                       <span>Conferir {formatBRL(bal.reportedCents)}</span>
@@ -224,7 +224,7 @@ export function MoneyView({ onSelectOrder }: MoneyViewProps) {
                           method: 'Pix',
                         })
                       }
-                      className="min-h-[38px] px-3.5 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] text-[#FEFCF9] text-xs font-semibold cursor-pointer"
+                      className="min-h-[38px] px-3.5 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] active:scale-[0.985] text-[#FEFCF9] text-xs font-semibold transition-all cursor-pointer"
                     >
                       {bal.confirmedCents === 0
                         ? `Confirmar sinal (${formatBRL(bal.expectedDepositCents)})`

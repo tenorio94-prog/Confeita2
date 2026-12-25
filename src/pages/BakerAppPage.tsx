@@ -12,6 +12,7 @@ import {
   Wallet,
   WarningCircle,
 } from '@phosphor-icons/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { AgendaView } from '../components/app/AgendaView';
 import { ClientsView } from '../components/app/ClientsView';
 import { InstallPwaBanner } from '../components/app/InstallPwaBanner';
@@ -29,6 +30,7 @@ import {
   type AppOrder,
 } from '../utils/appEngine';
 import { getStorefrontDisplayUrl } from '../utils/brand';
+import { PITANGA_CHIP_SPRING } from '../utils/pitangaUi';
 import { AppLink, useRouter } from '../utils/router';
 
 type BakerTab = 'agenda' | 'link' | 'clientes' | 'dinheiro' | 'ajustes';
@@ -60,6 +62,7 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
   const { navigate } = useRouter();
   const { startOnboarding } = usePitanga();
 
+  const prefersReducedMotion = Boolean(useReducedMotion());
   const [activeTab, setActiveTab] = useState<BakerTab>('agenda');
   const [agendaViewMode, setAgendaViewMode] = useState<'list' | 'kanban' | 'prep'>('list');
   const [copiedStorefrontLink, setCopiedStorefrontLink] = useState(false);
@@ -68,6 +71,7 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
   const [orderModalOpen, setOrderModalOpen] = useState(false);
   const [storyModalOpen, setStoryModalOpen] = useState(false);
   const [editingOrder, setEditingOrder] = useState<AppOrder | null>(null);
+  const [duplicateOrder, setDuplicateOrder] = useState<AppOrder | null>(null);
   const [prefillCustomer, setPrefillCustomer] = useState<{
     name: string;
     phone: string;
@@ -140,6 +144,7 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
 
   function openNewOrder(client?: { name: string; phone: string }) {
     setEditingOrder(null);
+    setDuplicateOrder(null);
     setPrefillCustomer(client ?? null);
     setOrderModalOpen(true);
   }
@@ -147,12 +152,21 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
   function openEditOrder(order: AppOrder) {
     setSelectedOrderId(null);
     setPrefillCustomer(null);
+    setDuplicateOrder(null);
     setEditingOrder(order);
     setOrderModalOpen(true);
   }
 
+  function openDuplicateOrder(order: AppOrder) {
+    setSelectedOrderId(null);
+    setPrefillCustomer(null);
+    setEditingOrder(null);
+    setDuplicateOrder(order);
+    setOrderModalOpen(true);
+  }
+
   return (
-    <div className="min-h-screen bg-[#F6F1E9] text-[#1F1714] flex">
+    <div className="min-h-screen bg-[#F6F1E9] confeita-paper-grain text-[#1F1714] flex">
       {/* Desktop Calm Sidebar (248px) */}
       <aside className="hidden lg:flex w-[248px] shrink-0 flex-col justify-between bg-[#FEFCF9] border-r border-[#1F1714]/[0.09] sticky top-0 h-screen p-5">
         <div className="space-y-6">
@@ -169,7 +183,7 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
           <button
             type="button"
             onClick={() => openNewOrder()}
-            className="w-full min-h-[44px] px-4 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] text-[#FEFCF9] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            className="w-full min-h-[44px] px-4 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] active:scale-[0.985] text-[#FEFCF9] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4" weight="bold" />
             <span>Novo pedido</span>
@@ -184,13 +198,25 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
                   key={item.id}
                   type="button"
                   onClick={() => setActiveTab(item.id)}
-                  className={`w-full min-h-[42px] px-3 rounded-[10px] text-sm font-semibold flex items-center justify-between transition-colors cursor-pointer ${
+                  className={`relative w-full min-h-[42px] px-3 rounded-[10px] text-sm font-semibold flex items-center justify-between transition-colors cursor-pointer ${
                     active
-                      ? 'bg-[#1F1714] text-[#FEFCF9]'
+                      ? 'text-[#FEFCF9]'
                       : 'text-[#5C504A] hover:bg-[#F5F0E8] hover:text-[#1F1714]'
                   }`}
                 >
-                  <span className="flex items-center gap-2.5 min-w-0">
+                  {active && (
+                    <motion.span
+                      layoutId="sidebar-active-pill"
+                      transition={
+                        prefersReducedMotion
+                          ? { duration: 0 }
+                          : PITANGA_CHIP_SPRING
+                      }
+                      className="absolute inset-0 rounded-[10px] bg-[#1F1714]"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="relative z-10 flex items-center gap-2.5 min-w-0">
                     <Icon
                       className="w-[18px] h-[18px] shrink-0"
                       weight={active ? 'fill' : 'regular'}
@@ -200,7 +226,7 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
                   </span>
                   {item.id === 'agenda' && pendingAgendaCount > 0 && (
                     <span
-                      className={`text-xs font-bold tabular-nums shrink-0 ${
+                      className={`relative z-10 text-xs font-bold tabular-nums shrink-0 ${
                         active ? 'text-[#F6C8D2]' : 'text-[#C92A4F]'
                       }`}
                     >
@@ -303,7 +329,7 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex-1 min-w-0 flex flex-col pb-32 lg:pb-28">
+      <div className="relative z-10 flex-1 min-w-0 flex flex-col pb-40 lg:pb-28">
         {/* Clean Single-Row Top Bar */}
         <header className="sticky top-0 z-30 bg-[#FEFCF9]/92 backdrop-blur-md border-b border-[#1F1714]/[0.08]">
           <div
@@ -344,7 +370,7 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
               <button
                 type="button"
                 onClick={() => openNewOrder()}
-                className="lg:hidden min-h-[38px] px-3 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap transition-colors"
+                className="lg:hidden min-h-[38px] px-3 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] active:scale-[0.985] text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap transition-all"
               >
                 <Plus className="w-3.5 h-3.5" weight="bold" />
                 <span>Pedido</span>
@@ -437,48 +463,65 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
           const Icon = item.icon;
           const active = activeTab === item.id;
           return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setActiveTab(item.id)}
-              className={`relative min-h-[48px] rounded-[10px] flex flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer ${
-                active ? 'text-[#C92A4F]' : 'text-[#887B73]'
-              }`}
-            >
-              <Icon
-                className="w-5 h-5"
-                weight={active ? 'fill' : 'regular'}
-                aria-hidden="true"
-              />
-              <span className="text-[10px] font-semibold">{item.mobileLabel}</span>
-              {item.id === 'agenda' && pendingAgendaCount > 0 && (
-                <span className="absolute top-1.5 right-3 min-w-[16px] h-4 px-1 rounded-full bg-[#C92A4F] text-[#FEFCF9] text-[9px] font-bold flex items-center justify-center tabular-nums">
-                  {pendingAgendaCount}
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveTab(item.id)}
+                className={`relative min-h-[48px] rounded-[10px] flex flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer ${
+                  active ? 'text-[#C92A4F]' : 'text-[#887B73]'
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="mobile-nav-pill"
+                    transition={
+                      prefersReducedMotion
+                        ? { duration: 0 }
+                        : PITANGA_CHIP_SPRING
+                    }
+                    className="absolute inset-x-1.5 inset-y-1 rounded-[10px] bg-[#FBECEF]/80"
+                    aria-hidden="true"
+                  />
+                )}
+                <Icon
+                  className="relative z-10 w-5 h-5"
+                  weight={active ? 'fill' : 'regular'}
+                  aria-hidden="true"
+                />
+                <span className="relative z-10 text-[10px] font-semibold">
+                  {item.mobileLabel}
                 </span>
-              )}
-            </button>
-          );
-        })}
-      </nav>
+                {item.id === 'agenda' && pendingAgendaCount > 0 && (
+                  <span className="absolute top-1.5 right-3 z-20 min-w-[16px] h-4 px-1 rounded-full bg-[#C92A4F] text-[#FEFCF9] text-[9px] font-bold flex items-center justify-center tabular-nums">
+                    {pendingAgendaCount}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </nav>
 
-      {/* Vaul Order Detail Drawer & Manual Order Modal */}
-      <OrderDetailSheet
-        order={selectedOrder}
-        onClose={() => setSelectedOrderId(null)}
-        onEdit={openEditOrder}
-      />
+        {/* Vaul Order Detail Drawer & Manual Order Modal */}
+        <OrderDetailSheet
+          order={selectedOrder}
+          onClose={() => setSelectedOrderId(null)}
+          onEdit={openEditOrder}
+          onDuplicate={openDuplicateOrder}
+        />
 
-      <OrderFormModal
-        open={orderModalOpen}
-        editingOrder={editingOrder}
-        prefillCustomer={prefillCustomer}
-        onClose={() => {
-          setOrderModalOpen(false);
-          setEditingOrder(null);
-          setPrefillCustomer(null);
-        }}
-        onSaved={(created) => setSelectedOrderId(created.id)}
-      />
+        <OrderFormModal
+          open={orderModalOpen}
+          editingOrder={editingOrder}
+          duplicateOrder={duplicateOrder}
+          prefillCustomer={prefillCustomer}
+          onClose={() => {
+            setOrderModalOpen(false);
+            setEditingOrder(null);
+            setDuplicateOrder(null);
+            setPrefillCustomer(null);
+          }}
+          onSaved={(created) => setSelectedOrderId(created.id)}
+        />
 
       <StoryCardModal
         open={storyModalOpen}

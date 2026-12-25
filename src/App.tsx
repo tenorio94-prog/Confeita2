@@ -26,7 +26,31 @@ const TermsPage = lazy(() =>
 );
 
 function RouteFallback() {
-  return <div className="min-h-screen bg-[#FEFCF9]" aria-busy="true" />;
+  return (
+    <div
+      className="min-h-screen bg-[#F6F1E9] px-4 sm:px-8 py-8"
+      aria-busy="true"
+      aria-label="Carregando página"
+    >
+      <div className="max-w-4xl mx-auto space-y-6">
+        <div className="flex items-center justify-between gap-4">
+          <div className="h-7 w-40 rounded-lg confeita-shimmer" />
+          <div className="h-9 w-24 rounded-[10px] confeita-shimmer" />
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="h-20 rounded-2xl confeita-shimmer" />
+          <div className="h-20 rounded-2xl confeita-shimmer" />
+          <div className="h-20 rounded-2xl confeita-shimmer hidden sm:block" />
+          <div className="h-20 rounded-2xl confeita-shimmer hidden sm:block" />
+        </div>
+        <div className="space-y-3">
+          <div className="h-24 rounded-2xl confeita-shimmer" />
+          <div className="h-24 rounded-2xl confeita-shimmer" />
+          <div className="h-24 rounded-2xl confeita-shimmer" />
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function AppRoutes() {

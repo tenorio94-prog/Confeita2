@@ -158,7 +158,7 @@ export function ClientsView({
             <article
               key={client.key}
               data-testid={`client-card-${client.key}`}
-              className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.08] shadow-[0_2px_10px_-4px_rgba(31,23,20,0.08)] hover:border-[#1F1714]/25 hover:shadow-[0_8px_20px_-8px_rgba(31,23,20,0.14)] p-5 transition-all flex flex-col justify-between gap-3"
+              className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.08] confeita-card-surface hover:border-[#1F1714]/25 hover:shadow-[0_8px_20px_-8px_rgba(31,23,20,0.14)] p-5 transition-all flex flex-col justify-between gap-3"
             >
               <button
                 type="button"
@@ -263,7 +263,7 @@ export function ClientsView({
                   target="_blank"
                   rel="noopener noreferrer"
                   data-testid="client-whatsapp-hi-btn"
-                  className="min-h-[38px] px-3.5 rounded-[10px] bg-[#E7F3EE] hover:bg-[#1E6B52] text-[#1E6B52] hover:text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+                  className="min-h-[38px] px-3.5 rounded-[10px] bg-[#E7F3EE] hover:bg-[#1E6B52] active:scale-[0.985] text-[#1E6B52] hover:text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1.5 transition-all"
                 >
                   <MessageCircle className="w-3.5 h-3.5 shrink-0" weight="fill" aria-hidden="true" />
                   <span>Mandar oi no WhatsApp</span>
@@ -350,13 +350,13 @@ export function ClientsView({
 
               <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
                 <div className="grid grid-cols-2 gap-3 tabular-nums">
-                  <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.08] shadow-[0_2px_8px_-4px_rgba(31,23,20,0.08)] p-4">
+                  <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.08] confeita-card-surface p-4">
                     <p className="text-xs font-medium text-[#5C504A]">Total gasto</p>
                     <p className="font-display text-xl font-bold text-[#1F1714] mt-1">
                       {formatBRL(activeClient.totalSpentCents)}
                     </p>
                   </div>
-                  <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.08] shadow-[0_2px_8px_-4px_rgba(31,23,20,0.08)] p-4">
+                  <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.08] confeita-card-surface p-4">
                     <p className="text-xs font-medium text-[#5C504A]">Encomendas</p>
                     <p className="font-display text-xl font-bold text-[#1F1714] mt-1">
                       {activeClient.orderCount}
@@ -377,7 +377,7 @@ export function ClientsView({
                 <form
                   onSubmit={handleSaveClientMeta}
                   data-testid="client-notes-form"
-                  className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.08] shadow-[0_2px_8px_-4px_rgba(31,23,20,0.08)] p-4 space-y-3"
+                  className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.08] confeita-card-surface p-4 space-y-3"
                 >
                   <div className="flex items-center gap-2 text-xs font-bold text-[#1F1714]">
                     <NotePencil className="w-4 h-4 text-[#C92A4F]" weight="duotone" aria-hidden="true" />
@@ -437,7 +437,7 @@ export function ClientsView({
                     <button
                       type="submit"
                       data-testid="client-notes-save-btn"
-                      className="min-h-[36px] px-4 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+                      className="min-h-[36px] px-4 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] active:scale-[0.985] text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1.5 transition-all cursor-pointer shrink-0"
                     >
                       {savedNotesFeedback ? (
                         <>
@@ -462,7 +462,7 @@ export function ClientsView({
                       setActiveClientKey(null);
                       onNewOrderForClient(target);
                     }}
-                    className="flex-1 min-h-[44px] px-4 rounded-full bg-[#C92A4F] hover:bg-[#AD2041] text-[#FFFDF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="flex-1 min-h-[44px] px-4 rounded-full bg-[#C92A4F] hover:bg-[#AD2041] active:scale-[0.985] text-[#FFFDF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Novo pedido</span>

@@ -13,6 +13,7 @@ import {
 } from '@phosphor-icons/react';
 import { Drawer } from 'vaul';
 import { CurrencyFlow } from '../CurrencyFlow';
+import { ResilientImage } from '../ResilientImage';
 import { useConfeitaStore } from '../../store/confeitaStore';
 import {
   addDaysIso,
@@ -20,6 +21,7 @@ import {
   computeDayCapacity,
   formatFriendlyDate,
   formatShortDateParts,
+  getOrderDeliveryFeeCents,
   type AppOrder,
   type AtelierProfile,
   type StoreProduct,
@@ -136,7 +138,12 @@ export function StorefrontOrderDrawer({
     [extrasList]
   );
 
-  const totalCents = product ? baseWithSizeCents + extrasTotalCents : 0;
+  const deliveryFeeCents = useMemo(
+    () => getOrderDeliveryFeeCents(profile, fulfillment),
+    [profile, fulfillment]
+  );
+
+  const totalCents = product ? baseWithSizeCents + extrasTotalCents + deliveryFeeCents : 0;
 
   const depositSplit = useMemo(
     () => calculateDepositSplit(totalCents, profile.depositPercent),
@@ -412,6 +419,29 @@ export function StorefrontOrderDrawer({
               >
                 {step === 1 && (
                   <div className="space-y-5">
+                    {/* Selected Product Highlight */}
+                    <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] confeita-card-surface p-3 flex items-center gap-3.5">
+                      <div className="w-16 h-16 rounded-xl overflow-hidden bg-[#F5F0E8] border border-[#1F1714]/[0.08] shrink-0">
+                        <ResilientImage
+                          src={product.image}
+                          alt={product.alt}
+                          fallbackTitle={product.name}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <p className="text-xs font-medium text-[#887B73] truncate">
+                          {product.category}
+                        </p>
+                        <p className="font-display text-base font-semibold text-[#1F1714] truncate">
+                          {product.name}
+                        </p>
+                        <p className="text-xs font-bold text-[#C92A4F] tabular-nums">
+                          {formatBRL(totalCents)}
+                        </p>
+                      </div>
+                    </div>
+
                     {/* Sizes */}
                     <div className="space-y-2">
                       <span className="text-xs font-semibold text-[#5C504A]">
@@ -635,14 +665,26 @@ export function StorefrontOrderDrawer({
                         ))}
                       </div>
                       {fulfillment === 'Entrega' && (
-                        <input
-                          required
-                          type="text"
-                          value={address}
-                          onChange={(e) => setAddress(e.target.value)}
-                          placeholder="Rua, número, apto e bairro"
-                          className="w-full min-h-[44px] px-3.5 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.14] text-sm text-[#1F1714] placeholder:text-[#887B73] focus:outline-none focus:border-[#1F1714]"
-                        />
+                        <div className="space-y-2">
+                          <input
+                            required
+                            type="text"
+                            value={address}
+                            onChange={(e) => setAddress(e.target.value)}
+                            placeholder="Rua, número, apto e bairro"
+                            className="w-full min-h-[44px] px-3.5 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.14] text-sm text-[#1F1714] placeholder:text-[#887B73] focus:outline-none focus:border-[#1F1714]"
+                          />
+                          <p
+                            data-testid="drawer-delivery-fee-hint"
+                            className="text-xs font-medium text-[#5C504A] tabular-nums"
+                          >
+                            {deliveryFeeCents > 0
+                              ? `Taxa de entrega fixa: +${formatBRL(deliveryFeeCents)} (já somada ao total).`
+                              : profile.deliveryFeeMode === 'none'
+                                ? 'Entrega grátis incluída.'
+                                : 'Valor da entrega combinado no WhatsApp conforme o bairro.'}
+                          </p>
+                        </div>
                       )}
                     </div>
                   </div>
@@ -701,6 +743,17 @@ export function StorefrontOrderDrawer({
                             </span>
                           </div>
                         ))}
+                        {fulfillment === 'Entrega' && deliveryFeeCents > 0 && (
+                          <div
+                            data-testid="drawer-review-delivery-fee"
+                            className="flex items-baseline justify-between gap-3 text-[#1E6B52] font-semibold pt-1"
+                          >
+                            <span>Taxa de entrega</span>
+                            <span className="tabular-nums shrink-0">
+                              +{formatBRL(deliveryFeeCents)}
+                            </span>
+                          </div>
+                        )}
                       </div>
 
                       {/* Fulfillment & Pix Split */}

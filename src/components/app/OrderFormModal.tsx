@@ -12,6 +12,7 @@ import { useConfeitaStore } from '../../store/confeitaStore';
 import {
   addDaysIso,
   computeDayCapacity,
+  getOrderDeliveryFeeCents,
   type AppOrder,
 } from '../../utils/appEngine';
 import {
@@ -30,6 +31,7 @@ import {
 interface OrderFormModalProps {
   open: boolean;
   editingOrder?: AppOrder | null;
+  duplicateOrder?: AppOrder | null;
   prefillCustomer?: { name: string; phone: string } | null;
   onClose: () => void;
   onSaved?: (order: AppOrder) => void;
@@ -38,6 +40,7 @@ interface OrderFormModalProps {
 export function OrderFormModal({
   open,
   editingOrder,
+  duplicateOrder,
   prefillCustomer,
   onClose,
   onSaved,
@@ -85,6 +88,26 @@ export function OrderFormModal({
       setAddress(editingOrder.address ?? '');
       setNotes(editingOrder.notes);
       setAlreadyPaidDeposit(false);
+    } else if (duplicateOrder) {
+      const defaultDate = addDaysIso(todayIso, 2);
+      const originalFee = getOrderDeliveryFeeCents(profile, duplicateOrder.fulfillment);
+      const baseCents = Math.max(100, duplicateOrder.totalCents - originalFee);
+      setCustomerName(duplicateOrder.customerName);
+      setPhone(duplicateOrder.phone);
+      setProductId(duplicateOrder.productId ?? '');
+      setProductName(duplicateOrder.productName);
+      setSizeLabel(duplicateOrder.sizeLabel);
+      setBatter(duplicateOrder.batter ?? '');
+      setFilling(duplicateOrder.filling ?? '');
+      setPriceReais((baseCents / 100).toFixed(2).replace('.', ','));
+      setDepositPercent(duplicateOrder.depositPercent);
+      setDeliveryDate(defaultDate);
+      setDateInput(isoToPtBrDate(defaultDate));
+      setTime(duplicateOrder.time || '15:00');
+      setFulfillment(duplicateOrder.fulfillment);
+      setAddress(duplicateOrder.address ?? '');
+      setNotes(duplicateOrder.notes);
+      setAlreadyPaidDeposit(false);
     } else {
       const firstProd = products[0];
       const defaultDate = addDaysIso(todayIso, 2);
@@ -109,7 +132,7 @@ export function OrderFormModal({
       setNotes('');
       setAlreadyPaidDeposit(false);
     }
-  }, [open, editingOrder, prefillCustomer, products, profile.depositPercent, todayIso]);
+  }, [open, editingOrder, duplicateOrder, prefillCustomer, products, profile, todayIso]);
 
   function handleDateTextChange(raw: string) {
     const masked = formatPtBrDateMask(raw);
@@ -134,10 +157,17 @@ export function OrderFormModal({
     setDateError('');
   }
 
-  const totalCents = useMemo(() => {
+  const subtotalCents = useMemo(() => {
     const num = Number.parseFloat(priceReais.replace(/[^\d,.-]/g, '').replace(',', '.'));
     return Number.isFinite(num) && num > 0 ? Math.round(num * 100) : 0;
   }, [priceReais]);
+
+  const appliedDeliveryFeeCents = useMemo(
+    () => (editingOrder ? 0 : getOrderDeliveryFeeCents(profile, fulfillment)),
+    [editingOrder, profile, fulfillment]
+  );
+
+  const totalCents = subtotalCents + appliedDeliveryFeeCents;
 
   const split = useMemo(
     () => calculateDepositSplit(totalCents, depositPercent),
@@ -247,13 +277,21 @@ export function OrderFormModal({
             <div className="px-5 sm:px-6 py-4 border-b border-[#1F1714]/[0.09] flex items-center justify-between gap-4 shrink-0 bg-[#FEFCF9]">
               <div>
                 <p className="text-xs font-semibold text-[#8C7E75]">
-                  {editingOrder ? `Editando · ${editingOrder.customerName}` : 'Lançamento manual'}
+                  {editingOrder
+                    ? `Editando · ${editingOrder.customerName}`
+                    : duplicateOrder
+                      ? `Duplicando encomenda de ${duplicateOrder.customerName}`
+                      : 'Lançamento manual'}
                 </p>
                 <h2
                   id="order-form-title"
-                  className="font-display text-2xl font-medium tracking-[-0.02em] text-[#1F1714]"
+                  className="font-display text-2xl font-bold tracking-[-0.02em] text-[#1F1714]"
                 >
-                  {editingOrder ? 'Editar encomenda' : 'Nova encomenda'}
+                  {editingOrder
+                    ? 'Editar encomenda'
+                    : duplicateOrder
+                      ? 'Duplicar encomenda'
+                      : 'Nova encomenda'}
                 </h2>
               </div>
               <button
@@ -486,13 +524,23 @@ export function OrderFormModal({
                   ))}
                 </div>
                 {fulfillment === 'Entrega' && (
-                  <input
-                    type="text"
-                    value={address}
-                    onChange={(e) => setAddress(e.target.value)}
-                    placeholder="Rua, número, complemento e bairro"
-                    className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714]"
-                  />
+                  <div className="space-y-2">
+                    <input
+                      type="text"
+                      value={address}
+                      onChange={(e) => setAddress(e.target.value)}
+                      placeholder="Rua, número, complemento e bairro"
+                      className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714]"
+                    />
+                    {appliedDeliveryFeeCents > 0 && (
+                      <p
+                        data-testid="order-form-delivery-fee-note"
+                        className="text-xs font-semibold text-[#1E6B52] bg-[#E7F3EE]/65 border border-[#1E6B52]/20 rounded-xl px-3 py-2 tabular-nums"
+                      >
+                        Taxa de entrega fixa: +{formatBRL(appliedDeliveryFeeCents)} · Total final: {formatBRL(totalCents)}
+                      </p>
+                    )}
+                  </div>
                 )}
               </div>
 
@@ -500,7 +548,7 @@ export function OrderFormModal({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-[#61554E]">
-                    Valor total (R$) *
+                    {appliedDeliveryFeeCents > 0 ? 'Valor dos doces (R$) *' : 'Valor total (R$) *'}
                   </label>
                   <input
                     required

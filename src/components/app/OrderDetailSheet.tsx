@@ -4,11 +4,13 @@ import {
   Check,
   CheckCircle,
   Copy,
+  CopySimple,
   MapPin,
   PencilSimple,
   Phone,
   Plus,
   Printer,
+  QrCode,
   Storefront,
   Trash,
   Warning,
@@ -17,6 +19,7 @@ import {
 } from '@phosphor-icons/react';
 import { Drawer } from 'vaul';
 import { CurrencyFlow } from '../CurrencyFlow';
+import { PixQrCode } from './PixQrCode';
 import { useConfeitaStore } from '../../store/confeitaStore';
 import {
   buildOrderWhatsAppTemplate,
@@ -36,6 +39,7 @@ interface OrderDetailSheetProps {
   order: AppOrder | null;
   onClose: () => void;
   onEdit: (order: AppOrder) => void;
+  onDuplicate?: (order: AppOrder) => void;
 }
 
 const FLOW_STEPS: OrderStatus[] = [
@@ -56,7 +60,12 @@ const WHATSAPP_TABS: Array<{
   { kind: 'ready', label: 'Bolo pronto' },
 ];
 
-export function OrderDetailSheet({ order, onClose, onEdit }: OrderDetailSheetProps) {
+export function OrderDetailSheet({
+  order,
+  onClose,
+  onEdit,
+  onDuplicate,
+}: OrderDetailSheetProps) {
   const {
     todayIso,
     profile,
@@ -72,11 +81,16 @@ export function OrderDetailSheet({ order, onClose, onEdit }: OrderDetailSheetPro
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [customPayOpen, setCustomPayOpen] = useState(false);
   const [customPayValue, setCustomPayValue] = useState('');
+  const [qrModalOpen, setQrModalOpen] = useState(false);
 
   useEffect(() => {
-    if (!order) return;
+    if (!order) {
+      setQrModalOpen(false);
+      return;
+    }
     setCustomPayOpen(false);
     setCustomPayValue('');
+    setQrModalOpen(false);
     if (order.status === 'Solicitado') setWaKind('confirm');
     else if (order.status === 'Pronto') setWaKind('ready');
     else setWaKind('deposit');
@@ -406,6 +420,15 @@ export function OrderDetailSheet({ order, onClose, onEdit }: OrderDetailSheetPro
                             {copiedId === 'pix-brcode' ? 'Código copiado' : 'Copiar código Pix'}
                           </span>
                         </button>
+                        <button
+                          type="button"
+                          onClick={() => setQrModalOpen(true)}
+                          data-testid="order-show-pix-qr-btn"
+                          className="min-h-[38px] px-3.5 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap transition-all active:scale-[0.985]"
+                        >
+                          <QrCode className="w-3.5 h-3.5" weight="bold" aria-hidden="true" />
+                          <span>Mostrar QR Code</span>
+                        </button>
                         <a
                           href={buildWhatsAppHref(order.phone, directPixChargeMessage)}
                           target="_blank"
@@ -607,11 +630,23 @@ export function OrderDetailSheet({ order, onClose, onEdit }: OrderDetailSheetPro
                   <button
                     type="button"
                     onClick={() => onEdit(order)}
-                    className="min-h-[40px] px-3.5 rounded-[10px] bg-[#F5F0E8] hover:bg-[#1F1714] text-[#1F1714] hover:text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                    className="min-h-[40px] px-3.5 rounded-[10px] bg-[#F5F0E8] hover:bg-[#1F1714] text-[#1F1714] hover:text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1.5 transition-all active:scale-[0.985] cursor-pointer whitespace-nowrap"
                   >
                     <PencilSimple className="w-3.5 h-3.5" weight="bold" aria-hidden="true" />
                     <span>Editar</span>
                   </button>
+
+                  {onDuplicate && (
+                    <button
+                      type="button"
+                      onClick={() => onDuplicate(order)}
+                      data-testid="order-duplicate-btn"
+                      className="min-h-[40px] px-3.5 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.12] hover:border-[#1F1714]/35 text-[#1F1714] text-xs font-semibold inline-flex items-center gap-1.5 transition-all active:scale-[0.985] cursor-pointer whitespace-nowrap"
+                    >
+                      <CopySimple className="w-3.5 h-3.5 text-[#5C504A]" weight="bold" aria-hidden="true" />
+                      <span>Duplicar encomenda</span>
+                    </button>
+                  )}
 
                   <button
                     type="button"
@@ -625,7 +660,7 @@ export function OrderDetailSheet({ order, onClose, onEdit }: OrderDetailSheetPro
                         showToast('Não foi possível abrir a impressão agora.');
                       }
                     }}
-                    className="min-h-[40px] px-3.5 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.12] hover:border-[#1F1714]/35 text-[#1F1714] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                    className="min-h-[40px] px-3.5 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.12] hover:border-[#1F1714]/35 text-[#1F1714] text-xs font-semibold inline-flex items-center gap-1.5 transition-all active:scale-[0.985] cursor-pointer whitespace-nowrap"
                   >
                     <Printer className="w-3.5 h-3.5 text-[#5C504A]" weight="bold" aria-hidden="true" />
                     <span>Imprimir comanda</span>
@@ -646,6 +681,86 @@ export function OrderDetailSheet({ order, onClose, onEdit }: OrderDetailSheetPro
                   </button>
                 )}
               </div>
+
+              {/* Doorstep Fullscreen QR Code Modal */}
+              {qrModalOpen && pixCopyPasteCode && pixChargeCents > 0 && (
+                <div
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="pix-qr-modal-title"
+                  data-testid="pix-qr-modal"
+                  className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-[#1F1714]/70 backdrop-blur-sm"
+                  onClick={() => setQrModalOpen(false)}
+                >
+                  <div
+                    onClick={(e) => e.stopPropagation()}
+                    className="w-full max-w-sm rounded-3xl bg-[#FEFCF9] border border-[#1F1714]/[0.12] p-6 shadow-2xl flex flex-col items-center text-center space-y-4"
+                  >
+                    <div className="w-full flex items-start justify-between gap-3 text-left">
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-[#1E6B52]">
+                          Cobrança presencial via Pix
+                        </p>
+                        <h3
+                          id="pix-qr-modal-title"
+                          className="font-display text-xl font-bold text-[#1F1714] leading-tight"
+                        >
+                          Mostrar QR para a cliente
+                        </h3>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setQrModalOpen(false)}
+                        aria-label="Fechar QR Code Pix"
+                        className="w-9 h-9 rounded-[10px] bg-[#F5F0E8] hover:bg-[#1F1714] text-[#5C504A] hover:text-[#FEFCF9] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                      >
+                        <X className="w-4 h-4" weight="bold" />
+                      </button>
+                    </div>
+
+                    <PixQrCode
+                      payload={pixCopyPasteCode}
+                      amountLabel={formatBRL(pixChargeCents)}
+                      recipientLabel={profile.pixRecipient || profile.atelierName}
+                      size={236}
+                    />
+
+                    <p className="text-xs font-medium text-[#5C504A] leading-relaxed">
+                      Peça para <strong className="text-[#1F1714]">{order.customerName}</strong> apontar a câmera do app do banco. O valor já entra preenchido.
+                    </p>
+
+                    <div className="w-full flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          copyText(
+                            pixCopyPasteCode,
+                            'pix-brcode-modal',
+                            'Pix Copia e Cola copiado.'
+                          )
+                        }
+                        className="flex-1 min-h-[44px] px-4 rounded-[10px] bg-[#E7F3EE] hover:bg-[#1E6B52] text-[#1E6B52] hover:text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                      >
+                        {copiedId === 'pix-brcode-modal' ? (
+                          <Check className="w-4 h-4" weight="bold" />
+                        ) : (
+                          <Copy className="w-4 h-4" weight="bold" />
+                        )}
+                        <span>
+                          {copiedId === 'pix-brcode-modal' ? 'Copiado' : 'Copiar código'}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setQrModalOpen(false)}
+                        className="min-h-[44px] px-5 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] text-[#FEFCF9] text-xs font-semibold cursor-pointer"
+                      >
+                        Fechar
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
             </>
           ) : null}
         </Drawer.Content>

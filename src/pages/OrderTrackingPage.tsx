@@ -1,14 +1,17 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import {
   ArrowLeft,
+  CaretDown,
   ChatCircle as MessageCircle,
   Check,
   CheckCircle as CheckCircle2,
   Copy,
   MagnifyingGlass as Search,
+  QrCode,
   Storefront as Store,
   Warning as AlertTriangle,
 } from '@phosphor-icons/react';
+import { PixQrCode } from '../components/app/PixQrCode';
 import { useConfeitaStore } from '../store/confeitaStore';
 import {
   buildWhatsAppHref,
@@ -29,12 +32,13 @@ const TIMELINE: Array<{ status: OrderStatus; label: string; desc: string }> = [
 ];
 
 export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
-  const { todayIso, profile, orders, recordPayment } = useConfeitaStore();
+  const { todayIso, cloudSynced, profile, orders, recordPayment } = useConfeitaStore();
   const { navigate } = useRouter();
 
   const [lookupCode, setLookupCode] = useState(codeParam ?? '');
   const [copiedId, setCopiedId] = useState<'brcode' | 'key' | null>(null);
   const [justReported, setJustReported] = useState(false);
+  const [mobileQrOpen, setMobileQrOpen] = useState(false);
 
   const normalizedParam = (codeParam ?? '').replace(/^#/, '').trim().toUpperCase();
 
@@ -63,18 +67,34 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
     return neededDeposit > 0 ? Math.min(neededDeposit, balance.dueCents) : balance.dueCents;
   }, [balance]);
 
+  // Privacy invariant: read Pix strictly from the accepted order (local demo fallback only when accepted & offline)
+  const authorizedPixKey = useMemo(() => {
+    if (!order || !isOrderAccepted) return '';
+    if (order.authorizedPixKey?.trim()) return order.authorizedPixKey.trim();
+    return !cloudSynced ? profile.pixKey?.trim() ?? '' : '';
+  }, [order, isOrderAccepted, cloudSynced, profile.pixKey]);
+
+  const authorizedPixRecipient = useMemo(() => {
+    if (!order || !isOrderAccepted) return '';
+    if (order.authorizedPixRecipient?.trim()) return order.authorizedPixRecipient.trim();
+    return !cloudSynced ? profile.pixRecipient?.trim() || profile.atelierName : profile.atelierName;
+  }, [order, isOrderAccepted, cloudSynced, profile.pixRecipient, profile.atelierName]);
+
   const pixCopyPasteCode = useMemo(() => {
-    if (!order || !isOrderAccepted || !profile.pixKey?.trim() || amountToPayCents <= 0) {
+    if (!order || !isOrderAccepted || amountToPayCents <= 0) {
       return '';
     }
-    return buildPixCopyPasteCode({
-      pixKey: profile.pixKey,
-      merchantName: profile.pixRecipient || profile.atelierName,
-      merchantCity: 'BRASIL',
-      amountCents: amountToPayCents,
-      txid: order.code,
-    });
-  }, [order, isOrderAccepted, profile.pixKey, profile.pixRecipient, profile.atelierName, amountToPayCents]);
+    if (authorizedPixKey) {
+      return buildPixCopyPasteCode({
+        pixKey: authorizedPixKey,
+        merchantName: authorizedPixRecipient || profile.atelierName,
+        merchantCity: 'BRASIL',
+        amountCents: amountToPayCents,
+        txid: order.code,
+      });
+    }
+    return order.authorizedPixPayload?.trim() ?? '';
+  }, [order, isOrderAccepted, authorizedPixKey, authorizedPixRecipient, profile.atelierName, amountToPayCents]);
 
   const currentStepIdx = order
     ? TIMELINE.findIndex((t) => t.status === order.status)
@@ -332,31 +352,76 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
                       <p className="text-[11px] font-mono text-[#1F1714]/80 bg-[#FFFFFF]/85 border border-[#1E6B52]/15 rounded-xl px-3 py-2 truncate select-all">
                         {pixCopyPasteCode}
                       </p>
+
+                      {/* Mobile collapsible toggle so Copy Pix stays above the fold */}
+                      <div className="sm:hidden pt-1">
+                        <button
+                          type="button"
+                          onClick={() => setMobileQrOpen((prev) => !prev)}
+                          aria-expanded={mobileQrOpen}
+                          data-testid="tracking-toggle-qr-btn"
+                          className="w-full min-h-[40px] px-3.5 rounded-xl bg-[#FFFFFF]/90 border border-[#1E6B52]/20 text-xs font-semibold text-[#1E6B52] inline-flex items-center justify-between cursor-pointer"
+                        >
+                          <span className="inline-flex items-center gap-1.5">
+                            <QrCode className="w-4 h-4" weight="bold" aria-hidden="true" />
+                            <span>{mobileQrOpen ? 'Ocultar QR Code Pix' : 'Mostrar QR Code Pix'}</span>
+                          </span>
+                          <CaretDown
+                            className={`w-3.5 h-3.5 transition-transform ${
+                              mobileQrOpen ? 'rotate-180' : ''
+                            }`}
+                            weight="bold"
+                            aria-hidden="true"
+                          />
+                        </button>
+                        {mobileQrOpen && (
+                          <div className="pt-3 flex justify-center">
+                            <PixQrCode
+                              payload={pixCopyPasteCode}
+                              amountLabel={formatBRL(amountToPayCents)}
+                              recipientLabel={authorizedPixRecipient}
+                              size={184}
+                            />
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Desktop/Tablet local QR Code side-by-side / centered */}
+                      <div className="hidden sm:flex justify-center pt-1">
+                        <PixQrCode
+                          payload={pixCopyPasteCode}
+                          amountLabel={formatBRL(amountToPayCents)}
+                          recipientLabel={authorizedPixRecipient}
+                          size={188}
+                        />
+                      </div>
                     </div>
                   )}
 
-                  <div className="rounded-2xl bg-[#F3EDE4] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="text-xs font-semibold text-[#61554E]">
-                        Chave Pix · {profile.pixRecipient}
-                      </p>
-                      <p className="text-sm font-bold text-[#1F1714] truncate mt-0.5">
-                        {profile.pixKey}
-                      </p>
+                  {authorizedPixKey && (
+                    <div className="rounded-2xl bg-[#F3EDE4] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-[#61554E]">
+                          Chave Pix · {authorizedPixRecipient}
+                        </p>
+                        <p className="text-sm font-bold text-[#1F1714] truncate mt-0.5">
+                          {authorizedPixKey}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyText(authorizedPixKey, 'key')}
+                        className="min-h-[40px] px-4 rounded-full bg-[#1F1714] text-[#FFFDF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+                      >
+                        {copiedId === 'key' ? (
+                          <Check className="w-3.5 h-3.5" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                        <span>{copiedId === 'key' ? 'Chave copiada' : 'Copiar chave Pix'}</span>
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => handleCopyText(profile.pixKey, 'key')}
-                      className="min-h-[40px] px-4 rounded-full bg-[#1F1714] text-[#FFFDF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
-                    >
-                      {copiedId === 'key' ? (
-                        <Check className="w-3.5 h-3.5" />
-                      ) : (
-                        <Copy className="w-3.5 h-3.5" />
-                      )}
-                      <span>{copiedId === 'key' ? 'Chave copiada' : 'Copiar chave Pix'}</span>
-                    </button>
-                  </div>
+                  )}
 
                   {balance.reportedCents > 0 || justReported ? (
                     <div className="rounded-2xl bg-[#FEF3C7] border border-[#B45309]/20 p-4 space-y-1">

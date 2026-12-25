@@ -53,13 +53,15 @@ service cloud.firestore {
           'nextOrderNum', 'seeded', 'createdAt', 'updatedAt'
         ])
         && data.keys().hasOnly([
-          'ownerId', 'email', 'slug', 'whatsappTone', 'plan',
-          'nextOrderNum', 'seeded', 'createdAt', 'updatedAt'
+          'ownerId', 'email', 'slug', 'pixKey', 'pixRecipient',
+          'whatsappTone', 'plan', 'nextOrderNum', 'seeded', 'createdAt', 'updatedAt'
         ])
         && isValidId(data.ownerId)
         && data.ownerId == request.auth.uid
         && data.email is string && data.email.size() >= 3 && data.email.size() <= 120
         && isValidSlug(data.slug)
+        && (!('pixKey' in data) || (data.pixKey is string && data.pixKey.size() <= 120))
+        && (!('pixRecipient' in data) || (data.pixRecipient is string && data.pixRecipient.size() <= 80))
         && data.whatsappTone in ['carinhoso', 'direto']
         && data.plan in ['gratis', 'mensal', 'anual']
         && data.nextOrderNum is int && data.nextOrderNum >= 1000 && data.nextOrderNum <= 9999999
@@ -71,14 +73,13 @@ service cloud.firestore {
     function isValidStorefront(data, slug) {
       return data.keys().hasAll([
           'ownerId', 'slug', 'atelierName', 'bio', 'instagram', 'whatsapp',
-          'pixKey', 'pixRecipient', 'paletteId', 'depositPercent',
-          'minLeadHours', 'dailyLimit', 'closedWeekdays', 'blockedDates',
-          'createdAt', 'updatedAt'
+          'paletteId', 'depositPercent', 'minLeadHours', 'dailyLimit',
+          'closedWeekdays', 'blockedDates', 'createdAt', 'updatedAt'
         ])
         && data.keys().hasOnly([
           'ownerId', 'slug', 'atelierName', 'bio', 'instagram', 'whatsapp',
-          'pixKey', 'pixRecipient', 'paletteId', 'depositPercent',
-          'minLeadHours', 'dailyLimit', 'closedWeekdays', 'blockedDates',
+          'paletteId', 'depositPercent', 'minLeadHours', 'dailyLimit',
+          'closedWeekdays', 'blockedDates', 'deliveryFeeMode', 'deliveryFeeCents',
           'createdAt', 'updatedAt'
         ])
         && isValidId(data.ownerId)
@@ -89,8 +90,6 @@ service cloud.firestore {
         && data.bio is string && data.bio.size() <= 400
         && data.instagram is string && data.instagram.size() <= 60
         && data.whatsapp is string && data.whatsapp.size() <= 30
-        && data.pixKey is string && data.pixKey.size() <= 120
-        && data.pixRecipient is string && data.pixRecipient.size() <= 80
         && data.paletteId in ['morango', 'pistache', 'cacau', 'maracuja']
         && data.depositPercent in [30, 50, 100]
         && data.minLeadHours in [24, 48, 72]
@@ -99,6 +98,8 @@ service cloud.firestore {
         && (data.closedWeekdays.size() == 0 || data.closedWeekdays[0] is int)
         && data.blockedDates is list && data.blockedDates.size() <= 60
         && (data.blockedDates.size() == 0 || (data.blockedDates[0] is string && data.blockedDates[0].size() == 10))
+        && (!('deliveryFeeMode' in data) || data.deliveryFeeMode in ['none', 'fixed', 'consult'])
+        && (!('deliveryFeeCents' in data) || (data.deliveryFeeCents is int && data.deliveryFeeCents >= 0 && data.deliveryFeeCents <= 500000))
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -120,7 +121,7 @@ service cloud.firestore {
         && data.category is string && data.category.size() >= 1 && data.category.size() <= 60
         && data.subtitle is string && data.subtitle.size() <= 260
         && data.basePriceCents is int && data.basePriceCents >= 100 && data.basePriceCents <= 5000000
-        && data.image is string && data.image.size() >= 1 && data.image.size() <= 300
+        && data.image is string && data.image.size() >= 1 && data.image.size() <= 200000
         && data.alt is string && data.alt.size() <= 220
         && data.active is bool
         && data.sizes is list && data.sizes.size() >= 1 && data.sizes.size() <= 10
@@ -149,7 +150,8 @@ service cloud.firestore {
           'productId', 'productName', 'sizeLabel', 'batter', 'filling', 'extras',
           'deliveryDate', 'time', 'fulfillment', 'address', 'totalCents',
           'depositPercent', 'status', 'notes', 'confirmedPaidCents',
-          'reportedPaidCents', 'createdAt', 'updatedAt'
+          'reportedPaidCents', 'authorizedPixKey', 'authorizedPixRecipient',
+          'authorizedPixPayload', 'createdAt', 'updatedAt'
         ])
         && isValidId(data.ownerId)
         && isValidId(data.customerUid)
@@ -174,13 +176,25 @@ service cloud.firestore {
         && data.notes is string && data.notes.size() <= 500
         && data.confirmedPaidCents is int && data.confirmedPaidCents >= 0 && data.confirmedPaidCents <= data.totalCents
         && data.reportedPaidCents is int && data.reportedPaidCents >= 0 && data.reportedPaidCents <= data.totalCents
+        && (!('authorizedPixKey' in data) || (data.authorizedPixKey is string && data.authorizedPixKey.size() <= 120))
+        && (!('authorizedPixRecipient' in data) || (data.authorizedPixRecipient is string && data.authorizedPixRecipient.size() <= 80))
+        && (!('authorizedPixPayload' in data) || (data.authorizedPixPayload is string && data.authorizedPixPayload.size() <= 600))
+        // Strict Pix Privacy Invariant: never store non-empty Pix credentials on unapproved/cancelled orders
+        && (
+          !(data.status in ['Solicitado', 'Cancelado'])
+          || (
+            (!('authorizedPixKey' in data) || data.authorizedPixKey == '')
+            && (!('authorizedPixRecipient' in data) || data.authorizedPixRecipient == '')
+            && (!('authorizedPixPayload' in data) || data.authorizedPixPayload == '')
+          )
+        )
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
 
     // --- Collection Rules ---
 
-    // 1. Private Baker Account (Strict Owner PII Isolation)
+    // 1. Private Baker Account (Strict Owner PII & Pix Key Isolation)
     match /users/{userId} {
       allow get: if isAuthenticatedBaker() && isValidId(userId) && userId == request.auth.uid;
       allow list: if false;
@@ -198,12 +212,12 @@ service cloud.firestore {
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly([
-          'slug', 'whatsappTone', 'plan', 'nextOrderNum', 'seeded', 'updatedAt'
+          'slug', 'pixKey', 'pixRecipient', 'whatsappTone', 'plan', 'nextOrderNum', 'seeded', 'updatedAt'
         ]);
       allow delete: if false;
     }
 
-    // 2. Public Storefronts (Single-doc public get by slug; owner-scoped list/write)
+    // 2. Public Storefronts (Single-doc public get by slug; Pix keys strictly excluded from incoming())
     match /storefronts/{slug} {
       allow get: if isValidSlug(slug);
       allow list: if isAuthenticatedBaker() && resource.data.ownerId == request.auth.uid;
@@ -221,9 +235,12 @@ service cloud.firestore {
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly([
-          'atelierName', 'bio', 'instagram', 'whatsapp', 'pixKey', 'pixRecipient',
+          'atelierName', 'bio', 'instagram', 'whatsapp',
           'paletteId', 'depositPercent', 'minLeadHours', 'dailyLimit',
-          'closedWeekdays', 'blockedDates', 'updatedAt'
+          'closedWeekdays', 'blockedDates', 'deliveryFeeMode', 'deliveryFeeCents',
+          // Legacy fields allowed only in affectedKeys so deleteField() can purge them while isValidStorefront forbids them in incoming()
+          'pixKey', 'pixRecipient',
+          'updatedAt'
         ]);
       allow delete: if isAuthenticatedBaker()
         && isValidSlug(slug)
@@ -262,7 +279,7 @@ service cloud.firestore {
           && isStorefrontOwner(slug);
       }
 
-      // 4. Orders (Master Gate + Tiered Baker/Customer Access + Terminal State Lock)
+      // 4. Orders (Master Gate + Tiered Baker/Customer Access + Terminal State Lock + Pix Authorization Gate)
       match /orders/{orderId} {
         allow get: if isValidSlug(slug)
           && isValidId(orderId)
@@ -313,7 +330,7 @@ service cloud.firestore {
           && existing().status != 'Entregue'
           && existing().status != 'Cancelado'
           && (
-            // Tier 1 Action A: Authenticated baker updates status / payments / order details
+            // Tier 1 Action A: Authenticated baker updates status / payments / order details / authorized Pix
             (
               isAuthenticatedBaker()
               && existing().ownerId == request.auth.uid
@@ -322,7 +339,9 @@ service cloud.firestore {
                 'customerName', 'phone', 'productId', 'productName', 'sizeLabel',
                 'batter', 'filling', 'extras', 'deliveryDate', 'time', 'fulfillment',
                 'address', 'totalCents', 'depositPercent', 'status', 'notes',
-                'confirmedPaidCents', 'reportedPaidCents', 'updatedAt'
+                'confirmedPaidCents', 'reportedPaidCents',
+                'authorizedPixKey', 'authorizedPixRecipient', 'authorizedPixPayload',
+                'updatedAt'
               ])
             )
             ||
