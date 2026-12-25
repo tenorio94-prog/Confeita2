@@ -17,6 +17,7 @@ import {
   type OrderStatus,
 } from '../utils/appEngine';
 import { detectAllergyAlerts, formatBRL } from '../utils/confeita';
+import { buildPixCopyPasteCode } from '../utils/pixPayload';
 import { AppLink, useRouter } from '../utils/router';
 
 const TIMELINE: Array<{ status: OrderStatus; label: string; desc: string }> = [
@@ -32,7 +33,7 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
   const { navigate } = useRouter();
 
   const [lookupCode, setLookupCode] = useState(codeParam ?? '');
-  const [copiedPix, setCopiedPix] = useState(false);
+  const [copiedId, setCopiedId] = useState<'brcode' | 'key' | null>(null);
   const [justReported, setJustReported] = useState(false);
 
   const normalizedParam = (codeParam ?? '').replace(/^#/, '').trim().toUpperCase();
@@ -52,6 +53,29 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
     [order]
   );
 
+  const isOrderAccepted = Boolean(
+    order && order.status !== 'Solicitado' && order.status !== 'Cancelado'
+  );
+
+  const amountToPayCents = useMemo(() => {
+    if (!balance || balance.dueCents <= 0) return 0;
+    const neededDeposit = Math.max(0, balance.expectedDepositCents - balance.confirmedCents);
+    return neededDeposit > 0 ? Math.min(neededDeposit, balance.dueCents) : balance.dueCents;
+  }, [balance]);
+
+  const pixCopyPasteCode = useMemo(() => {
+    if (!order || !isOrderAccepted || !profile.pixKey?.trim() || amountToPayCents <= 0) {
+      return '';
+    }
+    return buildPixCopyPasteCode({
+      pixKey: profile.pixKey,
+      merchantName: profile.pixRecipient || profile.atelierName,
+      merchantCity: 'BRASIL',
+      amountCents: amountToPayCents,
+      txid: order.code,
+    });
+  }, [order, isOrderAccepted, profile.pixKey, profile.pixRecipient, profile.atelierName, amountToPayCents]);
+
   const currentStepIdx = order
     ? TIMELINE.findIndex((t) => t.status === order.status)
     : -1;
@@ -63,12 +87,12 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
     navigate(`/meu-pedido/${cleaned}`);
   }
 
-  function handleCopyPix() {
+  function handleCopyText(text: string, kind: 'brcode' | 'key') {
     if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(profile.pixKey).catch(() => {});
+      navigator.clipboard.writeText(text).catch(() => {});
     }
-    setCopiedPix(true);
-    window.setTimeout(() => setCopiedPix(false), 1800);
+    setCopiedId(kind);
+    window.setTimeout(() => setCopiedId((prev) => (prev === kind ? null : prev)), 1800);
   }
 
   function handleReportPix() {
@@ -256,11 +280,64 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>Encomenda quitada. Obrigada pela preferência.</span>
                 </div>
+              ) : !isOrderAccepted ? (
+                <div
+                  data-testid="tracking-pix-pending-approval"
+                  className="rounded-2xl bg-[#F3EDE4] border border-[#1F1714]/[0.08] p-4 space-y-1.5"
+                >
+                  <p className="text-xs font-bold text-[#1F1714]">
+                    {order.status === 'Cancelado'
+                      ? 'Encomenda cancelada'
+                      : 'Aguardando confirmação da confeitaria'}
+                  </p>
+                  <p className="text-xs text-[#61554E] leading-relaxed">
+                    {order.status === 'Cancelado'
+                      ? 'Esta encomenda foi cancelada e não possui cobrança ativa.'
+                      : `Assim que a ${profile.atelierName} confirmar sua vaga na agenda, o Pix Copia e Cola com o valor exato (${formatBRL(amountToPayCents)}) vai aparecer aqui.`}
+                  </p>
+                </div>
               ) : (
                 <div className="space-y-4">
+                  {pixCopyPasteCode && (
+                    <div
+                      data-testid="tracking-pix-copia-cola"
+                      className="rounded-2xl bg-[#E7F3EE]/65 border border-[#1E6B52]/20 p-4 space-y-3"
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-[#1E6B52] tabular-nums">
+                            Pix Copia e Cola ({formatBRL(amountToPayCents)})
+                          </p>
+                          <p className="text-xs text-[#1E6B52]/85">
+                            Cole no app do seu banco — o valor já entra preenchido.
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleCopyText(pixCopyPasteCode, 'brcode')}
+                          className="min-h-[42px] px-4 rounded-full bg-[#1E6B52] hover:bg-[#16523F] text-[#FFFDF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0 transition-colors"
+                        >
+                          {copiedId === 'brcode' ? (
+                            <Check className="w-3.5 h-3.5" weight="bold" />
+                          ) : (
+                            <Copy className="w-3.5 h-3.5" weight="bold" />
+                          )}
+                          <span>
+                            {copiedId === 'brcode'
+                              ? 'Código Pix copiado'
+                              : 'Copiar Pix Copia e Cola'}
+                          </span>
+                        </button>
+                      </div>
+                      <p className="text-[11px] font-mono text-[#1F1714]/80 bg-[#FFFFFF]/85 border border-[#1E6B52]/15 rounded-xl px-3 py-2 truncate select-all">
+                        {pixCopyPasteCode}
+                      </p>
+                    </div>
+                  )}
+
                   <div className="rounded-2xl bg-[#F3EDE4] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-[11px] font-semibold text-[#61554E]">
+                      <p className="text-xs font-semibold text-[#61554E]">
                         Chave Pix · {profile.pixRecipient}
                       </p>
                       <p className="text-sm font-bold text-[#1F1714] truncate mt-0.5">
@@ -269,15 +346,15 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
                     </div>
                     <button
                       type="button"
-                      onClick={handleCopyPix}
+                      onClick={() => handleCopyText(profile.pixKey, 'key')}
                       className="min-h-[40px] px-4 rounded-full bg-[#1F1714] text-[#FFFDF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
                     >
-                      {copiedPix ? (
+                      {copiedId === 'key' ? (
                         <Check className="w-3.5 h-3.5" />
                       ) : (
                         <Copy className="w-3.5 h-3.5" />
                       )}
-                      <span>{copiedPix ? 'Chave copiada' : 'Copiar chave Pix'}</span>
+                      <span>{copiedId === 'key' ? 'Chave copiada' : 'Copiar chave Pix'}</span>
                     </button>
                   </div>
 
@@ -298,13 +375,7 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
                     >
                       <CheckCircle2 className="w-4 h-4" />
                       <span>
-                        Já fiz o Pix de{' '}
-                        {formatBRL(
-                          balance.confirmedCents === 0
-                            ? balance.expectedDepositCents
-                            : balance.dueCents
-                        )}{' '}
-                        (avisar confeitaria)
+                        Já fiz o Pix de {formatBRL(amountToPayCents)} (avisar confeitaria)
                       </span>
                     </button>
                   )}

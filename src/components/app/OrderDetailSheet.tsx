@@ -29,6 +29,7 @@ import {
 } from '../../utils/appEngine';
 import { detectAllergyAlerts, formatBRL } from '../../utils/confeita';
 import { printKitchenTicket } from '../../utils/kitchenPrint';
+import { buildPixCopyPasteCode } from '../../utils/pixPayload';
 import { useRouter } from '../../utils/router';
 
 interface OrderDetailSheetProps {
@@ -101,6 +102,33 @@ export function OrderDetailSheet({ order, onClose, onEdit }: OrderDetailSheetPro
       trackUrl,
     });
   }, [order, waKind, profile, trackUrl]);
+
+  const pixChargeCents = useMemo(() => {
+    if (!order || !balance || balance.dueCents <= 0) return 0;
+    const neededDeposit = Math.max(0, balance.expectedDepositCents - balance.confirmedCents);
+    return neededDeposit > 0 ? Math.min(neededDeposit, balance.dueCents) : balance.dueCents;
+  }, [order, balance]);
+
+  const pixCopyPasteCode = useMemo(() => {
+    if (!order || !profile.pixKey?.trim() || pixChargeCents <= 0) return '';
+    return buildPixCopyPasteCode({
+      pixKey: profile.pixKey,
+      merchantName: profile.pixRecipient || profile.atelierName,
+      merchantCity: 'BRASIL',
+      amountCents: pixChargeCents,
+      txid: order.code,
+    });
+  }, [order, profile.pixKey, profile.pixRecipient, profile.atelierName, pixChargeCents]);
+
+  const directPixChargeMessage = useMemo(() => {
+    if (!order) return '';
+    return buildOrderWhatsAppTemplate({
+      kind: order.status === 'Solicitado' ? 'confirm' : 'deposit',
+      order,
+      profile,
+      trackUrl,
+    });
+  }, [order, profile, trackUrl]);
 
   function copyText(text: string, id: string, feedback: string) {
     if (navigator.clipboard?.writeText) {
@@ -339,6 +367,58 @@ export function OrderDetailSheet({ order, onClose, onEdit }: OrderDetailSheetPro
                     </div>
                   </div>
 
+                  {pixCopyPasteCode && pixChargeCents > 0 && (
+                    <div
+                      data-testid="order-pix-copia-cola"
+                      className="rounded-[12px] bg-[#E7F3EE]/60 border border-[#1E6B52]/20 p-3 space-y-2.5"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-[#1E6B52] tabular-nums">
+                            Pix Copia e Cola pronto ({formatBRL(pixChargeCents)})
+                          </p>
+                          <p className="text-xs font-medium text-[#1E6B52]/85">
+                            Já vai com o valor exato — sua cliente não erra centavos.
+                          </p>
+                        </div>
+                      </div>
+                      <p className="text-[11px] font-mono text-[#1F1714]/80 bg-[#FFFFFF]/85 border border-[#1E6B52]/15 rounded-[8px] px-2.5 py-1.5 truncate select-all">
+                        {pixCopyPasteCode}
+                      </p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            copyText(
+                              pixCopyPasteCode,
+                              'pix-brcode',
+                              'Pix Copia e Cola copiado — já vai com o valor exato.'
+                            )
+                          }
+                          className="min-h-[38px] px-3.5 rounded-[10px] bg-[#1E6B52] hover:bg-[#16523F] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors"
+                        >
+                          {copiedId === 'pix-brcode' ? (
+                            <Check className="w-3.5 h-3.5" weight="bold" aria-hidden="true" />
+                          ) : (
+                            <Copy className="w-3.5 h-3.5" weight="bold" aria-hidden="true" />
+                          )}
+                          <span>
+                            {copiedId === 'pix-brcode' ? 'Código copiado' : 'Copiar código Pix'}
+                          </span>
+                        </button>
+                        <a
+                          href={buildWhatsAppHref(order.phone, directPixChargeMessage)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="min-h-[38px] px-3.5 rounded-[10px] bg-[#FFFFFF] border border-[#1E6B52]/25 hover:border-[#1E6B52] text-[#1E6B52] text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors"
+                        >
+                          <WhatsappLogo className="w-3.5 h-3.5" weight="fill" aria-hidden="true" />
+                          <span>Enviar cobrança com Pix</span>
+                        </a>
+                      </div>
+                    </div>
+                  )}
+
                   {balance.reportedCents > 0 && (
                     <div className="rounded-[10px] bg-[#FEF3C7]/75 border border-[#B45309]/20 px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                       <div className="text-xs">
@@ -488,7 +568,7 @@ export function OrderDetailSheet({ order, onClose, onEdit }: OrderDetailSheetPro
                     ))}
                   </div>
 
-                  <div className="rounded-[10px] bg-[#F5F0E8]/55 border border-[#1F1714]/[0.07] p-3 text-xs leading-relaxed text-[#1F1714]">
+                  <div className="rounded-[10px] bg-[#F5F0E8]/55 border border-[#1F1714]/[0.07] p-3 text-xs leading-relaxed text-[#1F1714] whitespace-pre-line break-all">
                     {waMessage}
                   </div>
 

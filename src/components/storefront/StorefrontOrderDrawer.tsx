@@ -6,7 +6,6 @@ import {
   Check,
   CheckCircle,
   Clock,
-  Copy,
   MapPin,
   Warning,
   WhatsappLogo,
@@ -97,7 +96,6 @@ export function StorefrontOrderDrawer({
   const [lgpdConsent, setLgpdConsent] = useState(false);
   const [formError, setFormError] = useState('');
   const [confirmedOrder, setConfirmedOrder] = useState<AppOrder | null>(null);
-  const [copiedPix, setCopiedPix] = useState(false);
 
   useEffect(() => {
     if (!product) return;
@@ -116,7 +114,6 @@ export function StorefrontOrderDrawer({
     setLgpdConsent(false);
     setFormError('');
     setConfirmedOrder(null);
-    setCopiedPix(false);
   }, [product, firstOpenDay]);
 
   function toggleExtra(label: string) {
@@ -201,15 +198,6 @@ export function StorefrontOrderDrawer({
     showToast(`Encomenda ${created.code} enviada para ${profile.atelierName}.`);
   }
 
-  function handleCopyPix() {
-    if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(profile.pixKey).catch(() => {});
-    }
-    setCopiedPix(true);
-    showToast('Chave Pix copiada.');
-    window.setTimeout(() => setCopiedPix(false), 1800);
-  }
-
   return (
     <Drawer.Root
       open={Boolean(product)}
@@ -250,20 +238,20 @@ export function StorefrontOrderDrawer({
                   Sua encomenda foi enviada.
                 </Drawer.Title>
                 <Drawer.Description className="text-sm text-[#5C504A] leading-relaxed">
-                  Para garantir sua vaga em{' '}
+                  Recebemos seu pedido para{' '}
                   <strong className="text-[#1F1714]">
                     {formatFriendlyDate(confirmedOrder.deliveryDate, todayIso)} às{' '}
                     {confirmedOrder.time}
                   </strong>
-                  , transfira o sinal de {confirmedOrder.depositPercent}% via Pix.
+                  . Assim que a {profile.atelierName} confirmar a vaga na agenda, o Pix Copia e Cola do sinal ({confirmedOrder.depositPercent}%) fica disponível no acompanhamento e no WhatsApp.
                 </Drawer.Description>
               </div>
 
-              {/* Structured Receipt Card */}
+              {/* Structured Receipt Card (Pix key stays private until baker accepts) */}
               <div className="rounded-xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] divide-y divide-[#1F1714]/[0.08] text-xs">
                 <div className="p-4 flex items-center justify-between gap-3">
                   <span className="text-[#5C504A]">
-                    Sinal de {confirmedOrder.depositPercent}% (Pix)
+                    Sinal previsto ({confirmedOrder.depositPercent}% via Pix)
                   </span>
                   <CurrencyFlow
                     cents={depositSplit.depositCents}
@@ -279,27 +267,13 @@ export function StorefrontOrderDrawer({
                     className="font-semibold text-[#1F1714]"
                   />
                 </div>
-                <div className="p-4 flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="text-[11px] text-[#887B73]">
-                      Chave Pix · {profile.pixRecipient}
-                    </p>
-                    <p className="text-xs font-bold text-[#1F1714] truncate mt-0.5">
-                      {profile.pixKey}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleCopyPix}
-                    className="min-h-[40px] px-3.5 rounded-[10px] bg-[#1F1714] hover:bg-[#3A2E29] text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors"
-                  >
-                    {copiedPix ? (
-                      <Check className="w-3.5 h-3.5 text-[#E7F3EE]" weight="bold" />
-                    ) : (
-                      <Copy className="w-3.5 h-3.5" />
-                    )}
-                    <span>{copiedPix ? 'Copiada' : 'Copiar Pix'}</span>
-                  </button>
+                <div className="p-4 bg-[#F5F0E8]/60 space-y-1">
+                  <p className="text-xs font-semibold text-[#1F1714]">
+                    Pix liberado após confirmação da confeitaria
+                  </p>
+                  <p className="text-xs text-[#5C504A] leading-relaxed">
+                    Para sua segurança, o Pix Copia e Cola com o valor exato aparece assim que a {profile.atelierName} aceitar sua encomenda.
+                  </p>
                 </div>
               </div>
 

@@ -5,6 +5,7 @@ import {
   Check,
   Copy,
   GearSix,
+  InstagramLogo,
   LinkSimple,
   Plus,
   Users,
@@ -13,11 +14,13 @@ import {
 } from '@phosphor-icons/react';
 import { AgendaView } from '../components/app/AgendaView';
 import { ClientsView } from '../components/app/ClientsView';
+import { InstallPwaBanner } from '../components/app/InstallPwaBanner';
 import { LinkCatalogView } from '../components/app/LinkCatalogView';
 import { MoneyView } from '../components/app/MoneyView';
 import { OrderDetailSheet } from '../components/app/OrderDetailSheet';
 import { OrderFormModal } from '../components/app/OrderFormModal';
 import { SettingsView } from '../components/app/SettingsView';
+import { StoryCardModal } from '../components/app/StoryCardModal';
 import { usePitanga } from '../components/pitanga/PitangaProvider';
 import { useConfeitaStore } from '../store/confeitaStore';
 import {
@@ -58,11 +61,12 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
   const { startOnboarding } = usePitanga();
 
   const [activeTab, setActiveTab] = useState<BakerTab>('agenda');
-  const [agendaViewMode, setAgendaViewMode] = useState<'list' | 'kanban'>('list');
+  const [agendaViewMode, setAgendaViewMode] = useState<'list' | 'kanban' | 'prep'>('list');
   const [copiedStorefrontLink, setCopiedStorefrontLink] = useState(false);
   const [seedingCloud, setSeedingCloud] = useState(false);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [orderModalOpen, setOrderModalOpen] = useState(false);
+  const [storyModalOpen, setStoryModalOpen] = useState(false);
   const [editingOrder, setEditingOrder] = useState<AppOrder | null>(null);
   const [prefillCustomer, setPrefillCustomer] = useState<{
     name: string;
@@ -276,6 +280,15 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
                 <ArrowUpRight className="w-3 h-3 shrink-0" weight="bold" aria-hidden="true" />
               </button>
             </div>
+            <button
+              type="button"
+              onClick={() => setStoryModalOpen(true)}
+              data-testid="sidebar-open-story-btn"
+              className="w-full min-h-[34px] px-2.5 rounded-[9px] bg-[#FFFFFF] border border-[#C92A4F]/25 hover:border-[#C92A4F] hover:bg-[#FDF0F3] text-xs font-semibold text-[#C92A4F] inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <InstagramLogo className="w-3.5 h-3.5 shrink-0" weight="fill" aria-hidden="true" />
+              <span>Criar Stories de vagas</span>
+            </button>
           </div>
           {!cloudSynced && (
             <button
@@ -383,6 +396,8 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
             </div>
           )}
 
+          <InstallPwaBanner />
+
           <div className="lg:hidden space-y-0.5">
             <h1 className="font-display text-2xl font-bold tracking-[-0.02em] text-[#1F1714]">
               {tabMeta[activeTab].title}
@@ -397,7 +412,9 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
               onViewModeChange={setAgendaViewMode}
             />
           )}
-          {activeTab === 'link' && <LinkCatalogView />}
+          {activeTab === 'link' && (
+            <LinkCatalogView onOpenStoryModal={() => setStoryModalOpen(true)} />
+          )}
           {activeTab === 'clientes' && (
             <ClientsView
               onSelectOrder={(o) => setSelectedOrderId(o.id)}
@@ -461,6 +478,11 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
           setPrefillCustomer(null);
         }}
         onSaved={(created) => setSelectedOrderId(created.id)}
+      />
+
+      <StoryCardModal
+        open={storyModalOpen}
+        onClose={() => setStoryModalOpen(false)}
       />
     </div>
   );

@@ -4,6 +4,8 @@ import {
   CaretRight,
   Check,
   CheckCircle,
+  CookingPot,
+  Copy,
   Kanban,
   ListChecks,
   MagnifyingGlass,
@@ -11,6 +13,7 @@ import {
   Rows,
   Tray,
   Warning,
+  WhatsappLogo,
 } from '@phosphor-icons/react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { CountFlow } from '../CurrencyFlow';
@@ -27,6 +30,7 @@ import {
 import {
   addDaysIso,
   buildProductionList,
+  buildWhatsAppHref,
   computeDayCapacity,
   computeMoneyTag,
   formatFriendlyDate,
@@ -36,15 +40,20 @@ import {
   type AppOrder,
 } from '../../utils/appEngine';
 import { detectAllergyAlerts, formatBRL } from '../../utils/confeita';
+import {
+  buildKitchenPrepSummary,
+  buildKitchenPrepWhatsAppText,
+  type PrepHorizonDays,
+} from '../../utils/kitchenPrep';
 
 interface AgendaViewProps {
   onSelectOrder: (order: AppOrder) => void;
   onNewOrder: () => void;
-  onViewModeChange?: (mode: 'list' | 'kanban') => void;
+  onViewModeChange?: (mode: 'list' | 'kanban' | 'prep') => void;
 }
 
 type AgendaFilter = 'todos' | 'hoje' | 'amanha' | 'pendentes' | 'saldo';
-type AgendaViewMode = 'list' | 'kanban';
+type AgendaViewMode = 'list' | 'kanban' | 'prep';
 
 export function AgendaView({
   onSelectOrder,
@@ -58,18 +67,26 @@ export function AgendaView({
     orders,
     updateOrderStatus,
     confirmReportedPayments,
+    showToast,
   } = useConfeitaStore();
 
   const prefersReducedMotion = useReducedMotion();
   const [filter, setFilter] = useState<AgendaFilter>('todos');
   const [viewMode, setViewMode] = useState<AgendaViewMode>('list');
+  const [prepHorizon, setPrepHorizon] = useState<PrepHorizonDays>(3);
+  const [checkedPrepKeys, setCheckedPrepKeys] = useState<Record<string, boolean>>({});
+  const [copiedPrepList, setCopiedPrepList] = useState(false);
   const [mobileStage, setMobileStage] = useState<KanbanStageStatus>('Solicitado');
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [productionMode, setProductionMode] = useState(false);
 
   const effectiveViewMode: AgendaViewMode =
-    !productionMode && viewMode === 'kanban' ? 'kanban' : 'list';
+    !productionMode && viewMode === 'kanban'
+      ? 'kanban'
+      : !productionMode && viewMode === 'prep'
+        ? 'prep'
+        : 'list';
 
   useEffect(() => {
     onViewModeChange?.(effectiveViewMode);
@@ -84,6 +101,10 @@ export function AgendaView({
   function selectViewMode(mode: AgendaViewMode) {
     setProductionMode(false);
     setViewMode(mode);
+  }
+
+  function togglePrepKey(key: string) {
+    setCheckedPrepKeys((prev) => ({ ...prev, [key]: !prev[key] }));
   }
 
   const tomorrowIso = useMemo(() => addDaysIso(todayIso, 1), [todayIso]);
@@ -177,6 +198,41 @@ export function AgendaView({
     [orders, todayIso]
   );
 
+  const kitchenPrepSummary = useMemo(
+    () => buildKitchenPrepSummary(orders, todayIso, prepHorizon),
+    [orders, todayIso, prepHorizon]
+  );
+
+  const prepCheckedSet = useMemo(
+    () =>
+      new Set(
+        Object.entries(checkedPrepKeys)
+          .filter(([, checked]) => checked)
+          .map(([key]) => key)
+      ),
+    [checkedPrepKeys]
+  );
+
+  const kitchenPrepWhatsAppText = useMemo(
+    () =>
+      buildKitchenPrepWhatsAppText(
+        kitchenPrepSummary,
+        profile.atelierName,
+        todayIso,
+        prepCheckedSet
+      ),
+    [kitchenPrepSummary, profile.atelierName, todayIso, prepCheckedSet]
+  );
+
+  function handleCopyPrepList() {
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(kitchenPrepWhatsAppText).catch(() => {});
+    }
+    setCopiedPrepList(true);
+    showToast('Lista de pré-preparo copiada para o WhatsApp.');
+    window.setTimeout(() => setCopiedPrepList(false), 1800);
+  }
+
   return (
     <div className="space-y-6">
       {/* Compact Pending Decisions Strip */}
@@ -218,7 +274,7 @@ export function AgendaView({
                 <button
                   type="button"
                   onClick={() => updateOrderStatus(order.id, 'Confirmado')}
-                  className="min-h-[38px] px-3.5 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+                  className="min-h-[44px] sm:min-h-[38px] px-3.5 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 transition-colors"
                 >
                   <Check className="w-3.5 h-3.5" weight="bold" />
                   <span>Aceitar</span>
@@ -250,7 +306,7 @@ export function AgendaView({
                   <button
                     type="button"
                     onClick={() => confirmReportedPayments(order.id)}
-                    className="min-h-[38px] px-3.5 rounded-[10px] bg-[#1E6B52] hover:bg-[#16523F] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+                    className="min-h-[44px] sm:min-h-[38px] px-3.5 rounded-[10px] bg-[#1E6B52] hover:bg-[#16523F] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 transition-colors"
                   >
                     <CheckCircle className="w-3.5 h-3.5" weight="bold" />
                     <span>Conferir Pix</span>
@@ -394,6 +450,21 @@ export function AgendaView({
                 <Kanban className="w-3.5 h-3.5" weight="bold" aria-hidden="true" />
                 <span>Por etapa</span>
               </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={!productionMode && viewMode === 'prep'}
+                onClick={() => selectViewMode('prep')}
+                data-testid="agenda-tab-prep"
+                className={`min-h-[32px] px-3 rounded-[8px] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                  !productionMode && viewMode === 'prep'
+                    ? 'bg-[#FFFFFF] text-[#1F1714] shadow-[0_1px_3px_rgba(31,23,20,0.1)]'
+                    : 'text-[#5C504A] hover:text-[#1F1714]'
+                }`}
+              >
+                <CookingPot className="w-3.5 h-3.5" weight="bold" aria-hidden="true" />
+                <span>Pré-preparo</span>
+              </button>
             </div>
 
             <button
@@ -425,37 +496,39 @@ export function AgendaView({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          {(
-            [
-              { id: 'todos', label: 'Todos' },
-              { id: 'hoje', label: 'Hoje' },
-              { id: 'amanha', label: 'Amanhã' },
-              { id: 'pendentes', label: 'Pendentes' },
-              { id: 'saldo', label: 'Saldo em aberto' },
-            ] as const
-          ).map((tab) => {
-            const active = !productionMode && !selectedDay && filter === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => {
-                  setProductionMode(false);
-                  setSelectedDay(null);
-                  setFilter(tab.id);
-                }}
-                className={`min-h-[34px] px-3 rounded-[9px] text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
-                  active
-                    ? 'bg-[#1F1714] text-[#FEFCF9] border-[#1F1714]'
-                    : 'bg-[#FEFCF9] text-[#5C504A] border-[#1F1714]/[0.09] hover:border-[#1F1714]/30 hover:text-[#1F1714]'
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
+        {viewMode !== 'prep' && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            {(
+              [
+                { id: 'todos', label: 'Todos' },
+                { id: 'hoje', label: 'Hoje' },
+                { id: 'amanha', label: 'Amanhã' },
+                { id: 'pendentes', label: 'Pendentes' },
+                { id: 'saldo', label: 'Saldo em aberto' },
+              ] as const
+            ).map((tab) => {
+              const active = !productionMode && !selectedDay && filter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => {
+                    setProductionMode(false);
+                    setSelectedDay(null);
+                    setFilter(tab.id);
+                  }}
+                  className={`min-h-[34px] px-3 rounded-[9px] text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+                    active
+                      ? 'bg-[#1F1714] text-[#FEFCF9] border-[#1F1714]'
+                      : 'bg-[#FEFCF9] text-[#5C504A] border-[#1F1714]/[0.09] hover:border-[#1F1714]/30 hover:text-[#1F1714]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Main Feed: Production List OR Amie-Inspired Calm Timeline */}
@@ -557,6 +630,216 @@ export function AgendaView({
                 </div>
               </div>
             ))
+          )}
+        </section>
+      ) : viewMode === 'prep' ? (
+        <section
+          aria-label="Pré-preparo da semana"
+          data-testid="agenda-prep-section"
+          className="space-y-4 pb-32"
+        >
+          {/* Horizon Switcher + Consolidated Totals + Copy List */}
+          <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] shadow-[0_2px_10px_-4px_rgba(31,23,20,0.08)] p-4 sm:p-5 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="space-y-0.5">
+                <h2 className="font-display text-lg font-bold text-[#1F1714]">
+                  Pré-preparo e lista de compras
+                </h2>
+                <p className="text-xs font-medium text-[#5C504A] tabular-nums">
+                  {kitchenPrepSummary.activeOrdersCount}{' '}
+                  {kitchenPrepSummary.activeOrdersCount === 1
+                    ? 'produção confirmada'
+                    : 'produções confirmadas'}{' '}
+                  · Saldo previsto a receber:{' '}
+                  <strong className="text-[#1F1714]">
+                    {formatBRL(kitchenPrepSummary.receivableCents)}
+                  </strong>
+                </p>
+              </div>
+
+              <div
+                role="tablist"
+                aria-label="Período de pré-preparo"
+                className="inline-flex items-center p-1 rounded-[10px] bg-[#F6F1E9] border border-[#1F1714]/[0.08] self-start sm:self-auto"
+              >
+                {([3, 7] as const).map((days) => {
+                  const active = prepHorizon === days;
+                  return (
+                    <button
+                      key={days}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setPrepHorizon(days)}
+                      className={`min-h-[34px] px-3 rounded-[8px] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                        active
+                          ? 'bg-[#FFFFFF] text-[#1F1714] shadow-[0_1px_3px_rgba(31,23,20,0.1)]'
+                          : 'text-[#5C504A] hover:text-[#1F1714]'
+                      }`}
+                    >
+                      Próximos {days} dias
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#1F1714]/[0.07]">
+              <button
+                type="button"
+                onClick={handleCopyPrepList}
+                data-testid="prep-copy-whatsapp-btn"
+                className="min-h-[42px] px-4 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                {copiedPrepList ? (
+                  <Check className="w-4 h-4 text-[#E7F3EE]" weight="bold" aria-hidden="true" />
+                ) : (
+                  <Copy className="w-4 h-4" weight="bold" aria-hidden="true" />
+                )}
+                <span>
+                  {copiedPrepList ? 'Lista copiada!' : 'Copiar lista pro WhatsApp'}
+                </span>
+              </button>
+
+              <a
+                href={buildWhatsAppHref(profile.whatsapp, kitchenPrepWhatsAppText)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[42px] px-4 rounded-[10px] bg-[#E7F3EE] hover:bg-[#1E6B52] text-[#1E6B52] hover:text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+              >
+                <WhatsappLogo className="w-4 h-4" weight="fill" aria-hidden="true" />
+                <span>Mandar no WhatsApp</span>
+              </a>
+            </div>
+          </div>
+
+          {/* Highlighted Allergies Block for the Period */}
+          {kitchenPrepSummary.allergyNotices.length > 0 && (
+            <div
+              data-testid="prep-allergy-alert"
+              className="rounded-2xl bg-[#FEE2E2]/80 border border-[#B91C1C]/20 p-4 space-y-2.5"
+            >
+              <div className="flex items-center gap-2 text-xs font-bold text-[#B91C1C]">
+                <Warning className="w-4 h-4 shrink-0" weight="fill" aria-hidden="true" />
+                <span>
+                  Atenção às restrições alimentares nos próximos {prepHorizon} dias (
+                  {kitchenPrepSummary.allergyNotices.length})
+                </span>
+              </div>
+              <ul className="space-y-1.5">
+                {kitchenPrepSummary.allergyNotices.map((notice) => (
+                  <li
+                    key={notice.orderId}
+                    className="text-xs font-semibold text-[#7F1D1D] flex flex-wrap items-center justify-between gap-2 bg-[#FFFFFF]/75 rounded-[10px] px-3 py-2 tabular-nums"
+                  >
+                    <span>
+                      <strong className="text-[#B91C1C]">
+                        {notice.allergies.join(', ')}
+                      </strong>
+                      {' · '}
+                      {notice.customerName} ({notice.productName})
+                    </span>
+                    <span className="text-[#991B1B] font-semibold">
+                      {formatFriendlyDate(notice.deliveryDate, todayIso)} · {notice.time}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Pending Solicitado Notice */}
+          {kitchenPrepSummary.pendingOrdersCount > 0 && (
+            <div className="rounded-2xl bg-[#FEF3C7]/65 border border-[#B45309]/20 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <p className="text-xs font-semibold text-[#92400E] tabular-nums">
+                + {kitchenPrepSummary.pendingOrdersCount}{' '}
+                {kitchenPrepSummary.pendingOrdersCount === 1
+                  ? 'encomenda em Solicitado ainda aguardando sua confirmação/sinal neste período.'
+                  : 'encomendas em Solicitado ainda aguardando sua confirmação/sinal neste período.'}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setViewMode('list');
+                  setFilter('pendentes');
+                }}
+                className="min-h-[36px] px-3 rounded-[9px] bg-[#FFFFFF] border border-[#B45309]/25 text-xs font-semibold text-[#92400E] hover:bg-[#FEF3C7] cursor-pointer whitespace-nowrap self-start sm:self-auto"
+              >
+                Revisar pendentes
+              </button>
+            </div>
+          )}
+
+          {/* Consolidated Product + Size Checklist */}
+          {kitchenPrepSummary.groups.length === 0 ? (
+            <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] shadow-[0_2px_10px_-4px_rgba(31,23,20,0.08)] p-10 text-center space-y-2">
+              <p className="font-display text-xl font-bold text-[#1F1714]">
+                Nenhuma produção confirmada nos próximos {prepHorizon} dias
+              </p>
+              <p className="text-sm font-medium text-[#5C504A]">
+                Assim que você confirmar encomendas na agenda, os totais por sabor e tamanho aparecem somados aqui.
+              </p>
+            </div>
+          ) : (
+            <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] shadow-[0_2px_10px_-4px_rgba(31,23,20,0.08)] divide-y divide-[#1F1714]/[0.07] overflow-hidden">
+              {kitchenPrepSummary.groups.map((group) => {
+                const checked = Boolean(checkedPrepKeys[group.key]);
+                return (
+                  <label
+                    key={group.key}
+                    className={`p-4 flex items-start gap-3.5 cursor-pointer transition-colors ${
+                      checked ? 'bg-[#F5F0E8]/50' : 'hover:bg-[#FEFCF9]'
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => togglePrepKey(group.key)}
+                      className="mt-0.5 w-5 h-5 rounded-[6px] accent-[#1E6B52] shrink-0 cursor-pointer"
+                    />
+                    <div className="flex-1 min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <p
+                          className={`font-display text-base font-semibold tabular-nums ${
+                            checked
+                              ? 'line-through text-[#887B73]'
+                              : 'text-[#1F1714]'
+                          }`}
+                        >
+                          <span className="text-[#C92A4F] font-bold">
+                            {group.quantity}×
+                          </span>{' '}
+                          {group.productName}{' '}
+                          <span className="font-sans text-xs font-semibold text-[#5C504A]">
+                            · {group.sizeLabel}
+                          </span>
+                        </p>
+                        {group.hasAllergy && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FEE2E2] text-[#B91C1C] text-xs font-semibold">
+                            <Warning className="w-3 h-3" weight="fill" aria-hidden="true" />
+                            <span>Com restrição</span>
+                          </span>
+                        )}
+                      </div>
+                      {(group.batters.length > 0 || group.fillings.length > 0) && (
+                        <p className="text-xs font-medium text-[#5C504A]">
+                          {[
+                            group.batters.length > 0
+                              ? `Massas: ${group.batters.join(', ')}`
+                              : null,
+                            group.fillings.length > 0
+                              ? `Recheios: ${group.fillings.join(', ')}`
+                              : null,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </p>
+                      )}
+                    </div>
+                  </label>
+                );
+              })}
+            </div>
           )}
         </section>
       ) : viewMode === 'kanban' ? (
@@ -916,6 +1199,55 @@ export function AgendaView({
                               </span>
                             </div>
                           )}
+
+                          {/* Mobile 1-Thumb Quick Action Row (< 768px, >= 44px touch targets) */}
+                          {(() => {
+                            const hasPixToCheck = getReportedPaidCents(order) > 0;
+                            const nextStage = getNextKanbanStatus(order.status);
+                            const advanceText = getKanbanAdvanceLabel(order.status);
+                            return (
+                              <div className="md:hidden pt-2 border-t border-[#1F1714]/[0.07] flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => onSelectOrder(order)}
+                                  className="min-h-[44px] px-3.5 rounded-[10px] bg-[#F5F0E8] hover:bg-[#EBE3D7] text-[#1F1714] text-xs font-semibold inline-flex items-center justify-center cursor-pointer whitespace-nowrap"
+                                >
+                                  Abrir
+                                </button>
+                                {hasPixToCheck ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => confirmReportedPayments(order.id)}
+                                    className="flex-1 min-h-[44px] px-3.5 rounded-[10px] bg-[#1E6B52] hover:bg-[#16523F] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                                  >
+                                    <CheckCircle className="w-4 h-4" weight="bold" aria-hidden="true" />
+                                    <span>Conferir Pix</span>
+                                  </button>
+                                ) : order.status === 'Solicitado' ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => updateOrderStatus(order.id, 'Confirmado')}
+                                    className="flex-1 min-h-[44px] px-3.5 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                                  >
+                                    <Check className="w-4 h-4" weight="bold" aria-hidden="true" />
+                                    <span>Aceitar pedido</span>
+                                  </button>
+                                ) : nextStage ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => updateOrderStatus(order.id, nextStage)}
+                                    style={{
+                                      backgroundColor: statusTokens.buttonHoverBg,
+                                      color: '#FEFCF9',
+                                    }}
+                                    className="flex-1 min-h-[44px] px-3.5 rounded-[10px] text-xs font-semibold inline-flex items-center justify-center cursor-pointer whitespace-nowrap"
+                                  >
+                                    {advanceText}
+                                  </button>
+                                ) : null}
+                              </div>
+                            );
+                          })()}
                         </div>
                       </div>
                     );

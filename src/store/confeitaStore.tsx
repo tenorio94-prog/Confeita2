@@ -58,9 +58,32 @@ import {
   type OrderStatus,
   type StoreProduct,
 } from '../utils/appEngine';
+import type { ClientExtraMetadata, ClientNotesMap } from '../utils/clientMetadata';
 
 const STORAGE_KEY = 'confeita_v2_state_v1';
 const PUBLIC_ORDER_TARGETS_KEY = 'confeita_public_order_targets_v1';
+const CLIENT_NOTES_STORAGE_KEY = 'confeita_client_notes_v1';
+
+function loadClientNotes(): ClientNotesMap {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = window.localStorage.getItem(CLIENT_NOTES_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as ClientNotesMap;
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function persistClientNotes(map: ClientNotesMap) {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(CLIENT_NOTES_STORAGE_KEY, JSON.stringify(map));
+  } catch {
+    // Ignore storage quota errors in restricted environments
+  }
+}
 
 export interface PublicOrderTarget {
   slug: string;
@@ -349,6 +372,7 @@ export interface ConfeitaStoreContextValue {
   profile: AtelierProfile;
   products: StoreProduct[];
   orders: AppOrder[];
+  clientNotesByKey: ClientNotesMap;
   toast: UndoToast | null;
   dismissToast: () => void;
   showToast: (message: string, undo?: { label: string; onUndo: () => void }) => void;
@@ -392,6 +416,7 @@ export interface ConfeitaStoreContextValue {
   upsertProduct: (product: StoreProduct) => void;
   toggleProductActive: (productId: string) => void;
   deleteProduct: (productId: string) => void;
+  updateClientNotes: (clientKey: string, patch: ClientExtraMetadata) => void;
   resetDemoData: () => void;
 }
 
@@ -399,6 +424,9 @@ const ConfeitaStoreContext = createContext<ConfeitaStoreContextValue | null>(nul
 
 export function ConfeitaStoreProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<PersistedState>(() => loadState());
+  const [clientNotesByKey, setClientNotesByKey] = useState<ClientNotesMap>(() =>
+    loadClientNotes()
+  );
   const [toast, setToast] = useState<UndoToast | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
@@ -1089,6 +1117,34 @@ export function ConfeitaStoreProvider({ children }: { children: ReactNode }) {
     [isCloudActive, cloudSlug, showToast, upsertProduct]
   );
 
+  const updateClientNotes = useCallback(
+    (clientKey: string, patch: ClientExtraMetadata) => {
+      setClientNotesByKey((prev) => {
+        const current = prev[clientKey] ?? {};
+        const nextEntry: ClientExtraMetadata = {
+          birthdayMmDd:
+            patch.birthdayMmDd !== undefined
+              ? patch.birthdayMmDd.trim() || undefined
+              : current.birthdayMmDd,
+          notes:
+            patch.notes !== undefined
+              ? patch.notes.trim() || undefined
+              : current.notes,
+        };
+        const nextMap: ClientNotesMap = { ...prev };
+        if (!nextEntry.birthdayMmDd && !nextEntry.notes) {
+          delete nextMap[clientKey];
+        } else {
+          nextMap[clientKey] = nextEntry;
+        }
+        persistClientNotes(nextMap);
+        return nextMap;
+      });
+      showToast('Anotação da cliente salva.');
+    },
+    [showToast]
+  );
+
   const resetDemoData = useCallback(() => {
     if (isCloudActive) {
       showToast('Sua conta está salva na nuvem. Clique em Sair da conta para voltar à demonstração.');
@@ -1109,6 +1165,7 @@ export function ConfeitaStoreProvider({ children }: { children: ReactNode }) {
       profile: state.profile,
       products: state.products,
       orders: state.orders,
+      clientNotesByKey,
       toast,
       dismissToast,
       showToast,
@@ -1129,6 +1186,7 @@ export function ConfeitaStoreProvider({ children }: { children: ReactNode }) {
       upsertProduct,
       toggleProductActive,
       deleteProduct,
+      updateClientNotes,
       resetDemoData,
     }),
     [
@@ -1140,6 +1198,7 @@ export function ConfeitaStoreProvider({ children }: { children: ReactNode }) {
       state.profile,
       state.products,
       state.orders,
+      clientNotesByKey,
       toast,
       dismissToast,
       showToast,
@@ -1160,6 +1219,7 @@ export function ConfeitaStoreProvider({ children }: { children: ReactNode }) {
       upsertProduct,
       toggleProductActive,
       deleteProduct,
+      updateClientNotes,
       resetDemoData,
     ]
   );

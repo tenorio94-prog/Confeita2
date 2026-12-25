@@ -1,10 +1,12 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
   ArrowSquareOut as ExternalLink,
+  Camera,
   Check,
   Copy,
   Eye,
   EyeSlash as EyeOff,
+  InstagramLogo,
   PencilSimple as Pencil,
   Plus,
   ShareNetwork as Share2,
@@ -17,6 +19,11 @@ import { useConfeitaStore } from '../../store/confeitaStore';
 import { type StoreProduct } from '../../utils/appEngine';
 import { getPublicAppOrigin, resolveBrandDomain } from '../../utils/brand';
 import { formatBRL } from '../../utils/confeita';
+import {
+  compressImageFileToDataUrl,
+  estimateDataUrlBytes,
+  formatFileSizeKb,
+} from '../../utils/imageCompress';
 import { useRouter } from '../../utils/router';
 import { ResilientImage } from '../ResilientImage';
 
@@ -35,7 +42,11 @@ const CATEGORIES = [
   'Sazonais',
 ];
 
-export function LinkCatalogView() {
+interface LinkCatalogViewProps {
+  onOpenStoryModal?: () => void;
+}
+
+export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
   const {
     profile,
     products,
@@ -57,9 +68,13 @@ export function LinkCatalogView() {
   const [pSubtitle, setPSubtitle] = useState('');
   const [pPriceReais, setPPriceReais] = useState('145,00');
   const [pImage, setPImage] = useState<string>(IMAGES.boloMorango);
+  const [pPhotoBytes, setPPhotoBytes] = useState<number | null>(null);
+  const [compressingPhoto, setCompressingPhoto] = useState(false);
+  const [photoError, setPhotoError] = useState('');
   const [pSizesText, setPSizesText] = useState('1,5 kg (15 fatias), 2 kg (20 fatias)');
   const [pBattersText, setPBattersText] = useState('Baunilha amanteigada, Chocolate 50%');
   const [pFillingsText, setPFillingsText] = useState('Ninho com morangos, Brigadeiro belga');
+  const photoInputRef = useRef<HTMLInputElement | null>(null);
 
   const storefrontPath = `/p/${profile.slug}`;
   const brandDomain = resolveBrandDomain();
@@ -84,6 +99,8 @@ export function LinkCatalogView() {
     setPSubtitle('');
     setPPriceReais('145,00');
     setPImage(IMAGES.boloMorango);
+    setPPhotoBytes(null);
+    setPhotoError('');
     setPSizesText('1,5 kg (15 fatias), 2 kg (20 fatias)');
     setPBattersText('Baunilha amanteigada, Chocolate 50%');
     setPFillingsText('Ninho com morangos, Brigadeiro belga');
@@ -97,10 +114,42 @@ export function LinkCatalogView() {
     setPSubtitle(prod.subtitle);
     setPPriceReais((prod.basePriceCents / 100).toFixed(2).replace('.', ','));
     setPImage(prod.image);
+    setPPhotoBytes(
+      prod.image.startsWith('data:image/') ? estimateDataUrlBytes(prod.image) : null
+    );
+    setPhotoError('');
     setPSizesText(prod.sizes.map((s) => s.label).join(', '));
     setPBattersText(prod.batters.join(', '));
     setPFillingsText(prod.fillings.join(', '));
     setEditorOpen(true);
+  }
+
+  async function handlePhotoSelected(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    // Reset input value so selecting the same file again still triggers onChange
+    e.target.value = '';
+    if (!file) return;
+
+    setCompressingPhoto(true);
+    setPhotoError('');
+    try {
+      const compressed = await compressImageFileToDataUrl(file, {
+        maxDimension: 840,
+        quality: 0.82,
+        maxBytes: 110 * 1024,
+      });
+      setPImage(compressed.dataUrl);
+      setPPhotoBytes(compressed.bytes);
+      showToast(`Foto otimizada (${formatFileSizeKb(compressed.bytes)}) e pronta pro cardápio.`);
+    } catch (err) {
+      setPhotoError(
+        err instanceof Error
+          ? err.message
+          : 'Não conseguimos ler essa foto. Tente outra imagem.'
+      );
+    } finally {
+      setCompressingPhoto(false);
+    }
   }
 
   function handleSaveProduct(e: FormEvent) {
@@ -190,6 +239,18 @@ export function LinkCatalogView() {
             <span>Abrir minha vitrine</span>
             <ExternalLink className="w-4 h-4" />
           </button>
+
+          {onOpenStoryModal && (
+            <button
+              type="button"
+              onClick={onOpenStoryModal}
+              data-testid="link-open-story-btn"
+              className="min-h-[44px] px-4 rounded-full bg-[#FFFDF9]/14 hover:bg-[#FFFDF9]/22 text-[#FFFDF9] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <InstagramLogo className="w-4 h-4 text-[#F6C8D2]" weight="fill" aria-hidden="true" />
+              <span>Criar Stories de vagas</span>
+            </button>
+          )}
 
           <a
             href={shareWhatsAppHref}
@@ -507,32 +568,109 @@ export function LinkCatalogView() {
                   />
                 </div>
 
-                <div className="space-y-1.5">
-                  <span className="text-xs font-semibold text-[#61554E]">
-                    Foto do cardápio
-                  </span>
-                  <div className="grid grid-cols-4 gap-2">
-                    {PHOTO_OPTIONS.map((opt) => {
-                      const active = pImage === opt.src;
-                      return (
-                        <button
-                          key={opt.src}
-                          type="button"
-                          onClick={() => setPImage(opt.src)}
-                          className={`rounded-xl overflow-hidden border-2 aspect-square cursor-pointer transition-all ${
-                            active
-                              ? 'border-[#C92A4F] ring-2 ring-[#C92A4F]/25'
-                              : 'border-transparent opacity-75 hover:opacity-100'
-                          }`}
-                        >
-                          <ResilientImage
-                            src={opt.src}
-                            alt={opt.label}
-                            className="w-full h-full object-cover"
-                          />
-                        </button>
-                      );
-                    })}
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-[#61554E]">
+                      Foto do cardápio
+                    </span>
+                    {pPhotoBytes !== null && (
+                      <span
+                        data-testid="product-photo-size-badge"
+                        className="px-2 py-0.5 rounded-full bg-[#E7F3EE] text-[#1E6B52] text-[11px] font-semibold tabular-nums"
+                      >
+                        Otimizada · {formatFileSizeKb(pPhotoBytes)}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Tactile Camera / Gallery Uploader with Instant Preview */}
+                  <div className="rounded-2xl bg-[#FAF7F2] border border-[#1F1714]/[0.1] p-3 flex items-center gap-3.5">
+                    <div className="w-20 h-20 rounded-xl overflow-hidden bg-[#F3EDE4] border border-[#1F1714]/[0.08] shrink-0">
+                      <ResilientImage
+                        src={pImage}
+                        alt={pName || 'Prévia da foto do doce'}
+                        fallbackTitle={pName || 'Foto do doce'}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+
+                    <div className="flex-1 min-w-0 space-y-2">
+                      <input
+                        ref={photoInputRef}
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => void handlePhotoSelected(e)}
+                        data-testid="product-photo-upload-input"
+                        className="sr-only"
+                      />
+                      <button
+                        type="button"
+                        disabled={compressingPhoto}
+                        onClick={() => photoInputRef.current?.click()}
+                        className="w-full min-h-[42px] px-3.5 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] disabled:opacity-60 text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                      >
+                        <Camera className="w-4 h-4 shrink-0" weight="bold" aria-hidden="true" />
+                        <span>
+                          {compressingPhoto
+                            ? 'Otimizando foto…'
+                            : 'Tirar foto ou escolher da galeria'}
+                        </span>
+                      </button>
+
+                      <div className="flex items-center justify-between gap-2 text-[11px] text-[#5C504A]">
+                        <span>Leve e rápida pro celular (até 110 KB)</span>
+                        {pImage.startsWith('data:image/') && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPImage(IMAGES.boloMorango);
+                              setPPhotoBytes(null);
+                              setPhotoError('');
+                            }}
+                            className="font-semibold text-[#B91C1C] hover:underline cursor-pointer shrink-0"
+                          >
+                            Remover
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {photoError && (
+                    <p className="text-xs font-semibold text-[#B91C1C]">{photoError}</p>
+                  )}
+
+                  <div className="space-y-1">
+                    <p className="text-[11px] font-medium text-[#887B73]">
+                      Ou escolha uma foto pronta de exemplo:
+                    </p>
+                    <div className="grid grid-cols-4 gap-2">
+                      {PHOTO_OPTIONS.map((opt) => {
+                        const active = pImage === opt.src;
+                        return (
+                          <button
+                            key={opt.src}
+                            type="button"
+                            onClick={() => {
+                              setPImage(opt.src);
+                              setPPhotoBytes(null);
+                              setPhotoError('');
+                            }}
+                            className={`rounded-xl overflow-hidden border-2 aspect-square cursor-pointer transition-all ${
+                              active
+                                ? 'border-[#C92A4F] ring-2 ring-[#C92A4F]/25'
+                                : 'border-transparent opacity-75 hover:opacity-100'
+                            }`}
+                          >
+                            <ResilientImage
+                              src={opt.src}
+                              alt={opt.label}
+                              className="w-full h-full object-cover"
+                            />
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
 

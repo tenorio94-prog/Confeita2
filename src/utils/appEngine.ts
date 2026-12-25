@@ -6,6 +6,7 @@ import {
   type MessageTone,
   type PaletteId,
 } from './confeita';
+import { buildPixCopyPasteCode } from './pixPayload';
 
 export type OrderStatus =
   | 'Solicitado'
@@ -396,17 +397,35 @@ export function buildOrderWhatsAppTemplate(params: {
   const dateLabel = formatFriendlyDate(order.deliveryDate);
   const warm = profile.whatsappTone === 'carinhoso';
 
+  const buildPixBlock = (amountCents: number): string => {
+    if (!profile.pixKey?.trim() || amountCents <= 0) return '';
+    const brCode = buildPixCopyPasteCode({
+      pixKey: profile.pixKey,
+      merchantName: profile.pixRecipient || profile.atelierName,
+      merchantCity: 'BRASIL',
+      amountCents,
+      txid: order.code,
+    });
+    if (!brCode) return '';
+    return `\n\nPix Copia e Cola (${formatBRL(amountCents)}):\n${brCode}`;
+  };
+
   if (kind === 'confirm') {
-    return warm
+    const pixBlock = buildPixBlock(bal.expectedDepositCents);
+    const base = warm
       ? `Oi, ${firstName}! Recebi sua encomenda ${order.code} (${order.productName} · ${order.sizeLabel}) para ${dateLabel} às ${order.time} na ${profile.atelierName}. Para segurar a data na agenda, o sinal de ${order.depositPercent}% é ${formatBRL(bal.expectedDepositCents)} na chave Pix ${profile.pixKey}. Você pode acompanhar tudo aqui: ${trackUrl}`
       : `Olá, ${firstName}. Encomenda ${order.code} (${order.productName}) recebida para ${dateLabel} às ${order.time}. Sinal de ${order.depositPercent}%: ${formatBRL(bal.expectedDepositCents)} (Pix: ${profile.pixKey}). Acompanhe em: ${trackUrl}`;
+    return `${base}${pixBlock}`;
   }
 
   if (kind === 'deposit') {
     const needed = Math.max(0, bal.expectedDepositCents - bal.confirmedCents);
-    return warm
-      ? `Oi, ${firstName}! Lembrete do sinal de ${formatBRL(needed || bal.dueCents)} da encomenda ${order.code} (${order.productName}) para garantir sua data (${dateLabel}). Chave Pix: ${profile.pixKey} (${profile.pixRecipient}). Pode me mandar o comprovante por aqui quando fizer.`
-      : `Olá, ${firstName}. Lembrete do sinal de ${formatBRL(needed || bal.dueCents)} referente à encomenda ${order.code} (${dateLabel}). Chave Pix: ${profile.pixKey}.`;
+    const chargeCents = needed || bal.dueCents;
+    const pixBlock = buildPixBlock(chargeCents);
+    const base = warm
+      ? `Oi, ${firstName}! Lembrete do sinal de ${formatBRL(chargeCents)} da encomenda ${order.code} (${order.productName}) para garantir sua data (${dateLabel}). Chave Pix: ${profile.pixKey} (${profile.pixRecipient}). Pode me mandar o comprovante por aqui quando fizer.`
+      : `Olá, ${firstName}. Lembrete do sinal de ${formatBRL(chargeCents)} referente à encomenda ${order.code} (${dateLabel}). Chave Pix: ${profile.pixKey}.`;
+    return `${base}${pixBlock}`;
   }
 
   if (kind === 'eve') {
@@ -416,9 +435,11 @@ export function buildOrderWhatsAppTemplate(params: {
   }
 
   const modeWord = order.fulfillment === 'Entrega' ? 'entrega' : 'retirada';
-  return warm
+  const pixBlock = bal.dueCents > 0 ? buildPixBlock(bal.dueCents) : '';
+  const base = warm
     ? `Oi, ${firstName}! Sua encomenda ${order.code} (${order.productName}) acabou de ficar pronta. ${bal.dueCents > 0 ? `O saldo restante na ${modeWord} é ${formatBRL(bal.dueCents)} na chave Pix ${profile.pixKey}. ` : ''}Me avisa quando estiver a caminho.`
     : `Olá, ${firstName}. Sua encomenda ${order.code} está pronta para ${modeWord}. ${bal.dueCents > 0 ? `Saldo restante: ${formatBRL(bal.dueCents)} (Pix: ${profile.pixKey}). ` : ''}Pode confirmar o horário?`;
+  return `${base}${pixBlock}`;
 }
 
 export function buildWhatsAppHref(phone: string, text: string): string {
