@@ -133,7 +133,7 @@ export function SettingsView() {
   return (
     <div className="space-y-6 max-w-3xl">
       {/* Pix & Deposit Rules */}
-      <section className="rounded-3xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] confeita-card-surface p-5 sm:p-6 space-y-4">
+      <section className="rounded-[18px] bg-[#FFFFFF] border border-[#1F1714]/[0.09] confeita-card-surface p-5 sm:p-6 space-y-4">
         <div>
           <h2 className="font-display text-xl font-bold text-[#1F1714]">
             Pix e sinal de reserva
@@ -152,7 +152,7 @@ export function SettingsView() {
               type="text"
               value={profile.pixKey}
               onChange={(e) => updateProfile({ pixKey: e.target.value })}
-              className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-sm text-[#1F1714]"
+              className="w-full min-h-[44px] px-3.5 rounded-[10px] bg-[#FEFCF9] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714] focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
             />
           </div>
           <div className="space-y-1.5">
@@ -163,7 +163,7 @@ export function SettingsView() {
               type="text"
               value={profile.pixRecipient}
               onChange={(e) => updateProfile({ pixRecipient: e.target.value })}
-              className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-sm text-[#1F1714]"
+              className="w-full min-h-[44px] px-3.5 rounded-[10px] bg-[#FEFCF9] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714] focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
             />
           </div>
         </div>
@@ -178,10 +178,10 @@ export function SettingsView() {
                 key={pct}
                 type="button"
                 onClick={() => updateProfile({ depositPercent: pct })}
-                className={`min-h-[44px] rounded-2xl text-xs font-semibold tabular-nums transition-all active:scale-[0.985] cursor-pointer ${
+                className={`min-h-[44px] rounded-[10px] text-xs font-semibold tabular-nums transition-all active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 ${
                   profile.depositPercent === pct
-                    ? 'bg-[#1F1714] text-[#FFFDF9]'
-                    : 'bg-[#F3EDE4] text-[#5C504A] hover:text-[#1F1714]'
+                    ? 'bg-[#1F1714] text-[#FEFCF9]'
+                    : 'bg-[#F5F0E8] text-[#5C504A] hover:text-[#1F1714]'
                 }`}
               >
                 {pct}% {pct === 50 ? '· Padrão' : pct === 100 ? '· Integral' : ''}
@@ -192,7 +192,7 @@ export function SettingsView() {
       </section>
 
       {/* Delivery Fee Rules */}
-      <section className="rounded-3xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] confeita-card-surface p-5 sm:p-6 space-y-4">
+      <section className="rounded-[18px] bg-[#FFFFFF] border border-[#1F1714]/[0.09] confeita-card-surface p-5 sm:p-6 space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="font-display text-xl font-bold text-[#1F1714] flex items-center gap-2">
@@ -226,16 +226,16 @@ export function SettingsView() {
                           : profile.deliveryFeeCents ?? 0,
                   });
                 }}
-                className={`p-3.5 rounded-2xl text-left border transition-all active:scale-[0.985] cursor-pointer ${
+                className={`p-3.5 rounded-[14px] text-left border transition-all active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 ${
                   active
-                    ? 'bg-[#1F1714] text-[#FFFDF9] border-[#1F1714]'
-                    : 'bg-[#FAF7F2] text-[#1F1714] border-[#1F1714]/[0.1] hover:border-[#1F1714]/30'
+                    ? 'bg-[#1F1714] text-[#FEFCF9] border-[#1F1714]'
+                    : 'bg-[#FEFCF9] text-[#1F1714] border-[#1F1714]/[0.1] hover:border-[#1F1714]/30'
                 }`}
               >
                 <p className="text-xs font-bold">{opt.title}</p>
                 <p
                   className={`text-xs mt-0.5 ${
-                    active ? 'text-[#FFFDF9]/75' : 'text-[#5C504A]'
+                    active ? 'text-[#FEFCF9]/75' : 'text-[#5C504A]'
                   }`}
                 >
                   {opt.desc}
@@ -246,7 +246,7 @@ export function SettingsView() {
         </div>
 
         {deliveryMode === 'fixed' && (
-          <div className="rounded-2xl bg-[#FAF7F2] border border-[#1F1714]/[0.1] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="rounded-[14px] bg-[#FEFCF9] border border-[#1F1714]/[0.1] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-0.5">
               <label
                 htmlFor="settings-delivery-fee-input"
@@ -270,7 +270,7 @@ export function SettingsView() {
                 value={feeInput}
                 onChange={(e) => handleDeliveryFeeChange(e.target.value)}
                 placeholder="15,00"
-                className="w-full min-h-[42px] pl-9 pr-3 rounded-xl bg-[#FFFFFF] border border-[#1F1714]/[0.14] text-sm font-bold tabular-nums text-[#1F1714] focus:outline-none focus:border-[#1F1714]"
+                className="w-full min-h-[42px] pl-9 pr-3 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.14] text-sm font-bold tabular-nums text-[#1F1714] focus:outline-none focus:border-[#1F1714] focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
               />
             </div>
           </div>
@@ -284,7 +284,7 @@ export function SettingsView() {
       </section>
 
       {/* Oven Limit & Closed Days */}
-      <section className="rounded-3xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] confeita-card-surface p-5 sm:p-6 space-y-5">
+      <section className="rounded-[18px] bg-[#FFFFFF] border border-[#1F1714]/[0.09] confeita-card-surface p-5 sm:p-6 space-y-5">
         <div>
           <h2 className="font-display text-xl font-bold text-[#1F1714]">
             Capacidade do forno e dias de folga
@@ -305,10 +305,10 @@ export function SettingsView() {
                   key={n}
                   type="button"
                   onClick={() => updateProfile({ dailyLimit: n })}
-                  className={`flex-1 min-h-[42px] rounded-xl text-xs font-bold tabular-nums transition-all active:scale-[0.985] cursor-pointer ${
+                  className={`flex-1 min-h-[42px] rounded-[10px] text-xs font-bold tabular-nums transition-all active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 ${
                     profile.dailyLimit === n
-                      ? 'bg-[#1F1714] text-[#FFFDF9]'
-                      : 'bg-[#F3EDE4] text-[#5C504A]'
+                      ? 'bg-[#1F1714] text-[#FEFCF9]'
+                      : 'bg-[#F5F0E8] text-[#5C504A] hover:text-[#1F1714]'
                   }`}
                 >
                   {n}
@@ -327,10 +327,10 @@ export function SettingsView() {
                   key={h}
                   type="button"
                   onClick={() => updateProfile({ minLeadHours: h })}
-                  className={`min-h-[42px] rounded-xl text-xs font-semibold tabular-nums transition-all active:scale-[0.985] cursor-pointer ${
+                  className={`min-h-[42px] rounded-[10px] text-xs font-semibold tabular-nums transition-all active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 ${
                     profile.minLeadHours === h
-                      ? 'bg-[#1F1714] text-[#FFFDF9]'
-                      : 'bg-[#F3EDE4] text-[#5C504A]'
+                      ? 'bg-[#1F1714] text-[#FEFCF9]'
+                      : 'bg-[#F5F0E8] text-[#5C504A] hover:text-[#1F1714]'
                   }`}
                 >
                   {h}h
@@ -352,7 +352,7 @@ export function SettingsView() {
                   key={wd.num}
                   type="button"
                   onClick={() => toggleClosedWeekday(wd.num)}
-                  className={`min-h-[44px] rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`min-h-[44px] rounded-[10px] text-xs font-semibold transition-all active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 ${
                     closed
                       ? 'bg-[#FEE2E2] text-[#B91C1C] line-through'
                       : 'bg-[#E7F3EE]/70 text-[#1E6B52]'
@@ -370,7 +370,7 @@ export function SettingsView() {
       </section>
 
       {/* WhatsApp Tone */}
-      <section className="rounded-3xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] confeita-card-surface p-5 sm:p-6 space-y-4">
+      <section className="rounded-[18px] bg-[#FFFFFF] border border-[#1F1714]/[0.09] confeita-card-surface p-5 sm:p-6 space-y-4">
         <div>
           <h2 className="font-display text-xl font-bold text-[#1F1714]">
             Jeito de falar no WhatsApp
@@ -401,16 +401,16 @@ export function SettingsView() {
                 key={tone.id}
                 type="button"
                 onClick={() => updateProfile({ whatsappTone: tone.id })}
-                className={`p-4 rounded-2xl text-left border transition-all active:scale-[0.985] cursor-pointer ${
+                className={`p-4 rounded-[14px] text-left border transition-all active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 ${
                   active
-                    ? 'bg-[#1F1714] text-[#FFFDF9] border-[#1F1714]'
-                    : 'bg-[#FAF7F2] text-[#1F1714] border-[#1F1714]/[0.1]'
+                    ? 'bg-[#1F1714] text-[#FEFCF9] border-[#1F1714]'
+                    : 'bg-[#FEFCF9] text-[#1F1714] border-[#1F1714]/[0.1] hover:border-[#1F1714]/30'
                 }`}
               >
                 <p className="text-sm font-semibold">{tone.title}</p>
                 <p
                   className={`text-xs mt-0.5 ${
-                    active ? 'text-[#FFFDF9]/75' : 'text-[#5C504A]'
+                    active ? 'text-[#FEFCF9]/75' : 'text-[#5C504A]'
                   }`}
                 >
                   {tone.desc}
@@ -422,7 +422,7 @@ export function SettingsView() {
       </section>
 
       {/* Plan, Backup Export/Restore & Account */}
-      <section className="rounded-3xl bg-[#EFE8DC] border border-[#1F1714]/[0.09] p-5 sm:p-6 space-y-4">
+      <section className="rounded-[18px] bg-[#F5F0E8] border border-[#1F1714]/[0.09] p-5 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <p className="text-xs font-semibold text-[#5C504A]">Plano atual</p>
@@ -453,7 +453,7 @@ export function SettingsView() {
             type="button"
             onClick={handleExportJson}
             data-testid="export-backup-btn"
-            className="min-h-[42px] px-4 rounded-full bg-[#FFFFFF] border border-[#1F1714]/[0.12] hover:border-[#1F1714]/35 text-xs font-semibold text-[#1F1714] inline-flex items-center gap-1.5 transition-all active:scale-[0.985] cursor-pointer"
+            className="min-h-[42px] px-4 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.12] hover:border-[#1F1714]/35 text-xs font-semibold text-[#1F1714] inline-flex items-center gap-1.5 transition-all active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
           >
             <Download className="w-3.5 h-3.5" weight="bold" />
             <span>Baixar backup (.json)</span>
@@ -463,7 +463,7 @@ export function SettingsView() {
             type="button"
             onClick={() => backupInputRef.current?.click()}
             data-testid="restore-backup-btn"
-            className="min-h-[42px] px-4 rounded-full bg-[#1F1714] hover:bg-[#332722] text-xs font-semibold text-[#FEFCF9] inline-flex items-center gap-1.5 transition-all active:scale-[0.985] cursor-pointer"
+            className="min-h-[42px] px-4 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] text-xs font-semibold text-[#FEFCF9] inline-flex items-center gap-1.5 transition-all active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
           >
             <UploadSimple className="w-3.5 h-3.5" weight="bold" />
             <span>Restaurar backup (.json)</span>
@@ -472,7 +472,7 @@ export function SettingsView() {
           <button
             type="button"
             onClick={resetDemoData}
-            className="min-h-[42px] px-4 rounded-full bg-[#FFFFFF] border border-[#1F1714]/[0.12] text-xs font-semibold text-[#5C504A] hover:text-[#1F1714] inline-flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[42px] px-4 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.12] hover:border-[#1F1714]/35 active:scale-[0.98] text-xs font-semibold text-[#5C504A] hover:text-[#1F1714] inline-flex items-center gap-1.5 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Restaurar demonstração</span>
@@ -484,7 +484,7 @@ export function SettingsView() {
               logout();
               navigate('/');
             }}
-            className="min-h-[42px] px-4 rounded-full bg-[#FEE2E2]/80 hover:bg-[#FEE2E2] text-xs font-semibold text-[#B91C1C] inline-flex items-center gap-1.5 cursor-pointer ml-auto"
+            className="min-h-[42px] px-4 rounded-[10px] bg-[#FEE2E2]/80 hover:bg-[#FEE2E2] active:scale-[0.98] text-xs font-semibold text-[#B91C1C] inline-flex items-center gap-1.5 transition-all cursor-pointer ml-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Sair da conta</span>
@@ -495,7 +495,7 @@ export function SettingsView() {
           <div
             role="alert"
             data-testid="restore-backup-error"
-            className="rounded-2xl bg-[#FEE2E2] border border-[#B91C1C]/20 p-3.5 text-xs font-semibold text-[#B91C1C] flex items-start gap-2"
+            className="rounded-[14px] bg-[#FEE2E2] border border-[#B91C1C]/20 p-3.5 text-xs font-semibold text-[#B91C1C] flex items-start gap-2"
           >
             <WarningCircle className="w-4 h-4 shrink-0 mt-0.5" weight="fill" aria-hidden="true" />
             <span>{backupError}</span>
@@ -507,7 +507,7 @@ export function SettingsView() {
             role="region"
             aria-label="Confirmação de restauração de backup"
             data-testid="restore-backup-confirm"
-            className="rounded-2xl bg-[#FFFFFF] border border-[#C92A4F]/25 confeita-card-surface p-4 space-y-3"
+            className="rounded-[14px] bg-[#FFFFFF] border border-[#C92A4F]/25 confeita-card-surface p-4 space-y-3"
           >
             <div className="space-y-1">
               <p className="text-xs font-bold text-[#C92A4F]">
@@ -525,7 +525,7 @@ export function SettingsView() {
                   ? ` · ${pendingBackup.summary.clientNotesCount} notas de clientes`
                   : ''}
               </p>
-              <p className="text-xs text-[#887B73]">
+              <p className="text-xs font-medium text-[#887B73]">
                 Ao confirmar, os dados atuais serão substituídos por este arquivo.
               </p>
             </div>
@@ -534,7 +534,7 @@ export function SettingsView() {
                 type="button"
                 onClick={handleConfirmRestoreBackup}
                 data-testid="confirm-restore-backup-btn"
-                className="min-h-[40px] px-4 rounded-[10px] bg-[#1E6B52] hover:bg-[#16523F] text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1.5 transition-all active:scale-[0.985] cursor-pointer"
+                className="min-h-[40px] px-4 rounded-[10px] bg-[#1E6B52] hover:bg-[#16523F] text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1.5 transition-all active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
               >
                 <Check className="w-4 h-4" weight="bold" aria-hidden="true" />
                 <span>Confirmar e restaurar</span>
@@ -542,7 +542,7 @@ export function SettingsView() {
               <button
                 type="button"
                 onClick={() => setPendingBackup(null)}
-                className="min-h-[40px] px-4 rounded-[10px] bg-[#F5F0E8] hover:bg-[#EBE3D7] text-[#5C504A] text-xs font-semibold cursor-pointer"
+                className="min-h-[40px] px-4 rounded-[10px] bg-[#F5F0E8] hover:bg-[#EBE3D7] active:scale-[0.98] text-[#5C504A] text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
               >
                 Cancelar
               </button>

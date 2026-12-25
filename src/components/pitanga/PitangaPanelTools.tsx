@@ -89,19 +89,19 @@ function PauseFlavorTool({
   return (
     <div
       data-testid="pitanga-tool-pause"
-      className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.1] overflow-hidden"
+      className="rounded-[14px] bg-[#FFFFFF] border border-[#1F1714]/[0.1] confeita-card-surface overflow-hidden"
     >
       <div className="px-3.5 py-2.5 bg-[#F5F0E8]/65 border-b border-[#1F1714]/[0.08] flex items-center justify-between gap-2">
         <span className="text-xs font-semibold text-[#1F1714]">
           Seu cardápio · toque para pausar
         </span>
-        <span className="text-[11px] font-medium text-[#61554E] tabular-nums">
+        <span className="text-xs font-medium text-[#5C504A] tabular-nums">
           {products.filter((p) => p.active).length}/{products.length} ativos
         </span>
       </div>
 
       {products.length === 0 ? (
-        <p className="p-3.5 text-xs text-[#61554E]">
+        <p className="p-3.5 text-xs text-[#5C504A]">
           Você ainda não tem doces cadastrados. Use &ldquo;Cadastrar novo doce&rdquo; abaixo.
         </p>
       ) : (
@@ -114,14 +114,14 @@ function PauseFlavorTool({
               <div className="min-w-0">
                 <p
                   className={`text-xs font-semibold truncate ${
-                    prod.active ? 'text-[#1F1714]' : 'line-through text-[#8C7E75]'
+                    prod.active ? 'text-[#1F1714]' : 'line-through text-[#887B73]'
                   }`}
                 >
                   {prod.name}
                 </p>
-                <p className="text-[11px] text-[#61554E] tabular-nums">
+                <p className="text-xs font-medium text-[#5C504A] tabular-nums">
                   {formatBRL(prod.basePriceCents)} ·{' '}
-                  <span className={prod.active ? 'text-[#1E6B52] font-medium' : 'text-[#B45309] font-medium'}>
+                  <span className={prod.active ? 'text-[#1E6B52] font-semibold' : 'text-[#B45309] font-semibold'}>
                     {prod.active ? 'Visível na bio' : 'Pausado'}
                   </span>
                 </p>
@@ -130,7 +130,7 @@ function PauseFlavorTool({
                 type="button"
                 onClick={() => handleToggle(prod.id, prod.name, prod.active)}
                 aria-label={`${prod.active ? 'Pausar' : 'Ativar'} ${prod.name}`}
-                className={`min-h-[34px] px-3 rounded-[10px] text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer ${
+                className={`min-h-[34px] px-3 rounded-[10px] text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer ${
                   prod.active
                     ? 'bg-[#F5F0E8] hover:bg-[#1F1714] text-[#1F1714] hover:text-[#FEFCF9]'
                     : 'bg-[#1E6B52] hover:bg-[#185642] text-[#FEFCF9]'
@@ -180,7 +180,7 @@ function OvenStatusTool({
   return (
     <div
       data-testid="pitanga-tool-oven"
-      className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.1] p-3.5 space-y-3"
+      className="rounded-[14px] bg-[#FFFFFF] border border-[#1F1714]/[0.1] confeita-card-surface p-3.5 space-y-3"
     >
       <div className="flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1F1714]">
@@ -212,17 +212,17 @@ function OvenStatusTool({
 
       <div className="grid grid-cols-3 gap-2 text-center">
         <div className="rounded-[10px] bg-[#FEFCF9] border border-[#1F1714]/[0.08] py-2 px-1">
-          <p className="text-[10px] text-[#8C7E75]">Vagas livres</p>
+          <p className="text-xs font-medium text-[#887B73]">Vagas livres</p>
           <p className="text-sm font-bold text-[#1F1714] tabular-nums">{snap.freeSlots}</p>
         </div>
         <div className="rounded-[10px] bg-[#FEFCF9] border border-[#1F1714]/[0.08] py-2 px-1">
-          <p className="text-[10px] text-[#8C7E75]">Novos/Pix</p>
+          <p className="text-xs font-medium text-[#887B73]">Novos/Pix</p>
           <p className="text-sm font-bold text-[#B45309] tabular-nums">
             {snap.pendingConfirmations + snap.pendingPixChecks}
           </p>
         </div>
         <div className="rounded-[10px] bg-[#FEFCF9] border border-[#1F1714]/[0.08] py-2 px-1">
-          <p className="text-[10px] text-[#8C7E75]">Em atraso</p>
+          <p className="text-xs font-medium text-[#887B73]">Em atraso</p>
           <p
             className={`text-sm font-bold tabular-nums ${
               snap.overdueCount > 0 ? 'text-[#B91C1C]' : 'text-[#1E6B52]'
@@ -234,20 +234,20 @@ function OvenStatusTool({
       </div>
 
       {snap.isHot && (
-        <p className="px-2.5 py-2 rounded-[10px] bg-[#FEE2E2] text-[#B91C1C] text-[11px] font-semibold flex items-center gap-1.5">
+        <p className="px-2.5 py-2 rounded-[10px] bg-[#FEE2E2] text-[#B91C1C] text-xs font-semibold flex items-center gap-1.5">
           <Warning size={14} weight="fill" className="shrink-0" aria-hidden="true" />
           <span>Forno acima de 80% hoje. Avalie manter ou reduzir novas vagas.</span>
         </p>
       )}
 
       <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#1F1714]/[0.07]">
-        <span className="text-[11px] text-[#61554E]">Ajustar limite diário:</span>
+        <span className="text-xs font-medium text-[#5C504A]">Ajustar limite diário:</span>
         <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => adjustDailyLimit(-1)}
             aria-label="Diminuir limite diário do forno"
-            className="w-8 h-8 rounded-[8px] border border-[#1F1714]/[0.12] bg-[#FEFCF9] hover:bg-[#F5F0E8] text-[#1F1714] inline-flex items-center justify-center cursor-pointer"
+            className="w-8 h-8 rounded-[10px] border border-[#1F1714]/[0.12] bg-[#FEFCF9] hover:bg-[#F5F0E8] text-[#1F1714] inline-flex items-center justify-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer"
           >
             <Minus size={13} weight="bold" />
           </button>
@@ -258,7 +258,7 @@ function OvenStatusTool({
             type="button"
             onClick={() => adjustDailyLimit(1)}
             aria-label="Aumentar limite diário do forno"
-            className="w-8 h-8 rounded-[8px] border border-[#1F1714]/[0.12] bg-[#FEFCF9] hover:bg-[#F5F0E8] text-[#1F1714] inline-flex items-center justify-center cursor-pointer"
+            className="w-8 h-8 rounded-[10px] border border-[#1F1714]/[0.12] bg-[#FEFCF9] hover:bg-[#F5F0E8] text-[#1F1714] inline-flex items-center justify-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer"
           >
             <Plus size={13} weight="bold" />
           </button>
@@ -306,7 +306,7 @@ function NewProductTool({
 
   if (savedName) {
     return (
-      <div className="rounded-2xl bg-[#E7F3EE] border border-[#1E6B52]/20 px-3.5 py-3 flex items-center gap-2 text-xs font-semibold text-[#1E6B52]">
+      <div className="rounded-[14px] bg-[#E7F3EE] border border-[#1E6B52]/20 px-3.5 py-3 flex items-center gap-2 text-xs font-semibold text-[#1E6B52]">
         <Check size={15} weight="bold" aria-hidden="true" />
         <span>{savedName} publicado na vitrine.</span>
       </div>
@@ -317,7 +317,7 @@ function NewProductTool({
     <form
       onSubmit={handleCreate}
       data-testid="pitanga-tool-new-product"
-      className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.1] p-3.5 space-y-3"
+      className="rounded-[14px] bg-[#FFFFFF] border border-[#1F1714]/[0.1] confeita-card-surface p-3.5 space-y-3"
     >
       <p className="text-xs font-semibold text-[#1F1714]">Novo item no cardápio</p>
 
@@ -332,7 +332,7 @@ function NewProductTool({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Ex.: Pavlova de Frutas Vermelhas"
-            className="w-full min-h-[40px] px-3 rounded-[10px] bg-[#FEFCF9] border border-[#1F1714]/[0.14] text-xs text-[#1F1714] placeholder:text-[#8C7E75] focus:outline-none focus:border-[#1F1714]"
+            className="w-full min-h-[40px] px-3 rounded-[10px] bg-[#FEFCF9] border border-[#1F1714]/[0.14] text-xs text-[#1F1714] placeholder:text-[#887B73] focus:outline-none focus:ring-2 focus:ring-[#C92A4F] focus:border-transparent"
           />
         </div>
         <div>
@@ -346,7 +346,7 @@ function NewProductTool({
             value={priceText}
             onChange={(e) => setPriceText(e.target.value)}
             placeholder="R$ 148,00"
-            className="w-full min-h-[40px] px-3 rounded-[10px] bg-[#FEFCF9] border border-[#1F1714]/[0.14] text-xs tabular-nums text-[#1F1714] placeholder:text-[#8C7E75] focus:outline-none focus:border-[#1F1714]"
+            className="w-full min-h-[40px] px-3 rounded-[10px] bg-[#FEFCF9] border border-[#1F1714]/[0.14] text-xs tabular-nums text-[#1F1714] placeholder:text-[#887B73] focus:outline-none focus:ring-2 focus:ring-[#C92A4F] focus:border-transparent"
           />
         </div>
       </div>
@@ -359,10 +359,10 @@ function NewProductTool({
               key={cat}
               type="button"
               onClick={() => setCategory(cat)}
-              className={`px-2.5 py-1 rounded-[8px] text-[11px] font-semibold transition-colors cursor-pointer ${
+              className={`px-2.5 py-1 rounded-[10px] text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer ${
                 active
                   ? 'bg-[#1F1714] text-[#FEFCF9]'
-                  : 'bg-[#F5F0E8] text-[#61554E] hover:text-[#1F1714]'
+                  : 'bg-[#F5F0E8] text-[#5C504A] hover:text-[#1F1714]'
               }`}
             >
               {cat}
@@ -377,18 +377,18 @@ function NewProductTool({
         value={description}
         onChange={(e) => setDescription(e.target.value)}
         placeholder="Descrição curta (opcional)"
-        className="w-full min-h-[38px] px-3 rounded-[10px] bg-[#FEFCF9] border border-[#1F1714]/[0.14] text-xs text-[#1F1714] placeholder:text-[#8C7E75] focus:outline-none focus:border-[#1F1714]"
+        className="w-full min-h-[38px] px-3 rounded-[10px] bg-[#FEFCF9] border border-[#1F1714]/[0.14] text-xs text-[#1F1714] placeholder:text-[#887B73] focus:outline-none focus:ring-2 focus:ring-[#C92A4F] focus:border-transparent"
       />
 
       {error && (
-        <p role="alert" className="text-[11px] font-semibold text-[#B91C1C]">
+        <p role="alert" className="text-xs font-semibold text-[#B91C1C]">
           {error}
         </p>
       )}
 
       <button
         type="submit"
-        className="w-full min-h-[40px] px-4 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+        className="w-full min-h-[40px] px-4 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer"
       >
         <Plus size={14} weight="bold" aria-hidden="true" />
         <span>Salvar no cardápio agora</span>
@@ -436,7 +436,7 @@ function WhatsAppMessageTool({
   return (
     <div
       data-testid="pitanga-tool-whatsapp"
-      className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.1] p-3.5 space-y-3"
+      className="rounded-[14px] bg-[#FFFFFF] border border-[#1F1714]/[0.1] confeita-card-surface p-3.5 space-y-3"
     >
       <div className="flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1F1714]">
@@ -453,7 +453,7 @@ function WhatsAppMessageTool({
               `Tom alterado para ${nextTone === 'carinhoso' ? 'Carinhoso' : 'Direto'}.`
             );
           }}
-          className="px-2 py-0.5 rounded-md bg-[#F5F0E8] hover:bg-[#EAE1D5] text-[11px] font-semibold text-[#1F1714] cursor-pointer transition-colors"
+          className="px-2.5 py-1 rounded-full bg-[#F5F0E8] hover:bg-[#EAE1D5] text-xs font-semibold text-[#1F1714] cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98]"
         >
           Tom: {profile.whatsappTone === 'carinhoso' ? 'Carinhoso' : 'Direto'}
         </button>
@@ -473,10 +473,10 @@ function WhatsAppMessageTool({
               key={item.id}
               type="button"
               onClick={() => setScenario(item.id)}
-              className={`px-2.5 py-1 rounded-[8px] text-[11px] font-semibold transition-colors cursor-pointer ${
+              className={`px-2.5 py-1 rounded-[10px] text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer ${
                 active
                   ? 'bg-[#1F1714] text-[#FEFCF9]'
-                  : 'bg-[#F5F0E8] text-[#61554E] hover:text-[#1F1714]'
+                  : 'bg-[#F5F0E8] text-[#5C504A] hover:text-[#1F1714]'
               }`}
             >
               {item.label}
@@ -492,7 +492,7 @@ function WhatsAppMessageTool({
       <button
         type="button"
         onClick={() => void handleCopy()}
-        className="w-full min-h-[40px] px-4 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+        className="w-full min-h-[40px] px-4 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer"
       >
         {copied ? (
           <>

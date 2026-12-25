@@ -49,7 +49,7 @@ export function AgendaPrepView({
       className="space-y-4 pb-12"
     >
       {/* Horizon Switcher + Consolidated Totals + Copy List */}
-      <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] confeita-card-surface p-4 sm:p-5 space-y-4">
+      <div className="rounded-[18px] bg-[#FFFFFF] border border-[#1F1714]/[0.09] confeita-card-surface p-4 sm:p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-0.5">
             <h2 className="font-display text-lg font-bold text-[#1F1714]">
@@ -70,7 +70,7 @@ export function AgendaPrepView({
           <div
             role="tablist"
             aria-label="Período de pré-preparo"
-            className="inline-flex items-center p-1 rounded-[10px] bg-[#F6F1E9] border border-[#1F1714]/[0.08] self-start sm:self-auto"
+            className="inline-flex items-center p-1 rounded-[14px] bg-[#F6F1E9] border border-[#1F1714]/[0.08] self-start sm:self-auto"
           >
             {([3, 7] as const).map((days) => {
               const active = prepHorizon === days;
@@ -81,7 +81,7 @@ export function AgendaPrepView({
                   role="tab"
                   aria-selected={active}
                   onClick={() => onChangeHorizon(days)}
-                  className={`min-h-[34px] px-3 rounded-[8px] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`min-h-[34px] px-3 rounded-[10px] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 ${
                     active
                       ? 'bg-[#FFFFFF] text-[#1F1714] shadow-[0_1px_3px_rgba(31,23,20,0.1)]'
                       : 'text-[#5C504A] hover:text-[#1F1714]'
@@ -99,7 +99,7 @@ export function AgendaPrepView({
             type="button"
             onClick={onCopyPrepList}
             data-testid="prep-copy-whatsapp-btn"
-            className="min-h-[42px] px-4 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] active:scale-[0.985] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer whitespace-nowrap"
+            className="min-h-[42px] px-4 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] active:scale-[0.98] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
           >
             {copiedPrepList ? (
               <Check
@@ -119,7 +119,7 @@ export function AgendaPrepView({
             href={buildWhatsAppHref(whatsappNumber, whatsAppText)}
             target="_blank"
             rel="noopener noreferrer"
-            className="min-h-[42px] px-4 rounded-[10px] bg-[#E7F3EE] hover:bg-[#1E6B52] active:scale-[0.985] text-[#1E6B52] hover:text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all whitespace-nowrap"
+            className="min-h-[42px] px-4 rounded-[10px] bg-[#E7F3EE] hover:bg-[#1E6B52] active:scale-[0.98] text-[#1E6B52] hover:text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
           >
             <WhatsappLogo
               className="w-4 h-4"
@@ -135,7 +135,7 @@ export function AgendaPrepView({
       {summary.allergyNotices.length > 0 && (
         <div
           data-testid="prep-allergy-alert"
-          className="rounded-2xl bg-[#FEE2E2]/80 border border-[#B91C1C]/20 p-4 space-y-2.5"
+          className="rounded-[14px] bg-[#FEE2E2]/80 border border-[#B91C1C]/20 p-4 space-y-2.5"
         >
           <div className="flex items-center gap-2 text-xs font-bold text-[#B91C1C]">
             <Warning
@@ -173,7 +173,7 @@ export function AgendaPrepView({
 
       {/* Pending Solicitado Notice */}
       {summary.pendingOrdersCount > 0 && (
-        <div className="rounded-2xl bg-[#FEF3C7]/65 border border-[#B45309]/20 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className="rounded-[14px] bg-[#FEF3C7]/65 border border-[#B45309]/20 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <p className="text-xs font-semibold text-[#92400E] tabular-nums">
             + {summary.pendingOrdersCount}{' '}
             {summary.pendingOrdersCount === 1
@@ -183,7 +183,7 @@ export function AgendaPrepView({
           <button
             type="button"
             onClick={onReviewPending}
-            className="min-h-[36px] px-3 rounded-[9px] bg-[#FFFFFF] border border-[#B45309]/25 text-xs font-semibold text-[#92400E] hover:bg-[#FEF3C7] cursor-pointer whitespace-nowrap self-start sm:self-auto"
+            className="min-h-[36px] px-3 rounded-[10px] bg-[#FFFFFF] border border-[#B45309]/25 text-xs font-semibold text-[#92400E] hover:bg-[#FEF3C7] active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap self-start sm:self-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
           >
             Revisar pendentes
           </button>
@@ -192,7 +192,7 @@ export function AgendaPrepView({
 
       {/* Consolidated Product + Size Checklist */}
       {summary.groups.length === 0 ? (
-        <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] confeita-card-surface p-10 text-center space-y-3">
+        <div className="rounded-[18px] bg-[#FFFFFF] border border-[#1F1714]/[0.09] confeita-card-surface p-10 text-center space-y-3">
           <div
             aria-hidden="true"
             className="w-14 h-14 mx-auto rounded-full bg-[#F5F0E8] border border-[#1F1714]/[0.07] flex items-center justify-center text-[#C92A4F]"
@@ -210,7 +210,7 @@ export function AgendaPrepView({
           </div>
         </div>
       ) : (
-        <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] confeita-card-surface divide-y divide-[#1F1714]/[0.07] overflow-hidden">
+        <div className="rounded-[18px] bg-[#FFFFFF] border border-[#1F1714]/[0.09] confeita-card-surface divide-y divide-[#1F1714]/[0.07] overflow-hidden">
           {summary.groups.map((group) => {
             const checked = Boolean(checkedPrepKeys[group.key]);
             return (
@@ -224,7 +224,7 @@ export function AgendaPrepView({
                   type="checkbox"
                   checked={checked}
                   onChange={() => onTogglePrepKey(group.key)}
-                  className="mt-0.5 w-5 h-5 rounded-[6px] accent-[#1E6B52] shrink-0 cursor-pointer"
+                  className="mt-0.5 w-5 h-5 accent-[#1E6B52] shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                 />
                 <div className="flex-1 min-w-0 space-y-1">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">

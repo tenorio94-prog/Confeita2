@@ -178,7 +178,7 @@ export function OrderDetailSheet({
     >
       <Drawer.Portal>
         <Drawer.Overlay className="fixed inset-0 z-50 bg-[#1F1714]/45 backdrop-blur-[2px]" />
-        <Drawer.Content className="fixed inset-x-0 bottom-0 z-50 mx-auto max-w-xl max-h-[94dvh] bg-[#FEFCF9] border-t border-x border-[#1F1714]/[0.1] rounded-t-2xl flex flex-col outline-none">
+        <Drawer.Content className="fixed inset-x-0 bottom-0 z-50 mx-auto max-w-xl max-h-[94dvh] bg-[#FEFCF9] border-t border-x border-[#1F1714]/[0.1] rounded-t-[18px] flex flex-col outline-none overflow-hidden">
           {/* Drag Handle */}
           <div className="pt-2 pb-0.5 flex justify-center shrink-0">
             <div className="w-10 h-1 rounded-full bg-[#1F1714]/15" />
@@ -233,16 +233,16 @@ export function OrderDetailSheet({
                   type="button"
                   onClick={onClose}
                   aria-label="Fechar ficha do pedido"
-                  className="w-9 h-9 rounded-[10px] bg-[#F5F0E8] hover:bg-[#1F1714] text-[#5C504A] hover:text-[#FEFCF9] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                  className="w-9 h-9 rounded-[10px] bg-[#F5F0E8] hover:bg-[#1F1714] active:scale-[0.98] text-[#5C504A] hover:text-[#FEFCF9] flex items-center justify-center transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                 >
                   <X className="w-4 h-4" weight="bold" />
                 </button>
               </div>
 
               {/* Scrollable Body */}
-              <div className="flex-1 overflow-y-auto px-5 sm:px-6 py-3.5 space-y-3">
+              <div className="flex-1 overflow-y-auto bg-[#F6F1E9] px-5 sm:px-6 py-4 space-y-3.5">
                 {allergies.length > 0 && (
-                  <div className="rounded-xl bg-[#FEE2E2] border border-[#B91C1C]/20 px-3.5 py-2.5 flex items-start gap-2.5">
+                  <div className="rounded-[14px] bg-[#FEE2E2] border border-[#B91C1C]/20 px-4 py-3 flex items-start gap-2.5">
                     <Warning
                       className="w-4 h-4 text-[#B91C1C] shrink-0 mt-0.5"
                       weight="fill"
@@ -252,7 +252,7 @@ export function OrderDetailSheet({
                       <p className="font-bold text-[#B91C1C]">
                         Atenção à alergia
                       </p>
-                      <p className="text-[#7F1D1D]">
+                      <p className="font-medium text-[#7F1D1D]">
                         Consta nas observações: {allergies.join(', ')}. Confira antes de começar.
                       </p>
                     </div>
@@ -260,7 +260,7 @@ export function OrderDetailSheet({
                 )}
 
                 {/* Kitchen Stepper */}
-                <section className="rounded-xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] p-3.5 space-y-2.5">
+                <section className="rounded-[14px] bg-[#FFFFFF] border border-[#1F1714]/[0.09] confeita-card-surface p-4 space-y-2.5">
                   <div className="flex items-center justify-between gap-2 text-xs">
                     <span className="font-bold text-[#1F1714]">Etapa na cozinha</span>
                     {order.status === 'Cancelado' && (
@@ -275,7 +275,7 @@ export function OrderDetailSheet({
                           key={st}
                           type="button"
                           onClick={() => updateOrderStatus(order.id, st)}
-                          className={`flex-1 min-w-fit h-[36px] px-2.5 rounded-[10px] border text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer inline-flex items-center justify-center ${
+                          className={`flex-1 min-w-fit h-[36px] px-2.5 rounded-[10px] border text-xs font-semibold whitespace-nowrap transition-all active:scale-[0.98] cursor-pointer inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 ${
                             active
                               ? 'bg-[#1F1714] text-[#FEFCF9] border-[#1F1714]'
                               : 'bg-[#FEFCF9] text-[#5C504A] border-[#1F1714]/[0.09] hover:border-[#1F1714]/30 hover:text-[#1F1714]'
@@ -289,8 +289,8 @@ export function OrderDetailSheet({
                 </section>
 
                 {/* Comanda Details */}
-                <section className="rounded-xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] divide-y divide-[#1F1714]/[0.07] text-xs">
-                  <div className="px-3.5 py-2.5 flex items-baseline justify-between gap-3">
+                <section className="rounded-[14px] bg-[#FFFFFF] border border-[#1F1714]/[0.09] confeita-card-surface divide-y divide-[#1F1714]/[0.07] text-xs overflow-hidden">
+                  <div className="px-4 py-3 flex items-baseline justify-between gap-3">
                     <h3 className="font-display text-base font-bold text-[#1F1714]">
                       {order.productName}
                     </h3>
@@ -299,7 +299,7 @@ export function OrderDetailSheet({
                     </span>
                   </div>
 
-                  <dl className="px-3.5 py-2.5 grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-2">
+                  <dl className="px-4 py-3 grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-2">
                     <div>
                       <dt className="font-medium text-[#5C504A]">Tamanho</dt>
                       <dd className="font-semibold text-[#1F1714] mt-0.5">
@@ -332,14 +332,14 @@ export function OrderDetailSheet({
                   </dl>
 
                   {order.fulfillment === 'Entrega' && order.address && (
-                    <div className="px-3.5 py-2.5 flex items-start gap-2 font-medium text-[#5C504A]">
+                    <div className="px-4 py-3 flex items-start gap-2 font-medium text-[#5C504A]">
                       <MapPin className="w-4 h-4 text-[#5C504A] shrink-0 mt-0.5" />
                       <span>{order.address}</span>
                     </div>
                   )}
 
                   {order.notes && (
-                    <div className="px-3.5 py-2.5 bg-[#F5F0E8]/45 space-y-0.5">
+                    <div className="px-4 py-3 bg-[#F5F0E8]/45 space-y-0.5">
                       <p className="text-xs font-semibold text-[#5C504A]">
                         Observações
                       </p>
@@ -349,7 +349,7 @@ export function OrderDetailSheet({
                 </section>
 
                 {/* Pix & Animated Balance */}
-                <section className="rounded-xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] p-3.5 space-y-2.5">
+                <section className="rounded-[14px] bg-[#FFFFFF] border border-[#1F1714]/[0.09] confeita-card-surface p-4 space-y-3">
                   <div className="flex items-center justify-between gap-2 text-xs">
                     <span className="font-bold text-[#1F1714]">Pix e pagamentos</span>
                     <span className="text-xs font-medium text-[#5C504A] tabular-nums">
@@ -384,7 +384,7 @@ export function OrderDetailSheet({
                   {pixCopyPasteCode && pixChargeCents > 0 && (
                     <div
                       data-testid="order-pix-copia-cola"
-                      className="rounded-[12px] bg-[#E7F3EE]/60 border border-[#1E6B52]/20 p-3 space-y-2.5"
+                      className="rounded-[14px] bg-[#E7F3EE]/60 border border-[#1E6B52]/20 p-3 space-y-2.5"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="min-w-0">
@@ -396,7 +396,7 @@ export function OrderDetailSheet({
                           </p>
                         </div>
                       </div>
-                      <p className="text-[11px] font-mono text-[#1F1714]/80 bg-[#FFFFFF]/85 border border-[#1E6B52]/15 rounded-[8px] px-2.5 py-1.5 truncate select-all">
+                      <p className="text-xs font-mono font-medium text-[#1F1714]/85 bg-[#FFFFFF]/85 border border-[#1E6B52]/15 rounded-[10px] px-2.5 py-1.5 truncate select-all">
                         {pixCopyPasteCode}
                       </p>
                       <div className="flex flex-wrap items-center gap-2">
@@ -409,7 +409,7 @@ export function OrderDetailSheet({
                               'Pix Copia e Cola copiado — já vai com o valor exato.'
                             )
                           }
-                          className="min-h-[38px] px-3.5 rounded-[10px] bg-[#1E6B52] hover:bg-[#16523F] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors"
+                          className="min-h-[38px] px-3.5 rounded-[10px] bg-[#1E6B52] hover:bg-[#16523F] active:scale-[0.98] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                         >
                           {copiedId === 'pix-brcode' ? (
                             <Check className="w-3.5 h-3.5" weight="bold" aria-hidden="true" />
@@ -424,7 +424,7 @@ export function OrderDetailSheet({
                           type="button"
                           onClick={() => setQrModalOpen(true)}
                           data-testid="order-show-pix-qr-btn"
-                          className="min-h-[38px] px-3.5 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap transition-all active:scale-[0.985]"
+                          className="min-h-[38px] px-3.5 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] active:scale-[0.98] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                         >
                           <QrCode className="w-3.5 h-3.5" weight="bold" aria-hidden="true" />
                           <span>Mostrar QR Code</span>
@@ -433,7 +433,7 @@ export function OrderDetailSheet({
                           href={buildWhatsAppHref(order.phone, directPixChargeMessage)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="min-h-[38px] px-3.5 rounded-[10px] bg-[#FFFFFF] border border-[#1E6B52]/25 hover:border-[#1E6B52] text-[#1E6B52] text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors"
+                          className="min-h-[38px] px-3.5 rounded-[10px] bg-[#FFFFFF] border border-[#1E6B52]/25 hover:border-[#1E6B52] active:scale-[0.98] text-[#1E6B52] text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                         >
                           <WhatsappLogo className="w-3.5 h-3.5" weight="fill" aria-hidden="true" />
                           <span>Enviar cobrança com Pix</span>
@@ -443,7 +443,7 @@ export function OrderDetailSheet({
                   )}
 
                   {balance.reportedCents > 0 && (
-                    <div className="rounded-[10px] bg-[#FEF3C7]/75 border border-[#B45309]/20 px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div className="rounded-[14px] bg-[#FEF3C7]/75 border border-[#B45309]/20 px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                       <div className="text-xs">
                         <p className="font-bold text-[#B45309] tabular-nums">
                           Cliente avisou Pix de {formatBRL(balance.reportedCents)}
@@ -455,7 +455,7 @@ export function OrderDetailSheet({
                       <button
                         type="button"
                         onClick={() => confirmReportedPayments(order.id)}
-                        className="min-h-[36px] px-3.5 rounded-[10px] bg-[#1E6B52] hover:bg-[#16523F] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+                        className="min-h-[36px] px-3.5 rounded-[10px] bg-[#1E6B52] hover:bg-[#16523F] active:scale-[0.98] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                       >
                         <CheckCircle className="w-4 h-4" weight="bold" />
                         <span>Conferir Pix</span>
@@ -476,7 +476,7 @@ export function OrderDetailSheet({
                               note: `Sinal de ${order.depositPercent}%`,
                             })
                           }
-                          className="min-h-[38px] px-3.5 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] text-[#FEFCF9] text-xs font-semibold cursor-pointer tabular-nums"
+                          className="min-h-[38px] px-3.5 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] active:scale-[0.98] text-[#FEFCF9] text-xs font-semibold cursor-pointer tabular-nums transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                         >
                           Confirmar sinal ({formatBRL(balance.expectedDepositCents)})
                         </button>
@@ -491,14 +491,14 @@ export function OrderDetailSheet({
                             note: 'Quitação do saldo',
                           })
                         }
-                        className="min-h-[38px] px-3.5 rounded-[10px] bg-[#E7F3EE] hover:bg-[#1E6B52] text-[#1E6B52] hover:text-[#FEFCF9] text-xs font-semibold transition-colors cursor-pointer tabular-nums"
+                        className="min-h-[38px] px-3.5 rounded-[10px] bg-[#E7F3EE] hover:bg-[#1E6B52] active:scale-[0.98] text-[#1E6B52] hover:text-[#FEFCF9] text-xs font-semibold transition-all cursor-pointer tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                       >
                         Quitar restante ({formatBRL(balance.dueCents)})
                       </button>
                       <button
                         type="button"
                         onClick={() => setCustomPayOpen((v) => !v)}
-                        className="min-h-[38px] px-3 rounded-[10px] bg-[#F5F0E8] text-[#5C504A] hover:text-[#1F1714] text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                        className="min-h-[38px] px-3 rounded-[10px] bg-[#F5F0E8] text-[#5C504A] hover:text-[#1F1714] active:scale-[0.98] text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                       >
                         <Plus className="w-3.5 h-3.5" weight="bold" />
                         <span>Outro valor</span>
@@ -513,12 +513,12 @@ export function OrderDetailSheet({
                         value={customPayValue}
                         onChange={(e) => setCustomPayValue(e.target.value)}
                         placeholder="Ex: 50,00"
-                        className="flex-1 min-h-[40px] px-3 rounded-[10px] bg-[#FEFCF9] border border-[#1F1714]/[0.14] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714]"
+                        className="flex-1 min-h-[40px] px-3 rounded-[10px] bg-[#FEFCF9] border border-[#1F1714]/[0.14] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714] focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                       />
                       <button
                         type="button"
                         onClick={handleCustomPayment}
-                        className="min-h-[40px] px-4 rounded-[10px] bg-[#1F1714] text-[#FEFCF9] text-xs font-semibold cursor-pointer"
+                        className="min-h-[40px] px-4 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] active:scale-[0.98] text-[#FEFCF9] text-xs font-semibold cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                       >
                         Lançar
                       </button>
@@ -527,12 +527,12 @@ export function OrderDetailSheet({
                 </section>
 
                 {/* Tracking Link */}
-                <section className="rounded-xl bg-[#F5F0E8]/70 border border-[#1F1714]/[0.08] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <section className="rounded-[14px] bg-[#FFFFFF] border border-[#1F1714]/[0.09] confeita-card-surface p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="min-w-0 text-xs">
-                    <p className="font-semibold text-[#1F1714]">
+                    <p className="font-bold text-[#1F1714]">
                       Link de acompanhamento
                     </p>
-                    <p className="text-[#5C504A] truncate tabular-nums">{trackPath}</p>
+                    <p className="font-medium text-[#5C504A] truncate tabular-nums">{trackPath}</p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <button
@@ -540,7 +540,7 @@ export function OrderDetailSheet({
                       onClick={() =>
                         copyText(trackUrl, 'track-url', 'Link de acompanhamento copiado.')
                       }
-                      className="min-h-[36px] px-3 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.12] text-xs font-semibold text-[#1F1714] inline-flex items-center gap-1.5 cursor-pointer"
+                      className="min-h-[36px] px-3 rounded-[10px] bg-[#FEFCF9] border border-[#1F1714]/[0.12] hover:border-[#1F1714]/35 active:scale-[0.98] text-xs font-semibold text-[#1F1714] inline-flex items-center gap-1.5 cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                     >
                       {copiedId === 'track-url' ? (
                         <Check className="w-3.5 h-3.5 text-[#1E6B52]" weight="bold" />
@@ -555,7 +555,7 @@ export function OrderDetailSheet({
                         onClose();
                         navigate(trackPath);
                       }}
-                      className="min-h-[36px] px-3 rounded-[10px] bg-[#1F1714] text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                      className="min-h-[36px] px-3 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] active:scale-[0.98] text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                     >
                       <Storefront className="w-3.5 h-3.5" />
                       <span>Abrir</span>
@@ -564,7 +564,7 @@ export function OrderDetailSheet({
                 </section>
 
                 {/* WhatsApp Ready Templates */}
-                <section className="rounded-xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] p-4 space-y-3">
+                <section className="rounded-[14px] bg-[#FFFFFF] border border-[#1F1714]/[0.09] confeita-card-surface p-4 space-y-3">
                   <div className="flex items-center justify-between gap-2 text-xs">
                     <span className="font-bold text-[#1F1714]">
                       Mensagens para WhatsApp
@@ -580,7 +580,7 @@ export function OrderDetailSheet({
                         key={tab.kind}
                         type="button"
                         onClick={() => setWaKind(tab.kind)}
-                        className={`min-h-[34px] px-3 rounded-[10px] border text-xs font-semibold transition-colors cursor-pointer ${
+                        className={`min-h-[34px] px-3 rounded-full border text-xs font-semibold transition-all active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 ${
                           waKind === tab.kind
                             ? 'bg-[#1F1714] text-[#FEFCF9] border-[#1F1714]'
                             : 'bg-[#FEFCF9] text-[#5C504A] border-[#1F1714]/[0.09] hover:text-[#1F1714]'
@@ -591,7 +591,7 @@ export function OrderDetailSheet({
                     ))}
                   </div>
 
-                  <div className="rounded-[10px] bg-[#F5F0E8]/55 border border-[#1F1714]/[0.07] p-3 text-xs leading-relaxed text-[#1F1714] whitespace-pre-line break-all">
+                  <div className="rounded-[10px] bg-[#F5F0E8]/60 border border-[#1F1714]/[0.07] p-3 text-xs leading-relaxed text-[#1F1714] whitespace-pre-line break-all">
                     {waMessage}
                   </div>
 
@@ -600,7 +600,7 @@ export function OrderDetailSheet({
                       href={buildWhatsAppHref(order.phone, waMessage)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex-1 min-h-[44px] px-4 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+                      className="flex-1 min-h-[44px] px-4 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] active:scale-[0.98] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                     >
                       <WhatsappLogo className="w-4 h-4" weight="fill" />
                       <span>Abrir no WhatsApp</span>
@@ -611,7 +611,7 @@ export function OrderDetailSheet({
                       onClick={() =>
                         copyText(waMessage, 'wa-msg', 'Mensagem copiada para o WhatsApp.')
                       }
-                      className="min-h-[44px] px-4 rounded-[10px] bg-[#F5F0E8] hover:bg-[#1F1714] text-[#1F1714] hover:text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                      className="min-h-[44px] px-4 rounded-[10px] bg-[#F5F0E8] hover:bg-[#1F1714] active:scale-[0.98] text-[#1F1714] hover:text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1.5 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                     >
                       {copiedId === 'wa-msg' ? (
                         <Check className="w-4 h-4 text-[#1E6B52]" weight="bold" />
@@ -625,14 +625,14 @@ export function OrderDetailSheet({
               </div>
 
               {/* Footer Actions */}
-              <div className="px-5 sm:px-6 py-3.5 bg-[#FEFCF9] border-t border-[#1F1714]/[0.08] flex flex-wrap items-center justify-between gap-2 shrink-0">
-                <div className="flex flex-wrap items-center gap-2">
+              <div className="px-5 sm:px-6 py-3 bg-[#FEFCF9] border-t border-[#1F1714]/[0.08] grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center sm:justify-between gap-2 shrink-0">
+                <div className="contents sm:flex sm:flex-wrap sm:items-center sm:gap-2">
                   <button
                     type="button"
                     onClick={() => onEdit(order)}
-                    className="min-h-[40px] px-3.5 rounded-[10px] bg-[#F5F0E8] hover:bg-[#1F1714] text-[#1F1714] hover:text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1.5 transition-all active:scale-[0.985] cursor-pointer whitespace-nowrap"
+                    className="min-h-[40px] px-3 rounded-[10px] bg-[#F5F0E8] hover:bg-[#1F1714] text-[#1F1714] hover:text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                   >
-                    <PencilSimple className="w-3.5 h-3.5" weight="bold" aria-hidden="true" />
+                    <PencilSimple className="w-3.5 h-3.5 shrink-0" weight="bold" aria-hidden="true" />
                     <span>Editar</span>
                   </button>
 
@@ -641,10 +641,10 @@ export function OrderDetailSheet({
                       type="button"
                       onClick={() => onDuplicate(order)}
                       data-testid="order-duplicate-btn"
-                      className="min-h-[40px] px-3.5 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.12] hover:border-[#1F1714]/35 text-[#1F1714] text-xs font-semibold inline-flex items-center gap-1.5 transition-all active:scale-[0.985] cursor-pointer whitespace-nowrap"
+                      className="min-h-[40px] px-3 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.12] hover:border-[#1F1714]/35 text-[#1F1714] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                     >
-                      <CopySimple className="w-3.5 h-3.5 text-[#5C504A]" weight="bold" aria-hidden="true" />
-                      <span>Duplicar encomenda</span>
+                      <CopySimple className="w-3.5 h-3.5 text-[#5C504A] shrink-0" weight="bold" aria-hidden="true" />
+                      <span>Duplicar</span>
                     </button>
                   )}
 
@@ -660,9 +660,9 @@ export function OrderDetailSheet({
                         showToast('Não foi possível abrir a impressão agora.');
                       }
                     }}
-                    className="min-h-[40px] px-3.5 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.12] hover:border-[#1F1714]/35 text-[#1F1714] text-xs font-semibold inline-flex items-center gap-1.5 transition-all active:scale-[0.985] cursor-pointer whitespace-nowrap"
+                    className="min-h-[40px] px-3 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.12] hover:border-[#1F1714]/35 text-[#1F1714] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                   >
-                    <Printer className="w-3.5 h-3.5 text-[#5C504A]" weight="bold" aria-hidden="true" />
+                    <Printer className="w-3.5 h-3.5 text-[#5C504A] shrink-0" weight="bold" aria-hidden="true" />
                     <span>Imprimir comanda</span>
                   </button>
                 </div>
@@ -674,9 +674,9 @@ export function OrderDetailSheet({
                       cancelOrderWithUndo(order.id);
                       onClose();
                     }}
-                    className="min-h-[40px] px-3.5 rounded-[10px] bg-[#FEE2E2]/70 hover:bg-[#FEE2E2] text-[#B91C1C] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                    className="min-h-[40px] px-3 rounded-[10px] bg-[#FEE2E2]/70 hover:bg-[#FEE2E2] active:scale-[0.98] text-[#B91C1C] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                   >
-                    <Trash className="w-3.5 h-3.5" weight="bold" aria-hidden="true" />
+                    <Trash className="w-3.5 h-3.5 shrink-0" weight="bold" aria-hidden="true" />
                     <span>Cancelar</span>
                   </button>
                 )}
@@ -694,7 +694,7 @@ export function OrderDetailSheet({
                 >
                   <div
                     onClick={(e) => e.stopPropagation()}
-                    className="w-full max-w-sm rounded-3xl bg-[#FEFCF9] border border-[#1F1714]/[0.12] p-6 shadow-2xl flex flex-col items-center text-center space-y-4"
+                    className="w-full max-w-sm rounded-[18px] bg-[#FEFCF9] border border-[#1F1714]/[0.12] p-6 shadow-2xl flex flex-col items-center text-center space-y-4"
                   >
                     <div className="w-full flex items-start justify-between gap-3 text-left">
                       <div className="min-w-0">
@@ -712,7 +712,7 @@ export function OrderDetailSheet({
                         type="button"
                         onClick={() => setQrModalOpen(false)}
                         aria-label="Fechar QR Code Pix"
-                        className="w-9 h-9 rounded-[10px] bg-[#F5F0E8] hover:bg-[#1F1714] text-[#5C504A] hover:text-[#FEFCF9] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                        className="w-9 h-9 rounded-[10px] bg-[#F5F0E8] hover:bg-[#1F1714] active:scale-[0.98] text-[#5C504A] hover:text-[#FEFCF9] flex items-center justify-center transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                       >
                         <X className="w-4 h-4" weight="bold" />
                       </button>
@@ -739,7 +739,7 @@ export function OrderDetailSheet({
                             'Pix Copia e Cola copiado.'
                           )
                         }
-                        className="flex-1 min-h-[44px] px-4 rounded-[10px] bg-[#E7F3EE] hover:bg-[#1E6B52] text-[#1E6B52] hover:text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                        className="flex-1 min-h-[44px] px-4 rounded-[10px] bg-[#E7F3EE] hover:bg-[#1E6B52] active:scale-[0.98] text-[#1E6B52] hover:text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                       >
                         {copiedId === 'pix-brcode-modal' ? (
                           <Check className="w-4 h-4" weight="bold" />
@@ -753,7 +753,7 @@ export function OrderDetailSheet({
                       <button
                         type="button"
                         onClick={() => setQrModalOpen(false)}
-                        className="min-h-[44px] px-5 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] text-[#FEFCF9] text-xs font-semibold cursor-pointer"
+                        className="min-h-[44px] px-5 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] active:scale-[0.98] text-[#FEFCF9] text-xs font-semibold cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                       >
                         Fechar
                       </button>

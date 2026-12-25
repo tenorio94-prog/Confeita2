@@ -272,11 +272,11 @@ export function OrderFormModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 12 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 w-full max-w-xl max-h-[88vh] bg-[#FEFCF9] border border-[#1F1714]/[0.12] rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+            className="relative z-10 w-full max-w-xl max-h-[88vh] bg-[#FEFCF9] border border-[#1F1714]/[0.12] rounded-[18px] shadow-2xl flex flex-col overflow-hidden"
           >
             <div className="px-5 sm:px-6 py-4 border-b border-[#1F1714]/[0.09] flex items-center justify-between gap-4 shrink-0 bg-[#FEFCF9]">
               <div>
-                <p className="text-xs font-semibold text-[#8C7E75]">
+                <p className="text-xs font-semibold text-[#887B73]">
                   {editingOrder
                     ? `Editando · ${editingOrder.customerName}`
                     : duplicateOrder
@@ -298,7 +298,7 @@ export function OrderFormModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Fechar formulário"
-                className="w-9 h-9 rounded-[10px] bg-[#F5F0E8] hover:bg-[#1F1714] text-[#61554E] hover:text-[#FEFCF9] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                className="w-9 h-9 rounded-[10px] bg-[#F5F0E8] hover:bg-[#1F1714] active:scale-[0.98] text-[#5C504A] hover:text-[#FEFCF9] flex items-center justify-center transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -311,7 +311,7 @@ export function OrderFormModal({
               <div className="flex-1 min-h-0 overflow-y-auto px-5 sm:px-6 py-4 space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#61554E]">
+                  <label className="text-xs font-semibold text-[#5C504A]">
                     Nome da cliente *
                   </label>
                   <input
@@ -320,11 +320,11 @@ export function OrderFormModal({
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
                     placeholder="Ex: Ana Paula Silva"
-                    className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714]"
+                    className="w-full min-h-[44px] px-3.5 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714] focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#61554E]">
+                  <label className="text-xs font-semibold text-[#5C504A]">
                     WhatsApp
                   </label>
                   <input
@@ -332,19 +332,19 @@ export function OrderFormModal({
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="(11) 98765-4321"
-                    className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] tabular-nums focus:outline-none focus:border-[#1F1714]"
+                    className="w-full min-h-[44px] px-3.5 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] tabular-nums focus:outline-none focus:border-[#1F1714] focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                   />
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-[#61554E]">
+                <label className="text-xs font-semibold text-[#5C504A]">
                   Puxar do seu cardápio
                 </label>
                 <select
                   value={productId}
                   onChange={(e) => handleSelectProduct(e.target.value)}
-                  className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714]"
+                  className="w-full min-h-[44px] px-3.5 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714] focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                 >
                   <option value="">Personalizado (digitar abaixo)</option>
                   {products.map((p) => (
@@ -357,7 +357,7 @@ export function OrderFormModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#61554E]">
+                  <label className="text-xs font-semibold text-[#5C504A]">
                     Produto *
                   </label>
                   <input
@@ -366,11 +366,11 @@ export function OrderFormModal({
                     value={productName}
                     onChange={(e) => setProductName(e.target.value)}
                     placeholder="Bolo Ninho com Morango"
-                    className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714]"
+                    className="w-full min-h-[44px] px-3.5 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714] focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#61554E]">
+                  <label className="text-xs font-semibold text-[#5C504A]">
                     Tamanho / Quantidade
                   </label>
                   <input
@@ -378,14 +378,14 @@ export function OrderFormModal({
                     value={sizeLabel}
                     onChange={(e) => setSizeLabel(e.target.value)}
                     placeholder="2 kg (20 fatias)"
-                    className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714]"
+                    className="w-full min-h-[44px] px-3.5 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714] focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#61554E]">
+                  <label className="text-xs font-semibold text-[#5C504A]">
                     Massa / Base
                   </label>
                   <input
@@ -393,11 +393,11 @@ export function OrderFormModal({
                     value={batter}
                     onChange={(e) => setBatter(e.target.value)}
                     placeholder="Baunilha amanteigada"
-                    className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714]"
+                    className="w-full min-h-[44px] px-3.5 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714] focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#61554E]">
+                  <label className="text-xs font-semibold text-[#5C504A]">
                     Recheio
                   </label>
                   <input
@@ -405,7 +405,7 @@ export function OrderFormModal({
                     value={filling}
                     onChange={(e) => setFilling(e.target.value)}
                     placeholder="Ninho com morangos frescos"
-                    className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714]"
+                    className="w-full min-h-[44px] px-3.5 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714] focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                   />
                 </div>
               </div>
@@ -415,7 +415,7 @@ export function OrderFormModal({
                 <div className="space-y-1.5">
                   <label
                     htmlFor="order-date-ptbr"
-                    className="text-xs font-semibold text-[#61554E]"
+                    className="text-xs font-semibold text-[#5C504A]"
                   >
                     Data de entrega / retirada *
                   </label>
@@ -430,7 +430,7 @@ export function OrderFormModal({
                       value={dateInput}
                       onChange={(e) => handleDateTextChange(e.target.value)}
                       aria-invalid={Boolean(dateError)}
-                      className={`flex-1 min-w-0 min-h-[44px] px-3.5 rounded-xl bg-[#FAF7F2] border text-sm text-[#1F1714] tabular-nums focus:outline-none ${
+                      className={`flex-1 min-w-0 min-h-[44px] px-3.5 rounded-[10px] bg-[#FFFFFF] border text-sm text-[#1F1714] tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 ${
                         dateError
                           ? 'border-[#B91C1C]'
                           : 'border-[#1F1714]/[0.12] focus:border-[#1F1714]'
@@ -440,7 +440,7 @@ export function OrderFormModal({
                       type="button"
                       onClick={() => shiftDeliveryDay(-1)}
                       aria-label="Dia anterior"
-                      className="w-10 h-[44px] rounded-xl bg-[#F5F0E8] hover:bg-[#EAE1D5] text-[#1F1714] inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                      className="w-10 h-[44px] rounded-[10px] bg-[#F5F0E8] hover:bg-[#EBE3D7] active:scale-[0.98] text-[#1F1714] inline-flex items-center justify-center transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                     >
                       <ChevronLeft className="w-4 h-4" />
                     </button>
@@ -448,13 +448,13 @@ export function OrderFormModal({
                       type="button"
                       onClick={() => shiftDeliveryDay(1)}
                       aria-label="Próximo dia"
-                      className="w-10 h-[44px] rounded-xl bg-[#F5F0E8] hover:bg-[#EAE1D5] text-[#1F1714] inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                      className="w-10 h-[44px] rounded-[10px] bg-[#F5F0E8] hover:bg-[#EBE3D7] active:scale-[0.98] text-[#1F1714] inline-flex items-center justify-center transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                     >
                       <ChevronRight className="w-4 h-4" />
                     </button>
                   </div>
                   {dateError && (
-                    <p role="alert" className="text-[11px] font-semibold text-[#B91C1C]">
+                    <p role="alert" className="text-xs font-semibold text-[#B91C1C]">
                       {dateError}
                     </p>
                   )}
@@ -462,7 +462,7 @@ export function OrderFormModal({
                 <div className="space-y-1.5">
                   <label
                     htmlFor="order-time-24h"
-                    className="text-xs font-semibold text-[#61554E]"
+                    className="text-xs font-semibold text-[#5C504A]"
                   >
                     Horário (24h)
                   </label>
@@ -470,7 +470,7 @@ export function OrderFormModal({
                     id="order-time-24h"
                     value={time}
                     onChange={(e) => setTime(e.target.value)}
-                    className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] tabular-nums focus:outline-none focus:border-[#1F1714]"
+                    className="w-full min-h-[44px] px-3.5 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] tabular-nums focus:outline-none focus:border-[#1F1714] focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                   >
                     {timeOptions.map((slot) => (
                       <option key={slot} value={slot}>
@@ -482,7 +482,7 @@ export function OrderFormModal({
               </div>
 
               <div
-                className={`rounded-xl px-3.5 py-2.5 text-xs font-medium flex items-center justify-between gap-2 tabular-nums ${
+                className={`rounded-[14px] px-3.5 py-2.5 text-xs font-medium flex items-center justify-between gap-2 tabular-nums ${
                   capacity.closed || capacity.full
                     ? 'bg-[#FEE2E2] text-[#B91C1C]'
                     : capacity.nearlyFull
@@ -504,7 +504,7 @@ export function OrderFormModal({
 
               {/* Fulfillment */}
               <div className="space-y-2">
-                <span className="text-xs font-semibold text-[#61554E]">
+                <span className="text-xs font-semibold text-[#5C504A]">
                   Modalidade
                 </span>
                 <div className="grid grid-cols-2 gap-2">
@@ -513,10 +513,10 @@ export function OrderFormModal({
                       key={mode}
                       type="button"
                       onClick={() => setFulfillment(mode)}
-                      className={`min-h-[42px] rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                      className={`min-h-[42px] rounded-[10px] text-xs font-semibold transition-all active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 ${
                         fulfillment === mode
-                          ? 'bg-[#1F1714] text-[#FFFDF9]'
-                          : 'bg-[#F3EDE4] text-[#61554E]'
+                          ? 'bg-[#1F1714] text-[#FEFCF9]'
+                          : 'bg-[#F5F0E8] text-[#5C504A] hover:text-[#1F1714]'
                       }`}
                     >
                       {mode}
@@ -530,12 +530,12 @@ export function OrderFormModal({
                       value={address}
                       onChange={(e) => setAddress(e.target.value)}
                       placeholder="Rua, número, complemento e bairro"
-                      className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714]"
+                      className="w-full min-h-[44px] px-3.5 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714] focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                     />
                     {appliedDeliveryFeeCents > 0 && (
                       <p
                         data-testid="order-form-delivery-fee-note"
-                        className="text-xs font-semibold text-[#1E6B52] bg-[#E7F3EE]/65 border border-[#1E6B52]/20 rounded-xl px-3 py-2 tabular-nums"
+                        className="text-xs font-semibold text-[#1E6B52] bg-[#E7F3EE]/65 border border-[#1E6B52]/20 rounded-[14px] px-3 py-2 tabular-nums"
                       >
                         Taxa de entrega fixa: +{formatBRL(appliedDeliveryFeeCents)} · Total final: {formatBRL(totalCents)}
                       </p>
@@ -547,7 +547,7 @@ export function OrderFormModal({
               {/* Price & Deposit Split */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#61554E]">
+                  <label className="text-xs font-semibold text-[#5C504A]">
                     {appliedDeliveryFeeCents > 0 ? 'Valor dos doces (R$) *' : 'Valor total (R$) *'}
                   </label>
                   <input
@@ -555,11 +555,11 @@ export function OrderFormModal({
                     type="text"
                     value={priceReais}
                     onChange={(e) => setPriceReais(e.target.value)}
-                    className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-sm font-semibold text-[#1F1714] tabular-nums focus:outline-none focus:border-[#1F1714]"
+                    className="w-full min-h-[44px] px-3.5 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.12] text-sm font-semibold text-[#1F1714] tabular-nums focus:outline-none focus:border-[#1F1714] focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <span className="text-xs font-semibold text-[#61554E]">
+                  <span className="text-xs font-semibold text-[#5C504A]">
                     Sinal no Pix ({formatBRL(split.depositCents)})
                   </span>
                   <div className="grid grid-cols-3 gap-1.5">
@@ -568,10 +568,10 @@ export function OrderFormModal({
                         key={pct}
                         type="button"
                         onClick={() => setDepositPercent(pct)}
-                        className={`min-h-[44px] rounded-xl text-xs font-semibold tabular-nums transition-colors cursor-pointer ${
+                        className={`min-h-[44px] rounded-[10px] text-xs font-semibold tabular-nums transition-all active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 ${
                           depositPercent === pct
-                            ? 'bg-[#1F1714] text-[#FFFDF9]'
-                            : 'bg-[#F3EDE4] text-[#61554E]'
+                            ? 'bg-[#1F1714] text-[#FEFCF9]'
+                            : 'bg-[#F5F0E8] text-[#5C504A] hover:text-[#1F1714]'
                         }`}
                       >
                         {pct}%
@@ -582,7 +582,7 @@ export function OrderFormModal({
               </div>
 
               {!editingOrder && (
-                <label className="flex items-center gap-2.5 p-3 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.09] cursor-pointer">
+                <label className="flex items-center gap-2.5 p-3 rounded-[14px] bg-[#F5F0E8]/60 border border-[#1F1714]/[0.09] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={alreadyPaidDeposit}
@@ -596,7 +596,7 @@ export function OrderFormModal({
               )}
 
                 <div className="space-y-1.5 pb-2">
-                  <label className="text-xs font-semibold text-[#61554E]">
+                  <label className="text-xs font-semibold text-[#5C504A]">
                     Observações, frase do bolo ou alergias
                   </label>
                   <textarea
@@ -604,7 +604,7 @@ export function OrderFormModal({
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Ex: Sem lactose, alergia a nozes, topo dourado..."
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714]"
+                    className="w-full px-3.5 py-2.5 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714] focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                   />
                   {liveAllergies.length > 0 && (
                     <p className="text-xs font-semibold text-[#B91C1C] flex items-center gap-1.5">
@@ -621,13 +621,13 @@ export function OrderFormModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="min-h-[42px] px-4 rounded-[10px] bg-[#F5F0E8] hover:bg-[#EAE1D5] text-[#61554E] hover:text-[#1F1714] text-sm font-semibold transition-colors cursor-pointer"
+                  className="min-h-[42px] px-4 rounded-[10px] bg-[#F5F0E8] hover:bg-[#EBE3D7] active:scale-[0.98] text-[#5C504A] hover:text-[#1F1714] text-sm font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="min-h-[42px] px-5 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] text-[#FEFCF9] text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer"
+                  className="min-h-[42px] px-5 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] active:scale-[0.98] text-[#FEFCF9] text-sm font-semibold inline-flex items-center gap-2 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                 >
                   <Check className="w-4 h-4" />
                   <span>{editingOrder ? 'Salvar alterações' : 'Criar comanda'}</span>

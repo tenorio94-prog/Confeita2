@@ -137,7 +137,7 @@ export function PublicStorefrontPage({ slug }: { slug?: string }) {
 
           <AppLink
             to="/painel"
-            className="min-h-[36px] px-3 rounded-[10px] border border-[#1F1714]/[0.12] hover:border-[#1F1714]/35 bg-[#FFFFFF] text-[#1F1714] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
+            className="min-h-[36px] px-3 rounded-[10px] border border-[#1F1714]/[0.12] hover:border-[#1F1714]/35 bg-[#FFFFFF] text-[#1F1714] text-xs font-semibold inline-flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98]"
           >
             <Storefront className="w-3.5 h-3.5 text-[#5C504A]" />
             <span>Painel</span>
@@ -147,7 +147,7 @@ export function PublicStorefrontPage({ slug }: { slug?: string }) {
 
       <main className="max-w-5xl mx-auto px-5 sm:px-8 py-6 sm:py-10 space-y-10">
         {/* Print 2 Reference: Protagonist Editorial Hero (Espresso × Warm Paper Contrast) */}
-        <section className="rounded-2xl bg-[#1F1714] text-[#FEFCF9] border border-[#1F1714]/[0.12] overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+        <section className="rounded-[18px] bg-[#1F1714] text-[#FEFCF9] border border-[#1F1714]/[0.12] overflow-hidden grid grid-cols-1 lg:grid-cols-12">
           {/* Photography Protagonist */}
           <div className="lg:col-span-6 relative aspect-[16/10] lg:aspect-auto lg:min-h-[340px] bg-[#2D221E] overflow-hidden">
             <ResilientImage
@@ -211,7 +211,7 @@ export function PublicStorefrontPage({ slug }: { slug?: string }) {
 
               <a
                 href="#cardapio"
-                className="w-full sm:w-auto min-h-[46px] px-5 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] text-[#FEFCF9] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+                className="w-full sm:w-auto min-h-[46px] px-5 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] text-[#FEFCF9] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98]"
               >
                 <span>Ver cardápio da semana</span>
                 <ArrowRight className="w-4 h-4" weight="bold" />
@@ -241,7 +241,7 @@ export function PublicStorefrontPage({ slug }: { slug?: string }) {
                     key={cat}
                     type="button"
                     onClick={() => setSelectedCategory(cat)}
-                    className={`min-h-[38px] px-3.5 rounded-[10px] text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                    className={`min-h-[38px] px-3.5 rounded-full text-xs font-semibold border transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] ${
                       active
                         ? 'bg-[#1F1714] text-[#FEFCF9] border-[#1F1714]'
                         : 'bg-[#FFFFFF] text-[#5C504A] border-[#1F1714]/[0.1] hover:border-[#1F1714]/30 hover:text-[#1F1714]'
@@ -258,7 +258,7 @@ export function PublicStorefrontPage({ slug }: { slug?: string }) {
             {visibleProducts.map((prod) => (
               <article
                 key={prod.id}
-                className="group rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] hover:border-[#1F1714]/25 confeita-card-surface overflow-hidden transition-all flex flex-col justify-between"
+                className="group rounded-[18px] bg-[#FFFFFF] border border-[#1F1714]/[0.09] hover:border-[#1F1714]/25 confeita-card-surface overflow-hidden transition-all flex flex-col justify-between"
               >
                 <div>
                   <div className="aspect-[4/3] bg-[#F5F0E8] overflow-hidden border-b border-[#1F1714]/[0.06]">
@@ -292,7 +292,7 @@ export function PublicStorefrontPage({ slug }: { slug?: string }) {
                   <button
                     type="button"
                     onClick={() => setSelectedProduct(prod)}
-                    className="w-full min-h-[46px] px-4 rounded-[10px] store-accent-btn text-[#FEFCF9] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all hover:opacity-95 active:scale-[0.985] cursor-pointer"
+                    className="w-full min-h-[46px] px-4 rounded-[10px] store-accent-btn text-[#FEFCF9] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer"
                   >
                     <span>Personalizar e pedir</span>
                     <ArrowRight className="w-4 h-4" weight="bold" />

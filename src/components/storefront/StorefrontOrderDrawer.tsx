@@ -214,7 +214,7 @@ export function StorefrontOrderDrawer({
     >
       <Drawer.Portal>
         <Drawer.Overlay className="fixed inset-0 z-50 bg-[#1F1714]/45 backdrop-blur-[2px]" />
-        <Drawer.Content className="fixed inset-x-0 bottom-0 z-50 mx-auto max-w-xl max-h-[92vh] flex flex-col rounded-t-2xl bg-[#FEFCF9] border-t border-x border-[#1F1714]/[0.1] outline-none">
+        <Drawer.Content className="fixed inset-x-0 bottom-0 z-50 mx-auto max-w-xl max-h-[92vh] flex flex-col rounded-t-[18px] bg-[#FEFCF9] border-t border-x border-[#1F1714]/[0.1] outline-none">
           {/* Native Vaul Drag Handle */}
           <div className="pt-2.5 pb-1 flex justify-center shrink-0">
             <div className="w-10 h-1 rounded-full bg-[#1F1714]/15" />
@@ -224,14 +224,14 @@ export function StorefrontOrderDrawer({
             /* Confirmation Screen */
             <div className="overflow-y-auto px-5 sm:px-7 pb-7 pt-2 space-y-5">
               <div className="flex items-start justify-between gap-3">
-                <div className="w-11 h-11 rounded-xl bg-[#E7F3EE] text-[#1E6B52] flex items-center justify-center">
+                <div className="w-11 h-11 rounded-[14px] bg-[#E7F3EE] text-[#1E6B52] flex items-center justify-center">
                   <CheckCircle className="w-6 h-6" weight="duotone" />
                 </div>
                 <button
                   type="button"
                   onClick={onClose}
                   aria-label="Fechar"
-                  className="w-9 h-9 rounded-[10px] bg-[#F5F0E8] hover:bg-[#1F1714] text-[#5C504A] hover:text-[#FEFCF9] flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-9 h-9 rounded-[10px] bg-[#F5F0E8] hover:bg-[#1F1714] text-[#5C504A] hover:text-[#FEFCF9] flex items-center justify-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer"
                 >
                   <X className="w-4 h-4" weight="bold" />
                 </button>
@@ -255,7 +255,7 @@ export function StorefrontOrderDrawer({
               </div>
 
               {/* Structured Receipt Card (Pix key stays private until baker accepts) */}
-              <div className="rounded-xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] divide-y divide-[#1F1714]/[0.08] text-xs">
+              <div className="rounded-[14px] bg-[#FFFFFF] border border-[#1F1714]/[0.09] confeita-card-surface divide-y divide-[#1F1714]/[0.08] text-xs overflow-hidden">
                 <div className="p-4 flex items-center justify-between gap-3">
                   <span className="text-[#5C504A]">
                     Sinal previsto ({confirmedOrder.depositPercent}% via Pix)
@@ -292,7 +292,7 @@ export function StorefrontOrderDrawer({
                     onClose();
                     navigate(`/meu-pedido/${codeClean}`);
                   }}
-                  className="w-full min-h-[48px] px-5 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] text-[#FEFCF9] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  className="w-full min-h-[48px] px-5 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] text-[#FEFCF9] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer"
                 >
                   <span>Acompanhar a encomenda</span>
                   <ArrowRight className="w-4 h-4" weight="bold" />
@@ -305,7 +305,7 @@ export function StorefrontOrderDrawer({
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full min-h-[46px] px-5 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.14] hover:border-[#1F1714]/35 text-[#1F1714] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+                  className="w-full min-h-[46px] px-5 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.14] hover:border-[#1F1714]/35 text-[#1F1714] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98]"
                 >
                   <WhatsappLogo className="w-4 h-4 text-[#1E6B52]" weight="fill" />
                   <span>Enviar resumo no WhatsApp</span>
@@ -324,7 +324,7 @@ export function StorefrontOrderDrawer({
                       step > 1 ? setStep((s) => (s === 3 ? 2 : 1)) : onClose()
                     }
                     aria-label={step > 1 ? 'Etapa anterior' : 'Fechar'}
-                    className="w-9 h-9 rounded-[10px] bg-[#F5F0E8] hover:bg-[#EBE3D7] text-[#1F1714] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                    className="w-9 h-9 rounded-[10px] bg-[#F5F0E8] hover:bg-[#EBE3D7] text-[#1F1714] flex items-center justify-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer shrink-0"
                   >
                     <ArrowLeft className="w-4 h-4" weight="bold" />
                   </button>
@@ -333,7 +333,7 @@ export function StorefrontOrderDrawer({
                     <Drawer.Title className="font-display text-lg font-medium text-[#1F1714] truncate">
                       {step === 3 ? 'Revisar encomenda' : product.name}
                     </Drawer.Title>
-                    <Drawer.Description className="text-[11px] text-[#887B73] truncate">
+                    <Drawer.Description className="text-xs font-medium text-[#887B73] truncate">
                       {step === 1
                         ? 'Escolha tamanho, massa e recheio'
                         : step === 2
@@ -346,7 +346,7 @@ export function StorefrontOrderDrawer({
                     type="button"
                     onClick={onClose}
                     aria-label="Fechar pedido"
-                    className="w-9 h-9 rounded-[10px] bg-[#F5F0E8] hover:bg-[#EBE3D7] text-[#5C504A] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                    className="w-9 h-9 rounded-[10px] bg-[#F5F0E8] hover:bg-[#EBE3D7] text-[#5C504A] flex items-center justify-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer shrink-0"
                   >
                     <X className="w-4 h-4" weight="bold" />
                   </button>
@@ -389,7 +389,7 @@ export function StorefrontOrderDrawer({
                             )}
                           </span>
                           <span
-                            className={`text-[11px] font-semibold ${
+                            className={`text-xs font-semibold ${
                               active || completed ? 'text-[#1F1714]' : 'text-[#887B73]'
                             }`}
                           >
@@ -420,8 +420,8 @@ export function StorefrontOrderDrawer({
                 {step === 1 && (
                   <div className="space-y-5">
                     {/* Selected Product Highlight */}
-                    <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] confeita-card-surface p-3 flex items-center gap-3.5">
-                      <div className="w-16 h-16 rounded-xl overflow-hidden bg-[#F5F0E8] border border-[#1F1714]/[0.08] shrink-0">
+                    <div className="rounded-[14px] bg-[#FFFFFF] border border-[#1F1714]/[0.09] confeita-card-surface p-3 flex items-center gap-3.5">
+                      <div className="w-16 h-16 rounded-[10px] overflow-hidden bg-[#F5F0E8] border border-[#1F1714]/[0.08] shrink-0">
                         <ResilientImage
                           src={product.image}
                           alt={product.alt}
@@ -447,7 +447,7 @@ export function StorefrontOrderDrawer({
                       <span className="text-xs font-semibold text-[#5C504A]">
                         Tamanho
                       </span>
-                      <div className="rounded-xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] divide-y divide-[#1F1714]/[0.07] overflow-hidden">
+                      <div className="rounded-[14px] bg-[#FFFFFF] border border-[#1F1714]/[0.09] divide-y divide-[#1F1714]/[0.07] overflow-hidden">
                         {product.sizes.map((sz, idx) => {
                           const active = sizeIndex === idx;
                           const price = product.basePriceCents + sz.addCents;
@@ -523,7 +523,7 @@ export function StorefrontOrderDrawer({
                       <span className="text-xs font-semibold text-[#5C504A]">
                         Adicionais opcionais
                       </span>
-                      <div className="rounded-xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] divide-y divide-[#1F1714]/[0.07] overflow-hidden">
+                      <div className="rounded-[14px] bg-[#FFFFFF] border border-[#1F1714]/[0.09] divide-y divide-[#1F1714]/[0.07] overflow-hidden">
                         {EXTRA_OPTIONS.map((ext) => {
                           const checked = selectedExtras.includes(ext.label);
                           return (
@@ -531,7 +531,7 @@ export function StorefrontOrderDrawer({
                               key={ext.label}
                               type="button"
                               onClick={() => toggleExtra(ext.label)}
-                              className={`w-full min-h-[46px] px-4 flex items-center justify-between gap-3 text-xs font-semibold transition-colors cursor-pointer ${
+                              className={`w-full min-h-[46px] px-4 flex items-center justify-between gap-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C92A4F] cursor-pointer ${
                                 checked
                                   ? 'bg-[#F5F0E8]/75 text-[#1F1714]'
                                   : 'bg-[#FFFFFF] text-[#5C504A] hover:bg-[#F5F0E8]/40'
@@ -539,7 +539,7 @@ export function StorefrontOrderDrawer({
                             >
                               <span className="inline-flex items-center gap-2.5">
                                 <span
-                                  className={`w-4 h-4 rounded-[5px] flex items-center justify-center border ${
+                                  className={`w-4 h-4 rounded-full flex items-center justify-center border ${
                                     checked
                                       ? 'bg-[#1F1714] border-[#1F1714] text-[#FEFCF9]'
                                       : 'border-[#1F1714]/25 bg-[#FEFCF9]'
@@ -568,7 +568,7 @@ export function StorefrontOrderDrawer({
                         <span className="text-xs font-semibold text-[#5C504A]">
                           Data da fornada
                         </span>
-                        <span className="text-[11px] text-[#887B73] tabular-nums">
+                        <span className="text-xs font-medium text-[#887B73] tabular-nums">
                           Limite do ateliê: {profile.dailyLimit} vagas/dia
                         </span>
                       </div>
@@ -583,20 +583,20 @@ export function StorefrontOrderDrawer({
                               type="button"
                               disabled={unavailable}
                               onClick={() => setDeliveryDate(iso)}
-                              className={`min-h-[68px] p-2.5 rounded-xl border text-left transition-colors flex flex-col justify-between ${
+                              className={`min-h-[68px] p-2.5 rounded-[10px] border text-left transition-all flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 ${
                                 unavailable
                                   ? 'bg-[#F5F0E8]/60 border-[#1F1714]/[0.06] text-[#887B73] opacity-60 cursor-not-allowed'
                                   : active
-                                    ? 'bg-[#1F1714] text-[#FEFCF9] border-[#1F1714] cursor-pointer'
-                                    : 'bg-[#FFFFFF] text-[#1F1714] border-[#1F1714]/[0.09] hover:border-[#1F1714]/35 cursor-pointer'
+                                    ? 'bg-[#1F1714] text-[#FEFCF9] border-[#1F1714] active:scale-[0.98] cursor-pointer'
+                                    : 'bg-[#FFFFFF] text-[#1F1714] border-[#1F1714]/[0.09] hover:border-[#1F1714]/35 active:scale-[0.98] cursor-pointer'
                               }`}
                             >
-                              <div className="flex items-center justify-between text-[11px] font-semibold">
+                              <div className="flex items-center justify-between text-xs font-semibold">
                                 <span>{parts.weekday}</span>
                                 <span className="tabular-nums">{parts.shortSlash}</span>
                               </div>
                               <span
-                                className={`text-[10px] font-semibold tabular-nums ${
+                                className={`text-xs font-semibold tabular-nums ${
                                   unavailable
                                     ? 'line-through text-[#B91C1C]'
                                     : active
@@ -693,7 +693,7 @@ export function StorefrontOrderDrawer({
                 {step === 3 && (
                   <div className="space-y-5">
                     {/* Print 1 Reference Structured Review Card (hairlines + right-aligned tabular-nums) */}
-                    <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] divide-y divide-[#1F1714]/[0.08] text-xs">
+                    <div className="rounded-[14px] bg-[#FFFFFF] border border-[#1F1714]/[0.09] confeita-card-surface divide-y divide-[#1F1714]/[0.08] text-xs overflow-hidden">
                       {/* Header Block: Date & Oven Capacity */}
                       <div className="p-4 space-y-1.5">
                         <p className="font-display text-lg font-medium text-[#1F1714]">
@@ -716,7 +716,7 @@ export function StorefrontOrderDrawer({
 
                       {/* Items & Pricing Section */}
                       <div className="p-4 space-y-2">
-                        <p className="text-[11px] font-semibold tracking-wide text-[#887B73]">
+                        <p className="text-xs font-semibold tracking-wide text-[#887B73]">
                           Itens escolhidos
                         </p>
                         <div className="flex items-baseline justify-between gap-3">
@@ -882,7 +882,7 @@ export function StorefrontOrderDrawer({
               {/* Print 1 Reference Sticky Espresso Footer Bar */}
               <div className="px-5 sm:px-6 py-4 bg-[#FEFCF9] border-t border-[#1F1714]/[0.09] flex items-center justify-between gap-4 shrink-0">
                 <div className="min-w-0">
-                  <p className="text-[11px] text-[#887B73]">Total</p>
+                  <p className="text-xs font-medium text-[#887B73]">Total</p>
                   <CurrencyFlow
                     cents={totalCents}
                     className="font-display text-lg font-semibold text-[#1F1714]"
@@ -898,7 +898,7 @@ export function StorefrontOrderDrawer({
                       setFormError('');
                       setStep((s) => (s === 1 ? 2 : 3));
                     }}
-                    className="flex-1 max-w-[240px] min-h-[48px] px-5 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] disabled:opacity-50 text-[#FEFCF9] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                    className="flex-1 max-w-[240px] min-h-[48px] px-5 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] disabled:opacity-50 text-[#FEFCF9] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer"
                   >
                     <span>{step === 1 ? 'Escolher data' : 'Revisar encomenda'}</span>
                     <ArrowRight className="w-4 h-4" weight="bold" />
@@ -908,7 +908,7 @@ export function StorefrontOrderDrawer({
                     key="drawer-step-submit"
                     type="submit"
                     form="storefront-order-form"
-                    className="flex-1 max-w-[260px] min-h-[48px] px-5 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] text-[#FEFCF9] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                    className="flex-1 max-w-[260px] min-h-[48px] px-5 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] text-[#FEFCF9] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer"
                   >
                     <Check className="w-4 h-4" weight="bold" />
                     <span>Confirmar encomenda</span>

@@ -45,7 +45,7 @@ export function MoneyView({ onSelectOrder }: MoneyViewProps) {
         className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 tabular-nums"
       >
         {/* Espresso Anchor Card */}
-        <div className="rounded-2xl bg-[#1F1714] text-[#FEFCF9] border border-[#1F1714] shadow-[0_10px_24px_-12px_rgba(31,23,20,0.45)] p-4 space-y-1">
+        <div className="rounded-[18px] bg-[#1F1714] text-[#FEFCF9] border border-[#1F1714] shadow-[0_10px_24px_-12px_rgba(31,23,20,0.45)] p-4 space-y-1">
           <p className="text-xs font-semibold text-[#D7CCC4]">Total confirmado</p>
           <p className="font-display text-2xl font-bold text-[#FEFCF9]">
             <CurrencyFlow cents={summary.totalConfirmedCents} />
@@ -57,7 +57,7 @@ export function MoneyView({ onSelectOrder }: MoneyViewProps) {
         </div>
 
         {/* Soft Sage Confirmed Card */}
-        <div className="rounded-2xl bg-[#ECF6F1] border border-[#1E6B52]/18 p-4 space-y-1">
+        <div className="rounded-[18px] bg-[#ECF6F1] border border-[#1E6B52]/18 p-4 space-y-1">
           <p className="text-xs font-semibold text-[#1E6B52]">Conferido no Pix</p>
           <p className="font-display text-2xl font-bold text-[#14533E]">
             <CurrencyFlow cents={summary.receivedCents} />
@@ -69,7 +69,7 @@ export function MoneyView({ onSelectOrder }: MoneyViewProps) {
 
         {/* Soft Honey Pending Pix Card */}
         <div
-          className={`rounded-2xl border p-4 space-y-1 ${
+          className={`rounded-[18px] border p-4 space-y-1 ${
             summary.reportedPendingCents > 0
               ? 'bg-[#FDF6E7] border-[#B45309]/22'
               : 'bg-[#FFFFFF] border-[#1F1714]/[0.08] confeita-card-surface'
@@ -91,7 +91,7 @@ export function MoneyView({ onSelectOrder }: MoneyViewProps) {
         </div>
 
         {/* Pure White Balance Due Card */}
-        <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.08] confeita-card-surface p-4 space-y-1">
+        <div className="rounded-[18px] bg-[#FFFFFF] border border-[#1F1714]/[0.08] confeita-card-surface p-4 space-y-1">
           <p className="text-xs font-semibold text-[#5C504A]">Falta receber</p>
           <p className="font-display text-2xl font-bold text-[#1F1714]">
             <CurrencyFlow cents={summary.dueCents} />
@@ -101,7 +101,7 @@ export function MoneyView({ onSelectOrder }: MoneyViewProps) {
       </section>
 
       {/* Progress Strip */}
-      <section className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.08] confeita-card-surface p-4 space-y-2.5">
+      <section className="rounded-[18px] bg-[#FFFFFF] border border-[#1F1714]/[0.08] confeita-card-surface p-4 space-y-2.5">
         <div className="flex items-center justify-between gap-2 text-xs tabular-nums">
           <span className="font-semibold text-[#1F1714]">
             Recebimento da agenda
@@ -132,7 +132,7 @@ export function MoneyView({ onSelectOrder }: MoneyViewProps) {
             key={tab.id}
             type="button"
             onClick={() => setFilter(tab.id)}
-            className={`min-h-[38px] px-3.5 rounded-[10px] border text-xs font-semibold transition-colors cursor-pointer ${
+            className={`min-h-[38px] px-4 rounded-full border text-xs font-semibold transition-all active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 ${
               filter === tab.id
                 ? 'bg-[#1F1714] text-[#FEFCF9] border-[#1F1714]'
                 : 'bg-[#FFFFFF] text-[#5C504A] border-[#1F1714]/[0.09] hover:border-[#1F1714]/30 hover:text-[#1F1714]'
@@ -144,7 +144,7 @@ export function MoneyView({ onSelectOrder }: MoneyViewProps) {
       </div>
 
       {/* Hairline Ledger List */}
-      <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.08] confeita-card-surface divide-y divide-[#1F1714]/[0.07] overflow-hidden">
+      <div className="rounded-[18px] bg-[#FFFFFF] border border-[#1F1714]/[0.08] confeita-card-surface divide-y divide-[#1F1714]/[0.07] overflow-hidden">
         {ledgerOrders.map((order) => {
           const bal = getOrderBalance(order);
           const tag = computeMoneyTag(order);
@@ -171,7 +171,7 @@ export function MoneyView({ onSelectOrder }: MoneyViewProps) {
                           ? 'bg-[#FEF0CE] text-[#92400E]'
                           : tag.kind === 'late'
                             ? 'bg-[#FEE2E2] text-[#B91C1C]'
-                            : 'bg-[#F3EFEA] text-[#5C504A]'
+                            : 'bg-[#F5F0E8] text-[#5C504A]'
                     }`}
                   >
                     {tag.label}
@@ -206,7 +206,7 @@ export function MoneyView({ onSelectOrder }: MoneyViewProps) {
                     <button
                       type="button"
                       onClick={() => confirmReportedPayments(order.id)}
-                      className="min-h-[38px] px-3.5 rounded-[10px] bg-[#1E6B52] hover:bg-[#16523F] active:scale-[0.985] text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1.5 transition-all cursor-pointer"
+                      className="min-h-[38px] px-3.5 rounded-[10px] bg-[#1E6B52] hover:bg-[#16523F] active:scale-[0.98] text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1.5 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                     >
                       <CheckCircle className="w-3.5 h-3.5" weight="bold" />
                       <span>Conferir {formatBRL(bal.reportedCents)}</span>
@@ -224,7 +224,7 @@ export function MoneyView({ onSelectOrder }: MoneyViewProps) {
                           method: 'Pix',
                         })
                       }
-                      className="min-h-[38px] px-3.5 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] active:scale-[0.985] text-[#FEFCF9] text-xs font-semibold transition-all cursor-pointer"
+                      className="min-h-[38px] px-3.5 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] active:scale-[0.98] text-[#FEFCF9] text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                     >
                       {bal.confirmedCents === 0
                         ? `Confirmar sinal (${formatBRL(bal.expectedDepositCents)})`
@@ -236,7 +236,7 @@ export function MoneyView({ onSelectOrder }: MoneyViewProps) {
                     type="button"
                     onClick={() => onSelectOrder(order)}
                     aria-label={`Abrir ficha de ${order.customerName}`}
-                    className="w-9 h-9 rounded-[10px] bg-[#F5F0E8] text-[#5C504A] hover:text-[#1F1714] flex items-center justify-center cursor-pointer"
+                    className="w-9 h-9 rounded-[10px] bg-[#F5F0E8] hover:bg-[#EBE3D7] active:scale-[0.98] text-[#5C504A] hover:text-[#1F1714] flex items-center justify-center cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                   >
                     <CaretRight className="w-4 h-4" weight="bold" />
                   </button>

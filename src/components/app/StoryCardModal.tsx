@@ -141,7 +141,7 @@ export function StoryCardModal({ open, onClose }: StoryCardModalProps) {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 10 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 w-full max-w-lg max-h-[92dvh] bg-[#FEFCF9] border border-[#1F1714]/[0.12] rounded-3xl shadow-2xl flex flex-col overflow-hidden"
+            className="relative z-10 w-full max-w-lg max-h-[92dvh] bg-[#FEFCF9] border border-[#1F1714]/[0.12] rounded-[18px] shadow-2xl flex flex-col overflow-hidden"
           >
             {/* Header */}
             <div className="px-5 sm:px-6 py-4 border-b border-[#1F1714]/[0.08] flex items-center justify-between gap-3 shrink-0">
@@ -162,7 +162,7 @@ export function StoryCardModal({ open, onClose }: StoryCardModalProps) {
                 type="button"
                 onClick={onClose}
                 aria-label="Fechar gerador de Stories"
-                className="w-9 h-9 rounded-[10px] bg-[#F5F0E8] hover:bg-[#1F1714] text-[#5C504A] hover:text-[#FEFCF9] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                className="w-9 h-9 rounded-[10px] bg-[#F5F0E8] hover:bg-[#1F1714] active:scale-[0.98] text-[#5C504A] hover:text-[#FEFCF9] flex items-center justify-center transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
               >
                 <X className="w-4 h-4" weight="bold" />
               </button>
@@ -174,7 +174,7 @@ export function StoryCardModal({ open, onClose }: StoryCardModalProps) {
               <div
                 role="tablist"
                 aria-label="Modelo de Stories"
-                className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 p-1 rounded-[12px] bg-[#F6F1E9] border border-[#1F1714]/[0.08]"
+                className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 p-1 rounded-[14px] bg-[#F6F1E9] border border-[#1F1714]/[0.08]"
               >
                 {TEMPLATES.map((tpl) => {
                   const active = template === tpl.id;
@@ -185,7 +185,7 @@ export function StoryCardModal({ open, onClose }: StoryCardModalProps) {
                       role="tab"
                       aria-selected={active}
                       onClick={() => setTemplate(tpl.id)}
-                      className={`min-h-[38px] px-3 rounded-[9px] text-xs font-semibold transition-colors cursor-pointer ${
+                      className={`min-h-[38px] px-3 rounded-[10px] text-xs font-semibold transition-all active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 ${
                         active
                           ? 'bg-[#FFFFFF] text-[#1F1714] shadow-[0_1px_4px_rgba(31,23,20,0.1)]'
                           : 'text-[#5C504A] hover:text-[#1F1714]'
@@ -199,7 +199,7 @@ export function StoryCardModal({ open, onClose }: StoryCardModalProps) {
 
               {/* 9:16 Crisp Preview */}
               <div className="flex justify-center">
-                <div className="w-full max-w-[270px] aspect-[9/16] rounded-2xl bg-[#F6F1E9] border border-[#1F1714]/[0.1] shadow-[0_14px_32px_-16px_rgba(31,23,20,0.3)] overflow-hidden flex items-center justify-center">
+                <div className="w-full max-w-[270px] aspect-[9/16] rounded-[14px] bg-[#F6F1E9] border border-[#1F1714]/[0.1] shadow-[0_14px_32px_-16px_rgba(31,23,20,0.3)] overflow-hidden flex items-center justify-center">
                   {generating && !card ? (
                     <p className="text-xs font-medium text-[#5C504A] px-4 text-center">
                       Desenhando seu card 9:16…
@@ -231,7 +231,7 @@ export function StoryCardModal({ open, onClose }: StoryCardModalProps) {
                 disabled={!card || generating}
                 onClick={handleDownload}
                 data-testid="story-download-btn"
-                className="flex-1 min-h-[44px] px-4 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] disabled:opacity-50 text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="flex-1 min-h-[44px] px-4 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] active:scale-[0.98] disabled:opacity-50 text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-2 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
               >
                 {downloaded ? (
                   <Check className="w-4 h-4" weight="bold" aria-hidden="true" />
@@ -246,7 +246,7 @@ export function StoryCardModal({ open, onClose }: StoryCardModalProps) {
                   type="button"
                   disabled={!card || generating}
                   onClick={() => void handleNativeShare()}
-                  className="min-h-[44px] px-4 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] disabled:opacity-50 text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  className="min-h-[44px] px-4 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] active:scale-[0.98] disabled:opacity-50 text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-2 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                 >
                   <ShareNetwork className="w-4 h-4" weight="bold" aria-hidden="true" />
                   <span>Compartilhar no Instagram / WhatsApp</span>

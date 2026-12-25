@@ -196,14 +196,14 @@ export function PitangaOnboardingFlow({
             <span className="font-semibold text-[#1F1714] tabular-nums">
               Configurando seu ateliê · Passo {step} de 4
             </span>
-            <span className="text-[11px] text-[#61554E] ml-1.5">
+            <span className="text-xs font-medium text-[#5C504A] ml-1.5">
               · {selectedPalette.label}
             </span>
           </div>
           <button
             type="button"
             onClick={onExitToChat}
-            className="text-[11px] font-semibold text-[#8C7E75] hover:text-[#1F1714] cursor-pointer shrink-0"
+            className="text-xs font-semibold text-[#887B73] hover:text-[#1F1714] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 rounded-[10px] cursor-pointer shrink-0"
           >
             Ir pro chat
           </button>
@@ -233,7 +233,7 @@ export function PitangaOnboardingFlow({
           >
             {step === 1 && (
               <div className="space-y-4">
-                <div className="rounded-2xl rounded-bl-sm bg-[#FFFFFF] border border-[#1F1714]/[0.09] px-3.5 py-3 text-[13px] leading-relaxed text-[#1F1714]">
+                <div className="rounded-[14px] rounded-bl-sm bg-[#FFFFFF] border border-[#1F1714]/[0.09] px-3.5 py-3 text-[13px] leading-relaxed text-[#1F1714]">
                   Boa! Qual é o{' '}
                   <strong className="font-semibold">nome da sua confeitaria</strong> e
                   qual cor combina mais com o seu ateliê?
@@ -252,9 +252,9 @@ export function PitangaOnboardingFlow({
                     value={atelierName}
                     onChange={(e) => setAtelierName(e.target.value)}
                     placeholder="Ex.: Ateliê Doce Brisa"
-                    className="w-full min-h-[42px] px-3.5 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.14] text-sm text-[#1F1714] placeholder:text-[#8C7E75] focus:outline-none focus:border-[#1F1714]"
+                    className="w-full min-h-[42px] px-3.5 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.14] text-sm text-[#1F1714] placeholder:text-[#887B73] focus:outline-none focus:ring-2 focus:ring-[#C92A4F] focus:border-transparent"
                   />
-                  <p className="text-[11px] text-[#61554E] truncate">
+                  <p className="text-xs font-medium text-[#5C504A] truncate">
                     Seu link: <strong className="text-[#1F1714]">{displayUrl}</strong>
                   </p>
                   <div className="flex flex-wrap gap-1.5 pt-1">
@@ -263,7 +263,7 @@ export function PitangaOnboardingFlow({
                         key={sug}
                         type="button"
                         onClick={() => setAtelierName(sug)}
-                        className="px-2.5 py-1 rounded-[8px] bg-[#F5F0E8] hover:bg-[#EAE1D5] text-[11px] font-medium text-[#1F1714] cursor-pointer transition-colors"
+                        className="px-2.5 py-1 rounded-[10px] bg-[#F5F0E8] hover:bg-[#EAE1D5] text-xs font-medium text-[#1F1714] cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98]"
                       >
                         {sug}
                       </button>
@@ -274,7 +274,7 @@ export function PitangaOnboardingFlow({
                 <div className="space-y-2">
                   <p className="text-xs font-semibold text-[#1F1714]">
                     Paleta do ateliê{' '}
-                    <span className="font-normal text-[#8C7E75]">(muda minha faixa na hora)</span>
+                    <span className="font-medium text-[#887B73]">(muda minha faixa na hora)</span>
                   </p>
                   <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Paleta de cores do ateliê">
                     {PITANGA_ONBOARDING_PALETTES.map((palette) => {
@@ -286,7 +286,7 @@ export function PitangaOnboardingFlow({
                           role="radio"
                           aria-checked={active}
                           onClick={() => handleSelectPalette(palette)}
-                          className={`min-h-[42px] px-3 rounded-[10px] border text-xs font-semibold flex items-center gap-2.5 transition-colors cursor-pointer ${
+                          className={`min-h-[42px] px-3 rounded-[10px] border text-xs font-semibold flex items-center gap-2.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer ${
                             active
                               ? 'bg-[#1F1714] text-[#FEFCF9] border-[#1F1714]'
                               : 'bg-[#FFFFFF] text-[#1F1714] border-[#1F1714]/[0.11] hover:border-[#1F1714]/35'
@@ -308,7 +308,7 @@ export function PitangaOnboardingFlow({
 
             {step === 2 && (
               <div className="space-y-4">
-                <div className="rounded-2xl rounded-bl-sm bg-[#FFFFFF] border border-[#1F1714]/[0.09] px-3.5 py-3 text-[13px] leading-relaxed text-[#1F1714]">
+                <div className="rounded-[14px] rounded-bl-sm bg-[#FFFFFF] border border-[#1F1714]/[0.09] px-3.5 py-3 text-[13px] leading-relaxed text-[#1F1714]">
                   Perfeito — agora me conta o limite do seu{' '}
                   <strong className="font-semibold">Termômetro de Forno</strong> e o sinal
                   no Pix para travar a agenda quando o dia lotar.
@@ -326,7 +326,7 @@ export function PitangaOnboardingFlow({
                           key={limit}
                           type="button"
                           onClick={() => setDailyLimit(limit)}
-                          className={`min-h-[44px] rounded-[10px] border text-xs font-semibold tabular-nums transition-colors cursor-pointer ${
+                          className={`min-h-[44px] rounded-[10px] border text-xs font-semibold tabular-nums transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer ${
                             active
                               ? 'bg-[#1F1714] text-[#FEFCF9] border-[#1F1714]'
                               : 'bg-[#FFFFFF] text-[#1F1714] border-[#1F1714]/[0.11] hover:border-[#1F1714]/35'
@@ -351,7 +351,7 @@ export function PitangaOnboardingFlow({
                           key={opt.value}
                           type="button"
                           onClick={() => setDepositPercent(opt.value)}
-                          className={`w-full px-3.5 py-2.5 rounded-[10px] border text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                          className={`w-full px-3.5 py-2.5 rounded-[10px] border text-left flex items-center justify-between gap-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer ${
                             active
                               ? 'bg-[#1F1714] text-[#FEFCF9] border-[#1F1714]'
                               : 'bg-[#FFFFFF] text-[#1F1714] border-[#1F1714]/[0.11] hover:border-[#1F1714]/35'
@@ -360,8 +360,8 @@ export function PitangaOnboardingFlow({
                           <div>
                             <p className="text-xs font-semibold tabular-nums">{opt.label}</p>
                             <p
-                              className={`text-[11px] ${
-                                active ? 'text-[#FEFCF9]/75' : 'text-[#61554E]'
+                              className={`text-xs font-medium ${
+                                active ? 'text-[#FEFCF9]/75' : 'text-[#5C504A]'
                               }`}
                             >
                               {opt.hint}
@@ -379,7 +379,7 @@ export function PitangaOnboardingFlow({
                     htmlFor="pitanga-onb-pix"
                     className="block text-xs font-semibold text-[#1F1714]"
                   >
-                    Sua chave Pix <span className="font-normal text-[#8C7E75]">(opcional agora)</span>
+                    Sua chave Pix <span className="font-medium text-[#887B73]">(opcional agora)</span>
                   </label>
                   <input
                     id="pitanga-onb-pix"
@@ -387,7 +387,7 @@ export function PitangaOnboardingFlow({
                     value={pixKey}
                     onChange={(e) => setPixKey(e.target.value)}
                     placeholder="CPF, celular ou e-mail do Pix"
-                    className="w-full min-h-[42px] px-3.5 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.14] text-sm text-[#1F1714] placeholder:text-[#8C7E75] focus:outline-none focus:border-[#1F1714]"
+                    className="w-full min-h-[42px] px-3.5 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.14] text-sm text-[#1F1714] placeholder:text-[#887B73] focus:outline-none focus:ring-2 focus:ring-[#C92A4F] focus:border-transparent"
                   />
                 </div>
               </div>
@@ -395,13 +395,13 @@ export function PitangaOnboardingFlow({
 
             {step === 3 && (
               <div className="space-y-4">
-                <div className="rounded-2xl rounded-bl-sm bg-[#FFFFFF] border border-[#1F1714]/[0.09] px-3.5 py-3 text-[13px] leading-relaxed text-[#1F1714]">
+                <div className="rounded-[14px] rounded-bl-sm bg-[#FFFFFF] border border-[#1F1714]/[0.09] px-3.5 py-3 text-[13px] leading-relaxed text-[#1F1714]">
                   Agora o cardápio: escolha um doce de exemplo ou cadastre o seu abaixo.
                 </div>
 
                 {/* Quick 1-tap starter products */}
                 <div className="space-y-1.5">
-                  <p className="text-[11px] font-semibold text-[#61554E]">
+                  <p className="text-xs font-semibold text-[#5C504A]">
                     Sugestões rápidas
                   </p>
                   <div className="flex flex-wrap gap-1.5">
@@ -412,7 +412,7 @@ export function PitangaOnboardingFlow({
                           key={starter.name}
                           type="button"
                           onClick={() => handleAddStarterProduct(starter)}
-                          className={`min-h-[34px] px-3 py-1.5 rounded-[10px] border text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                          className={`min-h-[34px] px-3 py-1.5 rounded-[10px] border text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] ${
                             alreadyAdded
                               ? 'bg-[#E7F3EE] border-[#1E6B52]/25 text-[#1E6B52]'
                               : 'bg-[#FFFFFF] border-[#1F1714]/[0.12] hover:bg-[#F5F0E8] text-[#1F1714]'
@@ -435,7 +435,7 @@ export function PitangaOnboardingFlow({
                 {/* Custom quick product form */}
                 <form
                   onSubmit={handleAddCustomProduct}
-                  className="rounded-xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] p-3.5 space-y-3"
+                  className="rounded-[14px] bg-[#FFFFFF] border border-[#1F1714]/[0.09] confeita-card-surface p-3.5 space-y-3"
                 >
                   <p className="text-xs font-semibold text-[#1F1714]">
                     Ou cadastre um doce seu
@@ -451,7 +451,7 @@ export function PitangaOnboardingFlow({
                         value={prodName}
                         onChange={(e) => setProdName(e.target.value)}
                         placeholder="Ex.: Torta de Pistache"
-                        className="w-full min-h-[40px] px-3 rounded-[10px] bg-[#FEFCF9] border border-[#1F1714]/[0.14] text-xs text-[#1F1714] placeholder:text-[#8C7E75] focus:outline-none focus:border-[#1F1714]"
+                        className="w-full min-h-[40px] px-3 rounded-[10px] bg-[#FEFCF9] border border-[#1F1714]/[0.14] text-xs text-[#1F1714] placeholder:text-[#887B73] focus:outline-none focus:ring-2 focus:ring-[#C92A4F] focus:border-transparent"
                       />
                     </div>
                     <div>
@@ -465,7 +465,7 @@ export function PitangaOnboardingFlow({
                         value={prodPrice}
                         onChange={(e) => setProdPrice(e.target.value)}
                         placeholder="R$ 150,00"
-                        className="w-full min-h-[40px] px-3 rounded-[10px] bg-[#FEFCF9] border border-[#1F1714]/[0.14] text-xs tabular-nums text-[#1F1714] placeholder:text-[#8C7E75] focus:outline-none focus:border-[#1F1714]"
+                        className="w-full min-h-[40px] px-3 rounded-[10px] bg-[#FEFCF9] border border-[#1F1714]/[0.14] text-xs tabular-nums text-[#1F1714] placeholder:text-[#887B73] focus:outline-none focus:ring-2 focus:ring-[#C92A4F] focus:border-transparent"
                       />
                     </div>
                   </div>
@@ -475,16 +475,16 @@ export function PitangaOnboardingFlow({
                     value={prodDesc}
                     onChange={(e) => setProdDesc(e.target.value)}
                     placeholder="Descrição curta (ex.: ganache artesanal com frutas frescas)"
-                    className="w-full min-h-[40px] px-3 rounded-[10px] bg-[#FEFCF9] border border-[#1F1714]/[0.14] text-xs text-[#1F1714] placeholder:text-[#8C7E75] focus:outline-none focus:border-[#1F1714]"
+                    className="w-full min-h-[40px] px-3 rounded-[10px] bg-[#FEFCF9] border border-[#1F1714]/[0.14] text-xs text-[#1F1714] placeholder:text-[#887B73] focus:outline-none focus:ring-2 focus:ring-[#C92A4F] focus:border-transparent"
                   />
                   {prodError && (
-                    <p role="alert" className="text-[11px] font-semibold text-[#B91C1C]">
+                    <p role="alert" className="text-xs font-semibold text-[#B91C1C]">
                       {prodError}
                     </p>
                   )}
                   <button
                     type="submit"
-                    className="w-full min-h-[38px] px-3 rounded-[10px] bg-[#F5F0E8] hover:bg-[#1F1714] text-[#1F1714] hover:text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    className="w-full min-h-[38px] px-3 rounded-[10px] bg-[#F5F0E8] hover:bg-[#1F1714] text-[#1F1714] hover:text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer"
                   >
                     <Plus size={14} weight="bold" aria-hidden="true" />
                     <span>Adicionar ao cardápio</span>
@@ -492,8 +492,8 @@ export function PitangaOnboardingFlow({
                 </form>
 
                 {/* Current active catalog count */}
-                <div className="rounded-xl bg-[#F5F0E8]/70 border border-[#1F1714]/[0.08] px-3.5 py-2.5 flex items-center justify-between text-xs">
-                  <span className="text-[#61554E]">No seu cardápio agora:</span>
+                <div className="rounded-[14px] bg-[#F5F0E8]/70 border border-[#1F1714]/[0.08] px-3.5 py-2.5 flex items-center justify-between text-xs">
+                  <span className="font-medium text-[#5C504A]">No seu cardápio agora:</span>
                   <span className="font-semibold text-[#1F1714] tabular-nums">
                     {products.length} {products.length === 1 ? 'item' : 'itens'}
                     {products[0] ? ` · a partir de ${formatBRL(products[0].basePriceCents)}` : ''}
@@ -504,19 +504,19 @@ export function PitangaOnboardingFlow({
 
             {step === 4 && (
               <div className="space-y-4">
-                <div className="rounded-2xl rounded-bl-sm bg-[#FFFFFF] border border-[#1F1714]/[0.09] px-3.5 py-3 text-[13px] leading-relaxed text-[#1F1714]">
+                <div className="rounded-[14px] rounded-bl-sm bg-[#FFFFFF] border border-[#1F1714]/[0.09] px-3.5 py-3 text-[13px] leading-relaxed text-[#1F1714]">
                   <strong className="font-semibold">Sua vitrine está no ar.</strong>{' '}
                   Agora é só colar esse link na bio do Instagram e deixar as encomendas
                   chegarem organizadas no seu painel.
                 </div>
 
-                <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.1] p-4 space-y-3.5">
+                <div className="rounded-[14px] bg-[#FFFFFF] border border-[#1F1714]/[0.1] confeita-card-surface p-4 space-y-3.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E6B52]">
                       <Sparkle size={14} weight="fill" aria-hidden="true" />
                       <span>Pronta para a bio</span>
                     </span>
-                    <span className="text-[11px] font-medium text-[#8C7E75] tabular-nums">
+                    <span className="text-xs font-medium text-[#887B73] tabular-nums">
                       {dailyLimit} vagas/dia · {depositPercent}% Pix
                     </span>
                   </div>
@@ -533,7 +533,7 @@ export function PitangaOnboardingFlow({
                   <button
                     type="button"
                     onClick={() => void handleCopyStorefrontLink()}
-                    className="w-full min-h-[46px] px-4 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] text-[#FEFCF9] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                    className="w-full min-h-[46px] px-4 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] text-[#FEFCF9] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer"
                   >
                     {copiedLink ? (
                       <>
@@ -554,7 +554,7 @@ export function PitangaOnboardingFlow({
                       onFinish();
                       navigate(`/p/${previewSlug}`);
                     }}
-                    className="w-full min-h-[42px] px-4 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    className="w-full min-h-[42px] px-4 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer"
                   >
                     <span>Ver minha vitrine agora</span>
                     <ArrowUpRight size={14} weight="bold" aria-hidden="true" />
@@ -572,20 +572,20 @@ export function PitangaOnboardingFlow({
           <button
             type="button"
             onClick={() => goToStep((step - 1) as 1 | 2 | 3 | 4)}
-            className="min-h-[42px] px-3.5 rounded-[10px] border border-[#1F1714]/[0.12] bg-[#FFFFFF] hover:bg-[#F5F0E8] text-xs font-semibold text-[#1F1714] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+            className="min-h-[42px] px-3.5 rounded-[10px] border border-[#1F1714]/[0.12] bg-[#FFFFFF] hover:bg-[#F5F0E8] text-xs font-semibold text-[#1F1714] inline-flex items-center gap-1.5 cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98]"
           >
             <ArrowLeft size={14} weight="bold" aria-hidden="true" />
             <span>Voltar</span>
           </button>
         ) : (
-          <span className="text-[11px] text-[#8C7E75]">Leva menos de 1 min</span>
+          <span className="text-xs font-medium text-[#887B73]">Leva menos de 1 min</span>
         )}
 
         {step === 1 && (
           <button
             type="button"
             onClick={handleSaveStep1}
-            className="min-h-[42px] px-4 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+            className="min-h-[42px] px-4 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98]"
           >
             <span>Continuar</span>
             <ArrowRight size={14} weight="bold" aria-hidden="true" />
@@ -596,7 +596,7 @@ export function PitangaOnboardingFlow({
           <button
             type="button"
             onClick={handleSaveStep2}
-            className="min-h-[42px] px-4 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+            className="min-h-[42px] px-4 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98]"
           >
             <span>Próximo passo</span>
             <ArrowRight size={14} weight="bold" aria-hidden="true" />
@@ -607,7 +607,7 @@ export function PitangaOnboardingFlow({
           <button
             type="button"
             onClick={() => goToStep(4)}
-            className="min-h-[42px] px-4 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+            className="min-h-[42px] px-4 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98]"
           >
             <span>Colocar vitrine no ar</span>
             <ArrowRight size={14} weight="bold" aria-hidden="true" />
@@ -618,7 +618,7 @@ export function PitangaOnboardingFlow({
           <button
             type="button"
             onClick={onFinish}
-            className="min-h-[42px] px-4 rounded-[10px] bg-[#F5F0E8] hover:bg-[#EAE1D5] text-[#1F1714] text-xs font-semibold cursor-pointer transition-colors"
+            className="min-h-[42px] px-4 rounded-[10px] bg-[#F5F0E8] hover:bg-[#EAE1D5] text-[#1F1714] text-xs font-semibold cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98]"
           >
             Ir para Hoje na cozinha
           </button>

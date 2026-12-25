@@ -57,7 +57,7 @@ export function OvenThermometerBar({
               key={iso}
               type="button"
               onClick={() => onSelectDay(active ? null : iso)}
-              className={`shrink-0 min-w-[82px] sm:min-w-0 rounded-xl px-2.5 py-2.5 text-left border transition-all active:scale-[0.985] cursor-pointer space-y-2 ${
+              className={`shrink-0 min-w-[88px] sm:min-w-0 rounded-[14px] px-2.5 py-2.5 text-left border transition-all active:scale-[0.98] cursor-pointer space-y-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 ${
                 active
                   ? 'bg-[#1F1714] text-[#FEFCF9] border-[#1F1714] shadow-[0_6px_16px_-6px_rgba(31,23,20,0.3)]'
                   : cap.closed
@@ -91,13 +91,13 @@ export function OvenThermometerBar({
                       <CountFlow value={cap.booked} />/{cap.limit}
                     </span>
                     {cap.full && !active ? (
-                      <span className="text-[11px] font-bold text-[#C92A4F]">
+                      <span className="text-xs font-bold text-[#C92A4F]">
                         Lotado
                       </span>
                     ) : pendingCount > 0 ? (
                       <span
                         data-testid={`day-pending-${iso}`}
-                        className={`text-[11px] font-bold whitespace-nowrap ${
+                        className={`text-xs font-bold whitespace-nowrap ${
                           active ? 'text-[#F6C8D2]' : 'text-[#C92A4F]'
                         }`}
                       >

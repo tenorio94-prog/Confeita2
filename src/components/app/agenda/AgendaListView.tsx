@@ -48,7 +48,7 @@ export function AgendaListView({
   return (
     <section aria-label="Lista de encomendas por dia" className="space-y-6 pb-12">
       {timelineGroups.length === 0 ? (
-        <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] confeita-card-surface p-10 text-center space-y-4">
+        <div className="rounded-[18px] bg-[#FFFFFF] border border-[#1F1714]/[0.09] confeita-card-surface p-10 text-center space-y-4">
           <div
             aria-hidden="true"
             className="w-14 h-14 mx-auto rounded-full bg-[#F5F0E8] border border-[#1F1714]/[0.07] flex items-center justify-center text-[#C92A4F]"
@@ -70,7 +70,7 @@ export function AgendaListView({
           <button
             type="button"
             onClick={onNewOrder}
-            className="min-h-[44px] px-5 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] active:scale-[0.985] text-[#FEFCF9] text-sm font-semibold inline-flex items-center gap-2 cursor-pointer transition-all"
+            className="min-h-[44px] px-5 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] active:scale-[0.98] text-[#FEFCF9] text-sm font-semibold inline-flex items-center gap-2 cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
           >
             <Plus className="w-4 h-4" weight="bold" />
             <span>Nova encomenda</span>
@@ -122,7 +122,7 @@ export function AgendaListView({
                     {/* Layer 2 Pure White Card + 3.5px Semantic Left Accent */}
                     <div
                       style={{ borderLeftColor: statusTokens.accentColor }}
-                      className="flex-1 min-w-0 rounded-xl bg-[#FFFFFF] border border-[#1F1714]/[0.08] border-l-[3.5px] confeita-card-surface hover:border-[#1F1714]/20 hover:shadow-[0_6px_16px_-6px_rgba(31,23,20,0.12)] transition-all p-3.5 sm:p-4 flex flex-col gap-2.5"
+                      className="flex-1 min-w-0 rounded-[14px] bg-[#FFFFFF] border border-[#1F1714]/[0.08] border-l-[3.5px] confeita-card-surface hover:border-[#1F1714]/20 hover:shadow-[0_6px_16px_-6px_rgba(31,23,20,0.12)] transition-all p-3.5 sm:p-4 flex flex-col gap-2.5"
                     >
                       <div className="flex items-start gap-3">
                         {/* Amie-inspired quick check toggle */}
@@ -139,7 +139,7 @@ export function AgendaListView({
                               ? `Voltar ${order.customerName} para produção`
                               : `Marcar ${order.customerName} como pronto`
                           }
-                          className={`mt-2 w-5 h-5 rounded-[6px] border flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
+                          className={`mt-2 w-5 h-5 rounded-full border flex items-center justify-center shrink-0 transition-all active:scale-[0.95] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 ${
                             isDone
                               ? 'bg-[#1E6B52] border-[#1E6B52] text-[#FEFCF9]'
                               : 'border-[#1F1714]/25 bg-[#FEFCF9] hover:border-[#1F1714]'
@@ -236,7 +236,7 @@ export function AgendaListView({
 
                       {allergies.length > 0 && (
                         <div className="pl-8 sm:pl-[84px]">
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-[#FEE2E2] text-[#B91C1C] text-xs font-semibold">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FEE2E2] text-[#B91C1C] text-xs font-semibold">
                             <Warning
                               className="w-3.5 h-3.5 shrink-0"
                               weight="fill"
@@ -253,7 +253,7 @@ export function AgendaListView({
                         <button
                           type="button"
                           onClick={() => onSelectOrder(order)}
-                          className="min-h-[44px] px-3.5 rounded-[10px] bg-[#F5F0E8] hover:bg-[#EBE3D7] active:scale-[0.985] text-[#1F1714] text-xs font-semibold inline-flex items-center justify-center cursor-pointer whitespace-nowrap transition-transform"
+                          className="min-h-[44px] px-3.5 rounded-[10px] bg-[#F5F0E8] hover:bg-[#EBE3D7] active:scale-[0.98] text-[#1F1714] text-xs font-semibold inline-flex items-center justify-center cursor-pointer whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                         >
                           Abrir
                         </button>
@@ -261,7 +261,7 @@ export function AgendaListView({
                           <button
                             type="button"
                             onClick={() => onConfirmReportedPayments(order.id)}
-                            className="flex-1 min-h-[44px] px-3.5 rounded-[10px] bg-[#1E6B52] hover:bg-[#16523F] active:scale-[0.985] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap transition-all"
+                            className="flex-1 min-h-[44px] px-3.5 rounded-[10px] bg-[#1E6B52] hover:bg-[#16523F] active:scale-[0.98] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                           >
                             <CheckCircle
                               className="w-4 h-4"
@@ -276,7 +276,7 @@ export function AgendaListView({
                             onClick={() =>
                               onUpdateStatus(order.id, 'Confirmado')
                             }
-                            className="flex-1 min-h-[44px] px-3.5 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] active:scale-[0.985] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap transition-all"
+                            className="flex-1 min-h-[44px] px-3.5 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] active:scale-[0.98] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                           >
                             <Check
                               className="w-4 h-4"
@@ -293,7 +293,7 @@ export function AgendaListView({
                               backgroundColor: statusTokens.buttonHoverBg,
                               color: '#FEFCF9',
                             }}
-                            className="flex-1 min-h-[44px] px-3.5 rounded-[10px] active:scale-[0.985] text-xs font-semibold inline-flex items-center justify-center cursor-pointer whitespace-nowrap transition-transform"
+                            className="flex-1 min-h-[44px] px-3.5 rounded-[10px] active:scale-[0.98] text-xs font-semibold inline-flex items-center justify-center cursor-pointer whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                           >
                             {advanceText}
                           </button>

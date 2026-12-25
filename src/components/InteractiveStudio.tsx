@@ -8,7 +8,7 @@ import {
   Warning as AlertTriangle,
   X,
 } from '@phosphor-icons/react';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import {
   CATALOG_ITEMS,
   DELIVERY_SLOTS,
@@ -48,6 +48,7 @@ export function InteractiveStudio({
   onAtelierNameChange,
   onOpenAccount,
 }: InteractiveStudioProps) {
+  const prefersReducedMotion = useReducedMotion();
   const [studioMode, setStudioMode] = useState<StudioMode>('vitrine');
   const [paletteId, setPaletteId] = useState<PaletteId>('morango');
   const [depositPercent, setDepositPercent] = useState<DepositPercent>(50);
@@ -177,12 +178,12 @@ export function InteractiveStudio({
     <section
       id="simulador"
       aria-labelledby="studio-heading"
-      className="py-20 pb-24 lg:py-28 bg-[#F3EDE4] border-y border-[#1F1714]/[0.09]"
+      className="py-20 pb-24 lg:py-28 bg-[#F5F0E8] confeita-paper-grain border-y border-[#1F1714]/[0.09]"
     >
-      <div className="max-w-6xl mx-auto px-5 sm:px-8 lg:pr-28 xl:pr-24 space-y-12">
+      <div className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 lg:pr-28 xl:pr-24 space-y-12">
         {/* Editorial Section Header */}
         <div className="max-w-2xl space-y-3.5">
-          <p className="text-xs font-semibold text-[#8C7E75]">
+          <p className="text-xs font-semibold text-[#887B73]">
             Teste interativo · Sem criar conta
           </p>
           <h2
@@ -192,7 +193,7 @@ export function InteractiveStudio({
             Brinca com o seu nome ali.{' '}
             <em className="italic font-normal text-[#C92A4F]">É sério</em>.
           </h2>
-          <p className="text-base leading-relaxed text-[#61554E]">
+          <p className="text-base leading-relaxed text-[#5C504A]">
             Digite o nome da sua confeitaria, escolha uma cor e veja o link
             funcionando nos dois lados: o cardápio que a cliente vê e o painel
             que chega pra você. Sem cadastro, sem tutorial.
@@ -200,8 +201,8 @@ export function InteractiveStudio({
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* Left: Tactile Configuration Card (#FFFDF9) */}
-          <div className="lg:col-span-5 bg-[#FFFDF9] rounded-3xl border border-[#1F1714]/[0.09] shadow-[0_14px_40px_-24px_rgba(31,23,20,0.14)] p-6 sm:p-8 space-y-6">
+          {/* Left: Tactile Configuration Card (#FFFFFF) */}
+          <div className="lg:col-span-5 bg-[#FFFFFF] rounded-[18px] border border-[#1F1714]/[0.09] confeita-card-surface p-6 sm:p-8 space-y-6">
             {/* Animated 2-Mode Switch (Neutral Deep Cocoa #1F1714) */}
             <div className="space-y-2.5">
               <span className="block text-xs font-semibold text-[#1F1714]">
@@ -210,7 +211,7 @@ export function InteractiveStudio({
               <div
                 role="tablist"
                 aria-label="Alternar entre cardápio da cliente e painel da confeiteira"
-                className="relative grid grid-cols-2 p-1 rounded-2xl bg-[#F3EDE4] border border-[#1F1714]/[0.07]"
+                className="relative grid grid-cols-2 p-1 rounded-[14px] bg-[#F5F0E8] border border-[#1F1714]/[0.07]"
               >
                 {(
                   [
@@ -226,15 +227,19 @@ export function InteractiveStudio({
                       role="tab"
                       aria-selected={active}
                       onClick={() => setStudioMode(tab.id)}
-                      className={`relative z-10 min-h-[44px] px-3 py-2 rounded-xl text-xs sm:text-[13px] font-semibold transition-colors duration-200 cursor-pointer whitespace-nowrap ${
-                        active ? 'text-[#FFFDF9]' : 'text-[#61554E] hover:text-[#1F1714]'
+                      className={`relative z-10 min-h-[44px] px-3 py-2 rounded-[10px] text-xs sm:text-[13px] font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 cursor-pointer whitespace-nowrap ${
+                        active ? 'text-[#FEFCF9]' : 'text-[#5C504A] hover:text-[#1F1714]'
                       }`}
                     >
                       {active && (
                         <motion.span
                           layoutId="studio-mode-pill"
-                          transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                          className="absolute inset-0 -z-10 rounded-xl bg-[#1F1714] shadow-[0_4px_12px_rgba(31,23,20,0.18)]"
+                          transition={
+                            prefersReducedMotion
+                              ? { duration: 0 }
+                              : { type: 'spring', stiffness: 460, damping: 36 }
+                          }
+                          className="absolute inset-0 -z-10 rounded-[10px] bg-[#1F1714] shadow-[0_4px_12px_rgba(31,23,20,0.18)]"
                         />
                       )}
                       {tab.label}
@@ -255,7 +260,7 @@ export function InteractiveStudio({
                 </label>
                 <span
                   data-testid="studio-config-url"
-                  className="text-xs text-[#8C7E75] tabular-nums break-all sm:break-normal"
+                  className="text-xs text-[#887B73] tabular-nums break-all sm:break-normal"
                 >
                   {resolveBrandDomain()}/p/{slug}
                 </span>
@@ -267,11 +272,11 @@ export function InteractiveStudio({
                 onChange={(e) => onAtelierNameChange(e.target.value)}
                 placeholder="Ex: Doceria da Marina"
                 maxLength={42}
-                className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.14] text-sm sm:text-[15px] text-[#1F1714] placeholder:text-[#8C7E75] focus:bg-[#FFFDF9] focus:outline-none focus:ring-2 focus:ring-[#1F1714] focus:border-transparent transition-colors"
+                className="w-full min-h-[46px] px-4 py-2.5 rounded-[10px] bg-[#FEFCF9] border border-[#1F1714]/[0.14] text-sm sm:text-[15px] text-[#1F1714] placeholder:text-[#887B73] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#C92A4F] focus:border-transparent transition-colors"
               />
               <div
                 data-testid="studio-presets-row"
-                className="flex flex-wrap xl:flex-nowrap items-center gap-x-2.5 gap-y-1 text-[11px] text-[#8C7E75]"
+                className="flex flex-wrap xl:flex-nowrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-[#887B73]"
               >
                 <span className="shrink-0">Testar com:</span>
                 {PRESET_NAMES.map((preset) => (
@@ -293,7 +298,7 @@ export function InteractiveStudio({
                 <span className="text-xs font-semibold text-[#1F1714]">
                   Cor da vitrine
                 </span>
-                <span className="text-xs text-[#8C7E75]">
+                <span className="text-xs font-medium text-[#887B73]">
                   Só muda no cardápio
                 </span>
               </div>
@@ -310,10 +315,10 @@ export function InteractiveStudio({
                       type="button"
                       aria-pressed={active}
                       onClick={() => setPaletteId(p.id)}
-                      className={`min-h-[68px] px-2 py-2.5 rounded-2xl flex flex-col items-center justify-center gap-2 border transition-all duration-200 cursor-pointer ${
+                      className={`min-h-[68px] px-2 py-2.5 rounded-[14px] flex flex-col items-center justify-center gap-2 border transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer ${
                         active
-                          ? 'bg-[#FAF7F2] border-[#1F1714]/20 text-[#1F1714]'
-                          : 'bg-[#FFFDF9] border-[#1F1714]/[0.08] text-[#61554E] hover:border-[#1F1714]/20 hover:text-[#1F1714]'
+                          ? 'bg-[#FEFCF9] border-[#1F1714]/25 text-[#1F1714]'
+                          : 'bg-[#FFFFFF] border-[#1F1714]/[0.08] text-[#5C504A] hover:border-[#1F1714]/20 hover:text-[#1F1714]'
                       }`}
                     >
                       <span
@@ -321,16 +326,16 @@ export function InteractiveStudio({
                         style={{
                           backgroundColor: p.accentHex,
                           boxShadow: active
-                            ? `0 0 0 2.5px #FFFDF9, 0 0 0 4.5px ${p.accentHex}`
+                            ? `0 0 0 2.5px #FFFFFF, 0 0 0 4.5px ${p.accentHex}`
                             : 'none',
                         }}
                         className="w-6 h-6 rounded-full transition-shadow duration-200 flex items-center justify-center"
                       >
                         {active && (
-                          <Check className="w-3 h-3 text-[#FFFDF9]" weight="bold" />
+                          <Check className="w-3 h-3 text-[#FEFCF9]" weight="bold" />
                         )}
                       </span>
-                      <span className="text-[11px] font-semibold whitespace-nowrap">
+                      <span className="text-xs font-semibold whitespace-nowrap">
                         {p.label}
                       </span>
                     </button>
@@ -339,7 +344,7 @@ export function InteractiveStudio({
               </div>
             </div>
 
-            {/* Deposit Rule Segmented Control (Clean #F3EDE4 track + #1F1714 pill) */}
+            {/* Deposit Rule Segmented Control (Clean #F5F0E8 track + #1F1714 pill) */}
             <div className="space-y-2.5">
               <span className="block text-xs font-semibold text-[#1F1714]">
                 Sinal no Pix para segurar a data
@@ -347,7 +352,7 @@ export function InteractiveStudio({
               <div
                 role="group"
                 aria-label="Regra de sinal no Pix"
-                className="relative grid grid-cols-3 p-1 bg-[#F3EDE4] border border-[#1F1714]/[0.07] rounded-2xl"
+                className="relative grid grid-cols-3 p-1 bg-[#F5F0E8] border border-[#1F1714]/[0.07] rounded-[14px]"
               >
                 {DEPOSIT_OPTIONS.map((pct) => {
                   const active = depositPercent === pct;
@@ -357,15 +362,19 @@ export function InteractiveStudio({
                       type="button"
                       aria-pressed={active}
                       onClick={() => setDepositPercent(pct)}
-                      className={`relative z-10 min-h-[44px] px-3 py-2 rounded-xl text-xs font-semibold tabular-nums transition-colors duration-200 cursor-pointer whitespace-nowrap ${
-                        active ? 'text-[#FFFDF9]' : 'text-[#61554E] hover:text-[#1F1714]'
+                      className={`relative z-10 min-h-[44px] px-3 py-2 rounded-[10px] text-xs font-semibold tabular-nums transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 cursor-pointer whitespace-nowrap ${
+                        active ? 'text-[#FEFCF9]' : 'text-[#5C504A] hover:text-[#1F1714]'
                       }`}
                     >
                       {active && (
                         <motion.span
                           layoutId="deposit-pill"
-                          transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                          className="absolute inset-0 -z-10 rounded-xl bg-[#1F1714] shadow-xs"
+                          transition={
+                            prefersReducedMotion
+                              ? { duration: 0 }
+                              : { type: 'spring', stiffness: 460, damping: 36 }
+                          }
+                          className="absolute inset-0 -z-10 rounded-[10px] bg-[#1F1714] shadow-xs"
                         />
                       )}
                       {pct}% no Pix
@@ -379,7 +388,7 @@ export function InteractiveStudio({
               <button
                 type="button"
                 onClick={() => onOpenAccount('gratis')}
-                className="w-full min-h-[48px] px-6 py-3 rounded-full bg-[#C92A4F] hover:bg-[#AD2041] text-[#FFFDF9] text-sm font-semibold shadow-[0_6px_18px_rgba(201,42,79,0.22)] inline-flex items-center justify-center gap-2 transition-colors duration-200 cursor-pointer whitespace-nowrap"
+                className="w-full min-h-[48px] px-6 py-3 rounded-full bg-[#C92A4F] hover:bg-[#AD2041] text-[#FEFCF9] text-sm font-semibold shadow-[0_6px_18px_rgba(201,42,79,0.22)] inline-flex items-center justify-center gap-2 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer whitespace-nowrap"
               >
                 <span>Criar meu teste grátis</span>
                 <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -389,20 +398,20 @@ export function InteractiveStudio({
 
           {/* Right: Device / Safari Mini-Browser Preview Frame */}
           <div className="lg:col-span-7 space-y-2.5">
-            <p className="text-xs font-medium text-[#61554E] px-1">
+            <p className="text-xs font-medium text-[#5C504A] px-1">
               Como sua cliente vai ver.
             </p>
-            <div className="rounded-[28px] border-[6px] border-[#1F1714]/90 shadow-[0_24px_60px_rgba(31,23,20,0.16)] bg-[#FFFDF9] overflow-hidden">
+            <div className="rounded-[24px] border-[6px] border-[#1F1714]/90 shadow-[0_24px_60px_rgba(31,23,20,0.16)] bg-[#FFFFFF] overflow-hidden">
               {/* Safari-mobile Style Top Chrome */}
-              <div className="px-4 sm:px-5 py-3 bg-[#FAF7F2] border-b border-[#1F1714]/[0.09] flex items-center justify-between gap-3">
+              <div className="px-4 sm:px-5 py-3 bg-[#FEFCF9] border-b border-[#1F1714]/[0.09] flex items-center justify-between gap-3">
                 <div className="hidden sm:flex items-center gap-1.5 shrink-0" aria-hidden="true">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#1F1714]/15" />
                   <span className="w-2.5 h-2.5 rounded-full bg-[#1F1714]/15" />
                   <span className="w-2.5 h-2.5 rounded-full bg-[#1F1714]/15" />
                 </div>
 
-                <div className="flex-1 min-w-0 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFFDF9] border border-[#1F1714]/[0.09] text-xs font-medium text-[#61554E]">
-                  <Lock className="w-3 h-3 text-[#8C7E75] shrink-0" aria-hidden="true" />
+                <div className="flex-1 min-w-0 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFFFFF] border border-[#1F1714]/[0.09] text-xs font-medium text-[#5C504A]">
+                  <Lock className="w-3 h-3 text-[#887B73] shrink-0" aria-hidden="true" />
                   <span
                     data-testid="preview-url"
                     className="truncate sm:overflow-visible sm:whitespace-nowrap tabular-nums text-[#1F1714] font-semibold"
@@ -413,14 +422,14 @@ export function InteractiveStudio({
                   </span>
                 </div>
 
-                <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#E7F3EE] text-[#1E6B52] text-[11px] font-semibold whitespace-nowrap shrink-0">
+                <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#E7F3EE] text-[#1E6B52] text-xs font-semibold whitespace-nowrap shrink-0">
                   Prévia
                 </span>
               </div>
 
               {studioMode === 'vitrine' ? (
                 /* Scoped Dynamic Storefront Container — CSS variables ONLY live here */
-                <div style={storeThemeVars} className="bg-[#FFFDF9]">
+                <div style={storeThemeVars} className="bg-[#FFFFFF]">
                   {/* Editorial Storefront Header */}
                   <div className="store-surface-soft px-5 py-6 sm:px-7 border-b border-[#1F1714]/[0.09]">
                     <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5">
@@ -430,13 +439,13 @@ export function InteractiveStudio({
                         </p>
                         <h3
                           data-testid="preview-atelier-name"
-                          className="font-display text-2xl sm:text-[1.9rem] font-medium tracking-[-0.025em] leading-[1.08] text-[#1F1714] truncate"
+                          className="font-display text-2xl sm:text-[1.9rem] font-semibold tracking-[-0.025em] leading-[1.08] text-[#1F1714] truncate"
                         >
                           {displayAtelier}
                         </h3>
                         <p
                           data-testid="preview-deposit-subtitle"
-                          className="text-[13px] leading-snug text-[#61554E] text-balance"
+                          className="text-[13px] leading-snug text-[#5C504A] text-balance"
                         >
                           Escolha sabor, tamanho e data · Sinal de{' '}
                           <span className="font-semibold text-[#1F1714] tabular-nums whitespace-nowrap">
@@ -446,8 +455,8 @@ export function InteractiveStudio({
                       </div>
 
                       {/* Micro-Indicador Visual de Forno */}
-                      <div className="bg-[#FFFDF9]/90 rounded-2xl border border-[#1F1714]/[0.09] px-3.5 py-2.5 space-y-1.5 sm:min-w-[196px] shrink-0">
-                        <div className="flex items-center justify-between gap-2 text-[11px]">
+                      <div className="bg-[#FFFFFF]/90 rounded-[14px] border border-[#1F1714]/[0.09] px-3.5 py-2.5 space-y-1.5 sm:min-w-[206px] shrink-0">
+                        <div className="flex items-center justify-between gap-2 text-xs">
                           <span className="inline-flex items-center gap-1 font-semibold text-[#1F1714]">
                             <Flame className="w-3.5 h-3.5 text-[#B45309]" aria-hidden="true" />
                             <span>Forno de sábado</span>
@@ -468,7 +477,7 @@ export function InteractiveStudio({
                           ))}
                         </div>
                         <div className="flex items-center justify-between pt-0.5">
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[#E7F3EE] text-[#1E6B52] text-[10px] font-semibold tabular-nums">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[#E7F3EE] text-[#1E6B52] text-xs font-semibold tabular-nums">
                             Próxima vaga: Qui 24/12
                           </span>
                         </div>
@@ -477,13 +486,13 @@ export function InteractiveStudio({
                   </div>
 
                   {!activeProduct ? (
-                    <div className="divide-y divide-[#1F1714]/[0.08] bg-[#FFFDF9]">
+                    <div className="divide-y divide-[#1F1714]/[0.08] bg-[#FFFFFF]">
                       {CATALOG_ITEMS.map((item) => (
                         <article
                           key={item.id}
-                          className="p-5 sm:px-7 sm:py-5 flex flex-col sm:flex-row items-start sm:items-center gap-4 hover:bg-[#FAF7F2]/70 transition-colors duration-200"
+                          className="p-5 sm:px-7 sm:py-5 flex flex-col sm:flex-row items-start sm:items-center gap-4 hover:bg-[#FEFCF9] transition-colors duration-200"
                         >
-                          <div className="w-full sm:w-28 aspect-[4/3] rounded-2xl overflow-hidden shrink-0 border border-[#1F1714]/[0.08] bg-[#F3EDE4]">
+                          <div className="w-full sm:w-28 aspect-[4/3] rounded-[14px] overflow-hidden shrink-0 border border-[#1F1714]/[0.08] bg-[#F5F0E8]">
                             <ResilientImage
                               src={item.image}
                               alt={item.alt}
@@ -492,13 +501,13 @@ export function InteractiveStudio({
                             />
                           </div>
                           <div className="flex-1 min-w-0 space-y-1">
-                            <p className="text-[11px] font-semibold text-[#8C7E75]">
+                            <p className="text-xs font-semibold text-[#887B73]">
                               {item.category}
                             </p>
-                            <h4 className="font-display text-lg font-medium tracking-[-0.02em] text-[#1F1714] leading-snug">
+                            <h4 className="font-display text-lg font-semibold tracking-[-0.02em] text-[#1F1714] leading-snug">
                               {item.name}
                             </h4>
-                            <p className="text-xs sm:text-[13px] text-[#61554E] leading-relaxed">
+                            <p className="text-xs sm:text-[13px] text-[#5C504A] leading-relaxed">
                               {item.subtitle}
                             </p>
                           </div>
@@ -510,7 +519,7 @@ export function InteractiveStudio({
                               type="button"
                               onClick={() => openCustomizer(item)}
                               aria-label={`Montar pedido de ${item.name}`}
-                              className="store-accent-btn min-h-[44px] px-4 py-2 rounded-full text-xs font-semibold text-[#FFFDF9] cursor-pointer whitespace-nowrap"
+                              className="store-accent-btn min-h-[44px] px-4 py-2 rounded-full text-xs font-semibold text-[#FEFCF9] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer whitespace-nowrap"
                             >
                               Montar pedido
                             </button>
@@ -520,20 +529,20 @@ export function InteractiveStudio({
                     </div>
                   ) : (
                     /* Storefront Order Customizer (Editorial Warm + Scoped Theme) */
-                    <div className="p-5 sm:p-7 space-y-5 bg-[#FFFDF9]">
+                    <div className="p-5 sm:p-7 space-y-5 bg-[#FFFFFF]">
                       <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#1F1714]/[0.09]">
                         <div className="flex items-center gap-3.5 min-w-0">
                           <ResilientImage
                             src={activeProduct.image}
                             alt={activeProduct.alt}
                             fallbackTitle={activeProduct.name}
-                            className="w-16 h-16 rounded-2xl object-cover shrink-0 border border-[#1F1714]/[0.09]"
+                            className="w-16 h-16 rounded-[14px] object-cover shrink-0 border border-[#1F1714]/[0.09]"
                           />
                           <div className="min-w-0">
-                            <p className="text-xs text-[#8C7E75]">
+                            <p className="text-xs font-medium text-[#887B73]">
                               Montando encomenda · {displayAtelier}
                             </p>
-                            <h4 className="font-display text-xl font-medium tracking-[-0.02em] text-[#1F1714]">
+                            <h4 className="font-display text-xl font-semibold tracking-[-0.02em] text-[#1F1714]">
                               {activeProduct.name}
                             </h4>
                           </div>
@@ -542,7 +551,7 @@ export function InteractiveStudio({
                           type="button"
                           onClick={closeCustomizer}
                           aria-label="Voltar para o cardápio"
-                          className="min-h-[44px] min-w-[44px] rounded-full border border-[#1F1714]/[0.14] bg-[#FAF7F2] flex items-center justify-center text-[#61554E] hover:text-[#1F1714] transition-colors cursor-pointer shrink-0"
+                          className="min-h-[44px] min-w-[44px] rounded-full border border-[#1F1714]/[0.14] bg-[#FEFCF9] flex items-center justify-center text-[#5C504A] hover:text-[#1F1714] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer shrink-0"
                         >
                           <X className="w-4 h-4" aria-hidden="true" />
                         </button>
@@ -564,16 +573,16 @@ export function InteractiveStudio({
                                     type="button"
                                     aria-pressed={selected}
                                     onClick={() => setSelectedSizeIndex(idx)}
-                                    className={`min-h-[48px] px-3.5 py-2.5 rounded-xl border text-left transition-colors duration-200 cursor-pointer ${
+                                    className={`min-h-[48px] px-3.5 py-2.5 rounded-[10px] border text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer ${
                                       selected
                                         ? 'store-accent-border store-surface-soft'
-                                        : 'bg-[#FAF7F2] border-[#1F1714]/[0.09] hover:border-[#1F1714]/25'
+                                        : 'bg-[#FEFCF9] border-[#1F1714]/[0.09] hover:border-[#1F1714]/25'
                                     }`}
                                   >
                                     <span className="block text-xs font-semibold text-[#1F1714]">
                                       {size.label}
                                     </span>
-                                    <span className="block text-xs text-[#61554E] tabular-nums mt-0.5">
+                                    <span className="block text-xs text-[#5C504A] tabular-nums mt-0.5">
                                       {formatBRL(price)}
                                     </span>
                                   </button>
@@ -594,7 +603,7 @@ export function InteractiveStudio({
                                 id="sim-batter"
                                 value={selectedBatter}
                                 onChange={(e) => setSelectedBatter(e.target.value)}
-                                className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.14] text-sm text-[#1F1714] focus:bg-[#FFFDF9] focus:outline-none focus:ring-2 focus:ring-[#1F1714]"
+                                className="w-full min-h-[44px] px-3.5 py-2 rounded-[10px] bg-[#FEFCF9] border border-[#1F1714]/[0.14] text-sm text-[#1F1714] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#C92A4F] focus:border-transparent"
                               >
                                 {activeProduct.batters.map((b) => (
                                   <option key={b} value={b}>
@@ -614,7 +623,7 @@ export function InteractiveStudio({
                                 id="sim-filling"
                                 value={selectedFilling}
                                 onChange={(e) => setSelectedFilling(e.target.value)}
-                                className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.14] text-sm text-[#1F1714] focus:bg-[#FFFDF9] focus:outline-none focus:ring-2 focus:ring-[#1F1714]"
+                                className="w-full min-h-[44px] px-3.5 py-2 rounded-[10px] bg-[#FEFCF9] border border-[#1F1714]/[0.14] text-sm text-[#1F1714] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#C92A4F] focus:border-transparent"
                               >
                                 {activeProduct.fillings.map((f) => (
                                   <option key={f} value={f}>
@@ -640,20 +649,20 @@ export function InteractiveStudio({
                                     disabled={full}
                                     aria-pressed={selected}
                                     onClick={() => setSelectedSlotKey(slot.key)}
-                                    className={`min-h-[50px] px-2 py-2 rounded-xl border text-center transition-colors duration-200 ${
+                                    className={`min-h-[50px] px-2 py-2 rounded-[10px] border text-center transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 ${
                                       full
                                         ? 'bg-[#FEE2E2]/55 border-[#B91C1C]/20 text-[#B91C1C] opacity-75 cursor-not-allowed'
                                         : selected
-                                          ? 'store-accent-border store-surface-soft cursor-pointer'
-                                          : 'bg-[#FAF7F2] border-[#1F1714]/[0.09] hover:border-[#1F1714]/25 cursor-pointer'
+                                          ? 'store-accent-border store-surface-soft active:scale-[0.98] cursor-pointer'
+                                          : 'bg-[#FEFCF9] border-[#1F1714]/[0.09] hover:border-[#1F1714]/25 active:scale-[0.98] cursor-pointer'
                                     }`}
                                   >
                                     <span className="block text-xs font-semibold text-[#1F1714]">
                                       {slot.weekday} {slot.dateShort}
                                     </span>
                                     <span
-                                      className={`block text-[11px] tabular-nums ${
-                                        full ? 'text-[#B91C1C] font-semibold' : 'text-[#61554E]'
+                                      className={`block text-xs font-medium tabular-nums ${
+                                        full ? 'text-[#B91C1C] font-semibold' : 'text-[#5C504A]'
                                       }`}
                                     >
                                       {full ? 'Lotado' : `${slot.limit - slot.booked} vagas`}
@@ -677,12 +686,12 @@ export function InteractiveStudio({
                               value={orderNotes}
                               onChange={(e) => setOrderNotes(e.target.value)}
                               placeholder='Teste digitar "sem lactose" ou "alergia a amendoim"'
-                              className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.14] text-sm text-[#1F1714] placeholder:text-[#8C7E75] focus:bg-[#FFFDF9] focus:outline-none focus:ring-2 focus:ring-[#1F1714]"
+                              className="w-full min-h-[44px] px-3.5 py-2 rounded-[10px] bg-[#FEFCF9] border border-[#1F1714]/[0.14] text-sm text-[#1F1714] placeholder:text-[#887B73] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#C92A4F] focus:border-transparent"
                             />
                             {liveAllergies.length > 0 && (
                               <div
                                 role="status"
-                                className="mt-2 px-3.5 py-2.5 rounded-xl bg-[#FEE2E2] border border-[#B91C1C]/20 text-xs font-semibold text-[#B91C1C] flex items-center gap-2"
+                                className="mt-2 px-3.5 py-2.5 rounded-[14px] bg-[#FEE2E2] border border-[#B91C1C]/20 text-xs font-semibold text-[#B91C1C] flex items-center gap-2"
                               >
                                 <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
                                 <span>
@@ -700,7 +709,7 @@ export function InteractiveStudio({
                                   {formatBRL(depositCents)}
                                 </span>
                               </p>
-                              <p className="text-xs text-[#61554E]">
+                              <p className="text-xs text-[#5C504A]">
                                 {remainingCents > 0
                                   ? `Restante na entrega/retirada: ${formatBRL(remainingCents)}`
                                   : 'Pagamento integral no Pix ao confirmar'}
@@ -709,7 +718,7 @@ export function InteractiveStudio({
                             <button
                               type="button"
                               onClick={handleBuildOrder}
-                              className="store-accent-btn min-h-[46px] px-5 py-2.5 rounded-full text-sm font-semibold text-[#FFFDF9] cursor-pointer whitespace-nowrap"
+                              className="store-accent-btn min-h-[46px] px-5 py-2.5 rounded-full text-sm font-semibold text-[#FEFCF9] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer whitespace-nowrap"
                             >
                               Gerar comanda no WhatsApp
                             </button>
@@ -721,21 +730,21 @@ export function InteractiveStudio({
                             Comanda pronta para o seu WhatsApp
                           </span>
                           {liveAllergies.length > 0 && (
-                            <div className="px-3.5 py-2.5 rounded-xl bg-[#FEE2E2] border border-[#B91C1C]/20 text-xs font-semibold text-[#B91C1C] flex items-center gap-2">
+                            <div className="px-3.5 py-2.5 rounded-[14px] bg-[#FEE2E2] border border-[#B91C1C]/20 text-xs font-semibold text-[#B91C1C] flex items-center gap-2">
                               <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
                               <span>
                                 Fita vermelha no seu painel: {liveAllergies.join(' · ')}
                               </span>
                             </div>
                           )}
-                          <pre className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#1F1714]/[0.09] text-xs sm:text-sm text-[#1F1714] whitespace-pre-wrap font-sans leading-relaxed tabular-nums">
+                          <pre className="p-4 rounded-[14px] bg-[#F6F1E9] border border-[#1F1714]/[0.09] text-xs sm:text-sm text-[#1F1714] whitespace-pre-wrap font-sans leading-relaxed tabular-nums">
                             {generatedOrderText}
                           </pre>
                           <div className="flex flex-wrap items-center gap-3">
                             <button
                               type="button"
                               onClick={handleCopyOrder}
-                              className="min-h-[44px] px-5 py-2.5 rounded-full bg-[#1F1714] hover:bg-[#352924] text-[#FFFDF9] text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+                              className="min-h-[44px] px-5 py-2.5 rounded-full bg-[#1F1714] hover:bg-[#352924] text-[#FEFCF9] text-sm font-semibold inline-flex items-center gap-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer whitespace-nowrap"
                             >
                               {copiedOrder ? (
                                 <>
@@ -752,7 +761,7 @@ export function InteractiveStudio({
                             <button
                               type="button"
                               onClick={closeCustomizer}
-                              className="min-h-[44px] px-4 py-2.5 rounded-full border border-[#1F1714]/[0.16] text-sm font-semibold text-[#1F1714] hover:bg-[#F3EDE4] transition-colors cursor-pointer whitespace-nowrap"
+                              className="min-h-[44px] px-4 py-2.5 rounded-full border border-[#1F1714]/[0.16] text-sm font-semibold text-[#1F1714] hover:bg-[#F5F0E8] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer whitespace-nowrap"
                             >
                               Voltar ao cardápio
                             </button>
@@ -764,11 +773,11 @@ export function InteractiveStudio({
                 </div>
               ) : (
                 /* Mode B: Live Baker Dashboard (Editorial Warm Tokens) */
-                <div className="p-5 sm:p-7 space-y-6 bg-[#FFFDF9]">
+                <div className="p-5 sm:p-7 space-y-6 bg-[#FFFFFF]">
                   {/* Live Cashflow Strip */}
-                  <div className="grid grid-cols-3 gap-3 p-4 rounded-2xl bg-[#FAF7F2] border border-[#1F1714]/[0.08]">
+                  <div className="grid grid-cols-3 gap-3 p-4 rounded-[14px] bg-[#F6F1E9] border border-[#1F1714]/[0.08]">
                     <div>
-                      <span className="block text-[11px] font-medium text-[#8C7E75]">
+                      <span className="block text-xs font-medium text-[#887B73]">
                         Confirmado (7 dias)
                       </span>
                       <span
@@ -779,7 +788,7 @@ export function InteractiveStudio({
                       </span>
                     </div>
                     <div className="border-l border-[#1F1714]/[0.08] pl-3">
-                      <span className="block text-[11px] font-medium text-[#8C7E75]">
+                      <span className="block text-xs font-medium text-[#887B73]">
                         Recebido no Pix
                       </span>
                       <span
@@ -790,7 +799,7 @@ export function InteractiveStudio({
                       </span>
                     </div>
                     <div className="border-l border-[#1F1714]/[0.08] pl-3">
-                      <span className="block text-[11px] font-medium text-[#8C7E75]">
+                      <span className="block text-xs font-medium text-[#887B73]">
                         A receber na entrega
                       </span>
                       <span
@@ -809,14 +818,14 @@ export function InteractiveStudio({
                       return (
                         <div key={order.id} className="py-4 first:pt-0 space-y-2.5">
                           {allergies.length > 0 && (
-                            <div className="px-3 py-1.5 rounded-xl bg-[#FEE2E2] text-xs font-semibold text-[#B91C1C] flex items-center gap-2">
+                            <div className="px-3 py-1.5 rounded-[10px] bg-[#FEE2E2] text-xs font-semibold text-[#B91C1C] flex items-center gap-2">
                               <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                               <span>Alerta · {allergies.join(' · ')}</span>
                             </div>
                           )}
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div className="min-w-0 space-y-0.5">
-                              <p className="text-xs text-[#8C7E75] tabular-nums">
+                              <p className="text-xs text-[#887B73] tabular-nums">
                                 <span className="font-semibold text-[#1F1714]">
                                   {order.deliveryLabel} às {order.time}
                                 </span>{' '}
@@ -825,12 +834,12 @@ export function InteractiveStudio({
                               <p className="text-sm font-bold text-[#1F1714]">
                                 {order.customerName}
                               </p>
-                              <p className="text-xs text-[#61554E]">
+                              <p className="text-xs text-[#5C504A]">
                                 {order.itemSummary}
                               </p>
                             </div>
                             <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
-                              <span className="text-xs font-medium text-[#61554E] tabular-nums whitespace-nowrap">
+                              <span className="text-xs font-medium text-[#5C504A] tabular-nums whitespace-nowrap">
                                 Sinal {formatBRL(order.depositCents)}
                               </span>
                               <button
@@ -841,10 +850,10 @@ export function InteractiveStudio({
                                     ? `Desmarcar sinal pago de ${order.customerName}`
                                     : `Confirmar Pix de ${order.customerName}`
                                 }
-                                className={`min-h-[40px] px-4 py-1.5 rounded-full text-xs font-semibold transition-colors duration-200 cursor-pointer whitespace-nowrap ${
+                                className={`min-h-[40px] px-4 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer whitespace-nowrap ${
                                   order.depositPaid
                                     ? 'bg-[#E7F3EE] text-[#1E6B52] border border-[#1E6B52]/20 animate-confirm'
-                                    : 'bg-[#C92A4F] hover:bg-[#AD2041] text-[#FFFDF9]'
+                                    : 'bg-[#C92A4F] hover:bg-[#AD2041] text-[#FEFCF9]'
                                 }`}
                               >
                                 {order.depositPaid ? 'Pix confirmado' : 'Confirmar Pix'}
@@ -863,7 +872,7 @@ export function InteractiveStudio({
                         <Flame className="w-3.5 h-3.5 text-[#B45309]" aria-hidden="true" />
                         <span>Termômetro de forno (limite 4/dia)</span>
                       </span>
-                      <span className="text-[#61554E] tabular-nums">
+                      <span className="text-[#5C504A] tabular-nums">
                         {inspectedSlot.label}:{' '}
                         <strong
                           className={
@@ -896,17 +905,17 @@ export function InteractiveStudio({
                             type="button"
                             aria-pressed={selected}
                             onClick={() => setSelectedDayKey(slot.key)}
-                            className={`min-h-[58px] px-2 py-2 rounded-2xl border text-center transition-colors duration-200 cursor-pointer flex flex-col items-center justify-between gap-1.5 ${
+                            className={`min-h-[58px] px-2 py-2 rounded-[14px] border text-center transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer flex flex-col items-center justify-between gap-1.5 ${
                               selected
-                                ? 'bg-[#1F1714] text-[#FFFDF9] border-[#1F1714]'
+                                ? 'bg-[#1F1714] text-[#FEFCF9] border-[#1F1714]'
                                 : full
                                   ? 'bg-[#FEE2E2]/70 text-[#B91C1C] border-[#B91C1C]/20'
                                   : nearlyFull
                                     ? 'bg-[#FEF3C7]/70 text-[#B45309] border-[#B45309]/20'
-                                    : 'bg-[#FAF7F2] text-[#1F1714] border-[#1F1714]/[0.09] hover:border-[#1F1714]/25'
+                                    : 'bg-[#FEFCF9] text-[#1F1714] border-[#1F1714]/[0.09] hover:border-[#1F1714]/25'
                             }`}
                           >
-                            <span className="block text-[11px] font-semibold">
+                            <span className="block text-xs font-semibold">
                               {slot.weekday}
                             </span>
                             <span className="block text-xs font-bold tabular-nums">
@@ -915,14 +924,14 @@ export function InteractiveStudio({
                             <span
                               aria-hidden="true"
                               className={`w-full h-1 rounded-full overflow-hidden ${
-                                selected ? 'bg-[#FFFDF9]/25' : 'bg-[#1F1714]/10'
+                                selected ? 'bg-[#FEFCF9]/25' : 'bg-[#1F1714]/10'
                               }`}
                             >
                               <span
                                 style={{ width: `${pct}%` }}
                                 className={`block h-full rounded-full ${
                                   selected
-                                    ? 'bg-[#FFFDF9]'
+                                    ? 'bg-[#FEFCF9]'
                                     : full
                                       ? 'bg-[#B91C1C]'
                                       : nearlyFull
@@ -935,7 +944,7 @@ export function InteractiveStudio({
                         );
                       })}
                     </div>
-                    <p className="text-xs text-[#61554E] tabular-nums">
+                    <p className="text-xs text-[#5C504A] tabular-nums">
                       {dayOrders.length > 0
                         ? dayOrders.map((o) => `${o.time} · ${o.customerName}`).join(' · ')
                         : 'Dia livre para novas encomendas.'}
@@ -951,7 +960,7 @@ export function InteractiveStudio({
                       <div
                         role="group"
                         aria-label="Tom da mensagem no WhatsApp"
-                        className="inline-flex p-1 rounded-xl bg-[#F3EDE4] border border-[#1F1714]/[0.08]"
+                        className="inline-flex p-1 rounded-[14px] bg-[#F5F0E8] border border-[#1F1714]/[0.08]"
                       >
                         <button
                           type="button"
@@ -960,10 +969,10 @@ export function InteractiveStudio({
                             setTone('carinhoso');
                             setCopiedReady(false);
                           }}
-                          className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                          className={`min-h-[36px] px-3 py-1 rounded-[10px] text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 cursor-pointer whitespace-nowrap ${
                             tone === 'carinhoso'
-                              ? 'bg-[#1F1714] text-[#FFFDF9]'
-                              : 'text-[#61554E] hover:text-[#1F1714]'
+                              ? 'bg-[#1F1714] text-[#FEFCF9]'
+                              : 'text-[#5C504A] hover:text-[#1F1714]'
                           }`}
                         >
                           Carinhoso
@@ -975,10 +984,10 @@ export function InteractiveStudio({
                             setTone('direto');
                             setCopiedReady(false);
                           }}
-                          className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                          className={`min-h-[36px] px-3 py-1 rounded-[10px] text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 cursor-pointer whitespace-nowrap ${
                             tone === 'direto'
-                              ? 'bg-[#1F1714] text-[#FFFDF9]'
-                              : 'text-[#61554E] hover:text-[#1F1714]'
+                              ? 'bg-[#1F1714] text-[#FEFCF9]'
+                              : 'text-[#5C504A] hover:text-[#1F1714]'
                           }`}
                         >
                           Direto
@@ -988,7 +997,7 @@ export function InteractiveStudio({
 
                     <p
                       data-testid="whatsapp-ready-preview"
-                      className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#1F1714]/[0.08] text-xs sm:text-sm text-[#1F1714] leading-relaxed"
+                      className="p-4 rounded-[14px] bg-[#F6F1E9] border border-[#1F1714]/[0.08] text-xs sm:text-sm text-[#1F1714] leading-relaxed"
                     >
                       “{readyMessage}”
                     </p>
@@ -996,7 +1005,7 @@ export function InteractiveStudio({
                     <button
                       type="button"
                       onClick={handleCopyReady}
-                      className="min-h-[44px] px-5 py-2 rounded-full bg-[#1F1714] hover:bg-[#352924] text-[#FFFDF9] text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+                      className="min-h-[44px] px-5 py-2 rounded-full bg-[#1F1714] hover:bg-[#352924] text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer whitespace-nowrap"
                     >
                       {copiedReady ? (
                         <>

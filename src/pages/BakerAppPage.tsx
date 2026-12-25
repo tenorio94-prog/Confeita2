@@ -12,7 +12,7 @@ import {
   Wallet,
   WarningCircle,
 } from '@phosphor-icons/react';
-import { motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { AgendaView } from '../components/app/AgendaView';
 import { ClientsView } from '../components/app/ClientsView';
 import { InstallPwaBanner } from '../components/app/InstallPwaBanner';
@@ -168,12 +168,12 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
   return (
     <div className="min-h-screen bg-[#F6F1E9] confeita-paper-grain text-[#1F1714] flex">
       {/* Desktop Calm Sidebar (248px) */}
-      <aside className="hidden lg:flex w-[248px] shrink-0 flex-col justify-between bg-[#FEFCF9] border-r border-[#1F1714]/[0.09] sticky top-0 h-screen p-5">
+      <aside className="relative z-10 hidden lg:flex w-[248px] shrink-0 flex-col justify-between bg-[#FEFCF9] border-r border-[#1F1714]/[0.09] sticky top-0 h-screen p-5">
         <div className="space-y-6">
           <div className="px-1.5 space-y-0.5">
             <AppLink
               to="/"
-              className="font-display font-bold text-2xl tracking-[-0.03em] text-[#1F1714] inline-block"
+              className="font-display font-bold text-2xl tracking-[-0.03em] text-[#1F1714] inline-block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 rounded-[10px]"
             >
               confeita<span className="text-[#C92A4F]">.</span>
             </AppLink>
@@ -183,7 +183,7 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
           <button
             type="button"
             onClick={() => openNewOrder()}
-            className="w-full min-h-[44px] px-4 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] active:scale-[0.985] text-[#FEFCF9] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all cursor-pointer"
+            className="w-full min-h-[44px] px-4 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] active:scale-[0.98] text-[#FEFCF9] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
           >
             <Plus className="w-4 h-4" weight="bold" />
             <span>Novo pedido</span>
@@ -198,7 +198,7 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
                   key={item.id}
                   type="button"
                   onClick={() => setActiveTab(item.id)}
-                  className={`relative w-full min-h-[42px] px-3 rounded-[10px] text-sm font-semibold flex items-center justify-between transition-colors cursor-pointer ${
+                  className={`relative w-full min-h-[42px] px-3 rounded-[10px] text-sm font-semibold flex items-center justify-between transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 ${
                     active
                       ? 'text-[#FEFCF9]'
                       : 'text-[#5C504A] hover:bg-[#F5F0E8] hover:text-[#1F1714]'
@@ -243,7 +243,7 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
               type="button"
               onClick={() => setActiveTab('agenda')}
               data-testid="sidebar-pending-alert"
-              className="w-full text-left rounded-[12px] bg-[#FEF3C7]/65 hover:bg-[#FEF3C7]/90 border border-[#B45309]/20 p-3 transition-colors cursor-pointer space-y-0.5"
+              className="w-full text-left rounded-[14px] bg-[#FEF3C7]/65 hover:bg-[#FEF3C7]/90 active:scale-[0.98] border border-[#B45309]/20 p-3 transition-all cursor-pointer space-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
             >
               <p className="text-xs font-bold text-[#92400E] flex items-center gap-1.5 tabular-nums">
                 <WarningCircle
@@ -266,7 +266,7 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
         </div>
 
         <div className="space-y-2.5 pt-4 border-t border-[#1F1714]/[0.08]">
-          <div className="rounded-[12px] bg-[#F5F0E8]/75 border border-[#1F1714]/[0.08] p-2.5 space-y-2">
+          <div className="rounded-[14px] bg-[#F5F0E8]/75 border border-[#1F1714]/[0.08] p-2.5 space-y-2">
             <div className="min-w-0 px-0.5">
               <p className="text-xs font-bold text-[#1F1714] truncate">
                 {profile.atelierName}
@@ -279,7 +279,7 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
               <button
                 type="button"
                 onClick={handleCopyStorefrontLink}
-                className="min-h-[34px] px-2 rounded-[9px] bg-[#FFFFFF] border border-[#1F1714]/[0.1] hover:border-[#1F1714]/30 text-xs font-semibold text-[#1F1714] inline-flex items-center justify-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
+                className="min-h-[34px] px-2 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.1] hover:border-[#1F1714]/30 active:scale-[0.98] text-xs font-semibold text-[#1F1714] inline-flex items-center justify-center gap-1 transition-all cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
               >
                 {copiedStorefrontLink ? (
                   <>
@@ -300,7 +300,7 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
               <button
                 type="button"
                 onClick={() => navigate(`/p/${profile.slug}`)}
-                className="min-h-[34px] px-2 rounded-[9px] bg-[#1F1714] hover:bg-[#332722] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
+                className="min-h-[34px] px-2 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] active:scale-[0.98] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1 transition-all cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
               >
                 <span>Vitrine</span>
                 <ArrowUpRight className="w-3 h-3 shrink-0" weight="bold" aria-hidden="true" />
@@ -310,7 +310,7 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
               type="button"
               onClick={() => setStoryModalOpen(true)}
               data-testid="sidebar-open-story-btn"
-              className="w-full min-h-[34px] px-2.5 rounded-[9px] bg-[#FFFFFF] border border-[#C92A4F]/25 hover:border-[#C92A4F] hover:bg-[#FDF0F3] text-xs font-semibold text-[#C92A4F] inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              className="w-full min-h-[34px] px-2.5 rounded-[10px] bg-[#FFFFFF] border border-[#C92A4F]/25 hover:border-[#C92A4F] hover:bg-[#FDF0F3] active:scale-[0.98] text-xs font-semibold text-[#C92A4F] inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
             >
               <InstagramLogo className="w-3.5 h-3.5 shrink-0" weight="fill" aria-hidden="true" />
               <span>Criar Stories de vagas</span>
@@ -320,7 +320,7 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
             <button
               type="button"
               onClick={() => void signInWithGoogle()}
-              className="w-full text-center text-xs font-semibold text-[#C92A4F] hover:underline py-1 cursor-pointer"
+              className="w-full text-center text-xs font-semibold text-[#C92A4F] hover:underline py-1 rounded-[10px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
             >
               Entrar com Google
             </button>
@@ -335,7 +335,7 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
           <div
             className={`${
               isWideKanban ? 'max-w-[1160px]' : 'max-w-4xl'
-            } mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4 transition-[max-width] duration-200`}
+            } mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4 transition-[max-width] duration-300 ease-out`}
           >
             <div className="min-w-0 flex items-center gap-2 sm:gap-3">
               <AppLink
@@ -361,7 +361,7 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
               <button
                 type="button"
                 onClick={() => navigate(`/p/${profile.slug}`)}
-                className="min-h-[38px] px-3 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.12] hover:border-[#1F1714]/35 text-xs font-semibold text-[#1F1714] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors"
+                className="min-h-[38px] px-3 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.12] hover:border-[#1F1714]/35 active:scale-[0.98] text-xs font-semibold text-[#1F1714] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
               >
                 <span>Vitrine</span>
                 <ArrowUpRight className="w-3.5 h-3.5 text-[#887B73]" weight="bold" />
@@ -370,7 +370,7 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
               <button
                 type="button"
                 onClick={() => openNewOrder()}
-                className="lg:hidden min-h-[38px] px-3 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] active:scale-[0.985] text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap transition-all"
+                className="lg:hidden min-h-[38px] px-3 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] active:scale-[0.98] text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
               >
                 <Plus className="w-3.5 h-3.5" weight="bold" />
                 <span>Pedido</span>
@@ -383,10 +383,10 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
         <main
           className={`${
             isWideKanban ? 'max-w-[1160px] lg:pr-12 xl:pr-10' : 'max-w-4xl lg:pr-28 xl:pr-24'
-          } w-full mx-auto px-4 sm:px-8 py-6 space-y-6 transition-[max-width] duration-200`}
+          } w-full mx-auto px-4 sm:px-8 py-6 space-y-6 transition-[max-width] duration-300 ease-out`}
         >
           {cloudSynced && !cloudSeeded && products.length === 0 && orders.length === 0 && (
-            <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.1] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="rounded-[18px] bg-[#FFFFFF] border border-[#1F1714]/[0.1] confeita-card-surface p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1">
                 <p className="font-display text-lg font-bold text-[#1F1714]">
                   Sua confeitaria está pronta na nuvem
@@ -399,7 +399,7 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
                 <button
                   type="button"
                   onClick={startOnboarding}
-                  className="min-h-[42px] px-4 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] text-[#FEFCF9] text-xs font-semibold cursor-pointer whitespace-nowrap transition-colors"
+                  className="min-h-[42px] px-4 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] active:scale-[0.98] text-[#FEFCF9] text-xs font-semibold cursor-pointer whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                 >
                   Configurar com o Pitanga
                 </button>
@@ -414,7 +414,7 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
                       setSeedingCloud(false);
                     }
                   }}
-                  className="min-h-[42px] px-4 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] text-[#FEFCF9] text-xs font-semibold cursor-pointer whitespace-nowrap transition-colors"
+                  className="min-h-[42px] px-4 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] active:scale-[0.98] text-[#FEFCF9] text-xs font-semibold cursor-pointer whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                 >
                   {seedingCloud ? 'Carregando...' : 'Carregar exemplos'}
                 </button>
@@ -431,26 +431,40 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
             <p className="text-xs font-medium text-[#5C504A]">{tabMeta[activeTab].subtitle}</p>
           </div>
 
-          {activeTab === 'agenda' && (
-            <AgendaView
-              onSelectOrder={(o) => setSelectedOrderId(o.id)}
-              onNewOrder={() => openNewOrder()}
-              onViewModeChange={setAgendaViewMode}
-            />
-          )}
-          {activeTab === 'link' && (
-            <LinkCatalogView onOpenStoryModal={() => setStoryModalOpen(true)} />
-          )}
-          {activeTab === 'clientes' && (
-            <ClientsView
-              onSelectOrder={(o) => setSelectedOrderId(o.id)}
-              onNewOrderForClient={(client) => openNewOrder(client)}
-            />
-          )}
-          {activeTab === 'dinheiro' && (
-            <MoneyView onSelectOrder={(o) => setSelectedOrderId(o.id)} />
-          )}
-          {activeTab === 'ajustes' && <SettingsView />}
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={activeTab}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+              transition={
+                prefersReducedMotion
+                  ? { duration: 0 }
+                  : { duration: 0.16, ease: [0.16, 1, 0.3, 1] }
+              }
+            >
+              {activeTab === 'agenda' && (
+                <AgendaView
+                  onSelectOrder={(o) => setSelectedOrderId(o.id)}
+                  onNewOrder={() => openNewOrder()}
+                  onViewModeChange={setAgendaViewMode}
+                />
+              )}
+              {activeTab === 'link' && (
+                <LinkCatalogView onOpenStoryModal={() => setStoryModalOpen(true)} />
+              )}
+              {activeTab === 'clientes' && (
+                <ClientsView
+                  onSelectOrder={(o) => setSelectedOrderId(o.id)}
+                  onNewOrderForClient={(client) => openNewOrder(client)}
+                />
+              )}
+              {activeTab === 'dinheiro' && (
+                <MoneyView onSelectOrder={(o) => setSelectedOrderId(o.id)} />
+              )}
+              {activeTab === 'ajustes' && <SettingsView />}
+            </motion.div>
+          </AnimatePresence>
         </main>
       </div>
 
@@ -467,7 +481,7 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`relative min-h-[48px] rounded-[10px] flex flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer ${
+                className={`relative min-h-[48px] rounded-[10px] flex flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 ${
                   active ? 'text-[#C92A4F]' : 'text-[#887B73]'
                 }`}
               >
@@ -479,7 +493,7 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
                         ? { duration: 0 }
                         : PITANGA_CHIP_SPRING
                     }
-                    className="absolute inset-x-1.5 inset-y-1 rounded-[10px] bg-[#FBECEF]/80"
+                    className="absolute inset-x-1 inset-y-1 rounded-[10px] bg-[#FBECEF]/80"
                     aria-hidden="true"
                   />
                 )}
@@ -488,11 +502,11 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
                   weight={active ? 'fill' : 'regular'}
                   aria-hidden="true"
                 />
-                <span className="relative z-10 text-[10px] font-semibold">
+                <span className="relative z-10 text-xs font-semibold leading-none">
                   {item.mobileLabel}
                 </span>
                 {item.id === 'agenda' && pendingAgendaCount > 0 && (
-                  <span className="absolute top-1.5 right-3 z-20 min-w-[16px] h-4 px-1 rounded-full bg-[#C92A4F] text-[#FEFCF9] text-[9px] font-bold flex items-center justify-center tabular-nums">
+                  <span className="absolute top-1 right-2.5 z-20 min-w-[18px] h-[18px] px-1 rounded-full bg-[#C92A4F] text-[#FEFCF9] text-[11px] font-bold flex items-center justify-center tabular-nums">
                     {pendingAgendaCount}
                   </span>
                 )}

@@ -123,7 +123,7 @@ export function ClientsView({
 
         <div className="relative w-full sm:w-72">
           <Search
-            className="w-4 h-4 text-[#8C7E75] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+            className="w-4 h-4 text-[#887B73] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
             aria-hidden="true"
           />
           <input
@@ -131,7 +131,7 @@ export function ClientsView({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar cliente, nota ou alergia"
-            className="w-full min-h-[42px] pl-10 pr-4 rounded-full bg-[#FFFFFF] border border-[#1F1714]/[0.1] shadow-[0_2px_8px_-4px_rgba(31,23,20,0.07)] text-sm text-[#1F1714] placeholder:text-[#8C7E75] focus:outline-none focus:border-[#1F1714]"
+            className="w-full min-h-[42px] pl-10 pr-4 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.1] confeita-card-surface text-sm text-[#1F1714] placeholder:text-[#887B73] focus:outline-none focus:border-[#1F1714] focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
           />
         </div>
       </div>
@@ -158,7 +158,7 @@ export function ClientsView({
             <article
               key={client.key}
               data-testid={`client-card-${client.key}`}
-              className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.08] confeita-card-surface hover:border-[#1F1714]/25 hover:shadow-[0_8px_20px_-8px_rgba(31,23,20,0.14)] p-5 transition-all flex flex-col justify-between gap-3"
+              className="rounded-[14px] bg-[#FFFFFF] border border-[#1F1714]/[0.08] confeita-card-surface hover:border-[#1F1714]/25 hover:shadow-[0_8px_20px_-8px_rgba(31,23,20,0.14)] p-5 transition-all flex flex-col justify-between gap-3"
             >
               <button
                 type="button"
@@ -183,7 +183,7 @@ export function ClientsView({
                         {client.name}
                       </h3>
                       <p className="text-xs font-medium text-[#5C504A] tabular-nums flex items-center gap-1.5 mt-0.5">
-                        <Phone className="w-3.5 h-3.5 text-[#8C7E75]" />
+                        <Phone className="w-3.5 h-3.5 text-[#887B73]" />
                         <span>{client.phone}</span>
                       </p>
                     </div>
@@ -240,17 +240,17 @@ export function ClientsView({
                   <span className="truncate">
                     Favorito: <strong className="text-[#1F1714]">{client.favoriteProduct}</strong>
                   </span>
-                  <ChevronRight className="w-4 h-4 text-[#8C7E75] shrink-0" />
+                  <ChevronRight className="w-4 h-4 text-[#887B73] shrink-0" />
                 </div>
 
                 {meta?.notes && (
-                  <p className="text-xs font-medium text-[#5C504A] bg-[#FAF7F2] rounded-xl px-3 py-1.5 line-clamp-2">
+                  <p className="text-xs font-medium text-[#5C504A] bg-[#F5F0E8]/70 rounded-[10px] px-3 py-1.5 line-clamp-2">
                     {meta.notes}
                   </p>
                 )}
 
                 {client.allergies.length > 0 && (
-                  <div className="px-3 py-1.5 rounded-xl bg-[#FEE2E2] text-[#B91C1C] text-xs font-semibold inline-flex items-center gap-1.5">
+                  <div className="px-3 py-1 rounded-full bg-[#FEE2E2] text-[#B91C1C] text-xs font-semibold inline-flex items-center gap-1.5">
                     <AlertTriangle className="w-3.5 h-3.5 shrink-0" weight="fill" />
                     <span>Restrições: {client.allergies.join(', ')}</span>
                   </div>
@@ -263,7 +263,7 @@ export function ClientsView({
                   target="_blank"
                   rel="noopener noreferrer"
                   data-testid="client-whatsapp-hi-btn"
-                  className="min-h-[38px] px-3.5 rounded-[10px] bg-[#E7F3EE] hover:bg-[#1E6B52] active:scale-[0.985] text-[#1E6B52] hover:text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1.5 transition-all"
+                  className="min-h-[38px] px-3.5 rounded-[10px] bg-[#E7F3EE] hover:bg-[#1E6B52] active:scale-[0.98] text-[#1E6B52] hover:text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                 >
                   <MessageCircle className="w-3.5 h-3.5 shrink-0" weight="fill" aria-hidden="true" />
                   <span>Mandar oi no WhatsApp</span>
@@ -271,7 +271,7 @@ export function ClientsView({
                 <button
                   type="button"
                   onClick={() => setActiveClientKey(client.key)}
-                  className="min-h-[38px] px-3 rounded-[10px] text-xs font-semibold text-[#5C504A] hover:text-[#1F1714] hover:bg-[#F5F0E8] transition-colors cursor-pointer"
+                  className="min-h-[38px] px-3 rounded-[10px] text-xs font-semibold text-[#5C504A] hover:text-[#1F1714] hover:bg-[#F5F0E8] active:scale-[0.98] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                 >
                   Ver ficha
                 </button>
@@ -303,7 +303,7 @@ export function ClientsView({
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              className="relative z-10 w-full max-w-md h-full bg-[#FAF7F2] border-l border-[#1F1714]/[0.1] shadow-2xl flex flex-col"
+              className="relative z-10 w-full max-w-md h-full bg-[#F6F1E9] border-l border-[#1F1714]/[0.1] shadow-2xl flex flex-col"
             >
               <div className="px-6 py-4 bg-[#FEFCF9] border-b border-[#1F1714]/[0.09] flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
@@ -342,21 +342,21 @@ export function ClientsView({
                   type="button"
                   onClick={() => setActiveClientKey(null)}
                   aria-label="Fechar histórico da cliente"
-                  className="w-9 h-9 rounded-full bg-[#F3EDE4] text-[#61554E] flex items-center justify-center cursor-pointer shrink-0"
+                  className="w-9 h-9 rounded-[10px] bg-[#F5F0E8] hover:bg-[#1F1714] active:scale-[0.98] text-[#5C504A] hover:text-[#FEFCF9] flex items-center justify-center transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
+              <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
                 <div className="grid grid-cols-2 gap-3 tabular-nums">
-                  <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.08] confeita-card-surface p-4">
+                  <div className="rounded-[14px] bg-[#FFFFFF] border border-[#1F1714]/[0.08] confeita-card-surface p-4">
                     <p className="text-xs font-medium text-[#5C504A]">Total gasto</p>
                     <p className="font-display text-xl font-bold text-[#1F1714] mt-1">
                       {formatBRL(activeClient.totalSpentCents)}
                     </p>
                   </div>
-                  <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.08] confeita-card-surface p-4">
+                  <div className="rounded-[14px] bg-[#FFFFFF] border border-[#1F1714]/[0.08] confeita-card-surface p-4">
                     <p className="text-xs font-medium text-[#5C504A]">Encomendas</p>
                     <p className="font-display text-xl font-bold text-[#1F1714] mt-1">
                       {activeClient.orderCount}
@@ -365,7 +365,7 @@ export function ClientsView({
                 </div>
 
                 {activeClient.allergies.length > 0 && (
-                  <div className="rounded-2xl bg-[#FEE2E2] p-3.5 text-xs font-semibold text-[#B91C1C] flex items-center gap-2">
+                  <div className="rounded-[14px] bg-[#FEE2E2] p-3.5 text-xs font-semibold text-[#B91C1C] flex items-center gap-2">
                     <AlertTriangle className="w-4 h-4 shrink-0" />
                     <span>
                       Alergias registradas: {activeClient.allergies.join(', ')}
@@ -377,7 +377,7 @@ export function ClientsView({
                 <form
                   onSubmit={handleSaveClientMeta}
                   data-testid="client-notes-form"
-                  className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.08] confeita-card-surface p-4 space-y-3"
+                  className="rounded-[14px] bg-[#FFFFFF] border border-[#1F1714]/[0.08] confeita-card-surface p-4 space-y-3"
                 >
                   <div className="flex items-center gap-2 text-xs font-bold text-[#1F1714]">
                     <NotePencil className="w-4 h-4 text-[#C92A4F]" weight="duotone" aria-hidden="true" />
@@ -404,7 +404,7 @@ export function ClientsView({
                         }}
                         placeholder="DD/MM"
                         data-testid="client-birthday-input"
-                        className="w-full min-h-[40px] px-3 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-sm font-semibold tabular-nums text-[#1F1714] placeholder:text-[#8C7E75] focus:outline-none focus:border-[#1F1714]"
+                        className="w-full min-h-[40px] px-3 rounded-[10px] bg-[#FEFCF9] border border-[#1F1714]/[0.12] text-sm font-semibold tabular-nums text-[#1F1714] placeholder:text-[#887B73] focus:outline-none focus:border-[#1F1714] focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                       />
                     </div>
                     <div className="space-y-1">
@@ -421,7 +421,7 @@ export function ClientsView({
                         onChange={(e) => setNoteInput(e.target.value)}
                         placeholder="Ex: Prefere pouco doce, pede pro filho"
                         data-testid="client-note-input"
-                        className="w-full min-h-[40px] px-3 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] placeholder:text-[#8C7E75] focus:outline-none focus:border-[#1F1714]"
+                        className="w-full min-h-[40px] px-3 rounded-[10px] bg-[#FEFCF9] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] placeholder:text-[#887B73] focus:outline-none focus:border-[#1F1714] focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                       />
                     </div>
                   </div>
@@ -431,13 +431,13 @@ export function ClientsView({
                   )}
 
                   <div className="flex items-center justify-between gap-2 pt-0.5">
-                    <p className="text-[11px] font-medium text-[#887B73]">
+                    <p className="text-xs font-medium text-[#887B73]">
                       Destacamos aqui 15 dias antes da data.
                     </p>
                     <button
                       type="submit"
                       data-testid="client-notes-save-btn"
-                      className="min-h-[36px] px-4 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] active:scale-[0.985] text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1.5 transition-all cursor-pointer shrink-0"
+                      className="min-h-[36px] px-4 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] active:scale-[0.98] text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1.5 transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                     >
                       {savedNotesFeedback ? (
                         <>
@@ -462,7 +462,7 @@ export function ClientsView({
                       setActiveClientKey(null);
                       onNewOrderForClient(target);
                     }}
-                    className="flex-1 min-h-[44px] px-4 rounded-full bg-[#C92A4F] hover:bg-[#AD2041] active:scale-[0.985] text-[#FFFDF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                    className="flex-1 min-h-[44px] px-4 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] active:scale-[0.98] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Novo pedido</span>
@@ -484,7 +484,7 @@ export function ClientsView({
                         href={buildWhatsAppHref(activeClient.phone, msg)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="min-h-[44px] px-4 rounded-full bg-[#1F1714] text-[#FFFDF9] text-xs font-semibold inline-flex items-center gap-1.5"
+                        className="min-h-[44px] px-4 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] active:scale-[0.98] text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                       >
                         <MessageCircle className="w-4 h-4" />
                         <span>Mandar oi</span>
@@ -494,7 +494,7 @@ export function ClientsView({
                 </div>
 
                 <div className="space-y-2.5">
-                  <p className="text-xs font-semibold text-[#61554E]">
+                  <p className="text-xs font-semibold text-[#5C504A]">
                     Encomendas anteriores
                   </p>
                   {activeClient.orders.map((ord) => {
@@ -507,7 +507,7 @@ export function ClientsView({
                           setActiveClientKey(null);
                           onSelectOrder(ord);
                         }}
-                        className="w-full text-left rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.08] shadow-[0_2px_8px_-4px_rgba(31,23,20,0.08)] hover:border-[#1F1714]/30 p-4 space-y-1.5 cursor-pointer"
+                        className="w-full text-left rounded-[14px] bg-[#FFFFFF] border border-[#1F1714]/[0.08] confeita-card-surface hover:border-[#1F1714]/30 active:scale-[0.99] p-4 space-y-1.5 cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                       >
                         <div className="flex items-center justify-between text-xs tabular-nums">
                           <span className="font-bold text-[#1F1714]">

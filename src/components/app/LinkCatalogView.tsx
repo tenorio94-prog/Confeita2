@@ -254,16 +254,16 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
   return (
     <div className="space-y-6">
       {/* Shareable Storefront Banner */}
-      <section className="rounded-3xl bg-[#1F1714] text-[#FFFDF9] p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-[0_20px_50px_-24px_rgba(31,23,20,0.35)]">
+      <section className="rounded-[18px] bg-[#1F1714] text-[#FEFCF9] p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-[0_20px_50px_-24px_rgba(31,23,20,0.35)]">
         <div className="space-y-2 min-w-0">
           <p className="text-xs font-semibold text-[#F6C8D2]">
             Seu link pronto para a bio do Instagram
           </p>
-          <h2 className="font-display text-2xl sm:text-3xl font-medium tracking-[-0.02em] truncate">
+          <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.02em] truncate">
             {brandDomain}
             {storefrontPath}
           </h2>
-          <p className="text-xs sm:text-sm text-[#FFFDF9]/75 max-w-xl">
+          <p className="text-xs sm:text-sm font-medium text-[#FEFCF9]/75 max-w-xl">
             Cada encomenda feita aqui cai direto em Hoje na cozinha com data, recheios, alergias e sinal no Pix calculado.
           </p>
         </div>
@@ -272,7 +272,7 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
           <button
             type="button"
             onClick={handleCopyLink}
-            className="min-h-[44px] px-5 rounded-full bg-[#FFFDF9] hover:bg-[#F3EDE4] text-[#1F1714] text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer"
+            className="min-h-[44px] px-4 rounded-[10px] bg-[#FEFCF9] hover:bg-[#F5F0E8] active:scale-[0.98] text-[#1F1714] text-xs font-semibold inline-flex items-center gap-2 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
           >
             {copiedLink ? (
               <Check className="w-4 h-4 text-[#1E6B52]" />
@@ -285,7 +285,7 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
           <button
             type="button"
             onClick={() => navigate(storefrontPath)}
-            className="min-h-[44px] px-5 rounded-full bg-[#C92A4F] hover:bg-[#AD2041] text-[#FFFDF9] text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer shadow-[0_6px_18px_rgba(201,42,79,0.35)]"
+            className="min-h-[44px] px-4 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] active:scale-[0.98] text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-2 transition-all cursor-pointer shadow-[0_6px_18px_rgba(201,42,79,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
           >
             <span>Abrir minha vitrine</span>
             <ExternalLink className="w-4 h-4" />
@@ -296,7 +296,7 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
               type="button"
               onClick={onOpenStoryModal}
               data-testid="link-open-story-btn"
-              className="min-h-[44px] px-4 rounded-full bg-[#FFFDF9]/14 hover:bg-[#FFFDF9]/22 text-[#FFFDF9] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="min-h-[44px] px-4 rounded-[10px] bg-[#FEFCF9]/14 hover:bg-[#FEFCF9]/22 active:scale-[0.98] text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1.5 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
             >
               <InstagramLogo className="w-4 h-4 text-[#F6C8D2]" weight="fill" aria-hidden="true" />
               <span>Criar Stories de vagas</span>
@@ -307,7 +307,7 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
             href={shareWhatsAppHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="min-h-[44px] px-4 rounded-full bg-[#FFFDF9]/12 hover:bg-[#FFFDF9]/20 text-[#FFFDF9] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+            className="min-h-[44px] px-4 rounded-[10px] bg-[#FEFCF9]/12 hover:bg-[#FEFCF9]/20 active:scale-[0.98] text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
           >
             <Share2 className="w-3.5 h-3.5" />
             <span>WhatsApp</span>
@@ -316,13 +316,13 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
       </section>
 
       {/* Storefront Identity + Flavor Palette Swatches */}
-      <section className="rounded-3xl bg-[#FFFDF9] border border-[#1F1714]/[0.09] p-5 sm:p-6 space-y-5">
+      <section className="rounded-[18px] bg-[#FFFFFF] border border-[#1F1714]/[0.09] confeita-card-surface p-5 sm:p-6 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h3 className="font-display text-xl font-medium text-[#1F1714]">
+            <h3 className="font-display text-xl font-bold text-[#1F1714]">
               Identidade da vitrine
             </h3>
-            <p className="text-xs text-[#61554E]">
+            <p className="text-xs font-medium text-[#5C504A]">
               As alterações aparecem na hora para suas clientes.
             </p>
           </div>
@@ -343,19 +343,19 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-[#61554E]">
+            <label className="text-xs font-semibold text-[#5C504A]">
               Nome da confeitaria
             </label>
             <input
               type="text"
               value={profile.atelierName}
               onChange={(e) => updateProfile({ atelierName: e.target.value })}
-              className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714]"
+              className="w-full min-h-[44px] px-3.5 rounded-[10px] bg-[#FEFCF9] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714] focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-[#61554E]">
+            <label className="text-xs font-semibold text-[#5C504A]">
               Instagram
             </label>
             <input
@@ -363,25 +363,25 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
               value={profile.instagram}
               onChange={(e) => updateProfile({ instagram: e.target.value })}
               placeholder="@suaconfeitaria"
-              className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714]"
+              className="w-full min-h-[44px] px-3.5 rounded-[10px] bg-[#FEFCF9] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714] focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
             />
           </div>
 
           <div className="md:col-span-2 space-y-1.5">
-            <label className="text-xs font-semibold text-[#61554E]">
+            <label className="text-xs font-semibold text-[#5C504A]">
               Apresentação curta no topo da vitrine
             </label>
             <textarea
               rows={2}
               value={profile.bio}
               onChange={(e) => updateProfile({ bio: e.target.value })}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714]"
+              className="w-full px-3.5 py-2.5 rounded-[10px] bg-[#FEFCF9] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714] focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
             />
           </div>
         </div>
 
         <div className="space-y-2.5 pt-2 border-t border-[#1F1714]/[0.08]">
-          <p className="text-xs font-semibold text-[#61554E]">
+          <p className="text-xs font-semibold text-[#5C504A]">
             Cor da vitrine (aparece só na página da cliente)
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -392,15 +392,15 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
                   key={pal.id}
                   type="button"
                   onClick={() => updateProfile({ paletteId: pal.id })}
-                  className={`min-h-[46px] px-3.5 rounded-2xl border flex items-center gap-2.5 transition-all cursor-pointer ${
+                  className={`min-h-[46px] px-3.5 rounded-[14px] border flex items-center gap-2.5 transition-all active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 ${
                     selected
-                      ? 'bg-[#1F1714] text-[#FFFDF9] border-[#1F1714]'
-                      : 'bg-[#FAF7F2] text-[#1F1714] border-[#1F1714]/[0.1] hover:border-[#1F1714]/35'
+                      ? 'bg-[#1F1714] text-[#FEFCF9] border-[#1F1714]'
+                      : 'bg-[#FEFCF9] text-[#1F1714] border-[#1F1714]/[0.1] hover:border-[#1F1714]/35'
                   }`}
                 >
                   <span
                     className={`w-4 h-4 rounded-full shrink-0 ring-2 ${
-                      selected ? 'ring-[#FFFDF9]' : 'ring-[#1F1714]/15'
+                      selected ? 'ring-[#FEFCF9]' : 'ring-[#1F1714]/15'
                     }`}
                     style={{ backgroundColor: pal.accentHex }}
                   />
@@ -416,18 +416,18 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
       <section className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h3 className="font-display text-xl font-medium text-[#1F1714]">
+            <h3 className="font-display text-xl font-bold text-[#1F1714]">
               Seu cardápio ({products.filter((p) => p.active).length} ativos de{' '}
               {products.length})
             </h3>
-            <p className="text-xs text-[#61554E]">
+            <p className="text-xs font-medium text-[#5C504A]">
               Pause itens fora de época ou ajuste preços e tamanhos quando precisar.
             </p>
           </div>
           <button
             type="button"
             onClick={openNewProduct}
-            className="min-h-[44px] px-5 rounded-full bg-[#C92A4F] hover:bg-[#AD2041] text-[#FFFDF9] text-xs font-semibold inline-flex items-center justify-center gap-2 shadow-[0_6px_18px_rgba(201,42,79,0.24)] cursor-pointer shrink-0"
+            className="min-h-[44px] px-5 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] active:scale-[0.98] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-2 shadow-[0_6px_18px_rgba(201,42,79,0.24)] transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
           >
             <Plus className="w-4 h-4" />
             <span>Adicionar doce</span>
@@ -438,11 +438,11 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
           {products.map((prod) => (
             <article
               key={prod.id}
-              className={`rounded-3xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] confeita-card-surface p-4 flex gap-4 transition-opacity ${
+              className={`rounded-[18px] bg-[#FFFFFF] border border-[#1F1714]/[0.09] confeita-card-surface p-4 flex gap-4 transition-opacity ${
                 prod.active ? 'opacity-100' : 'opacity-65'
               }`}
             >
-              <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden bg-[#F3EDE4] border border-[#1F1714]/[0.08] shrink-0">
+              <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-[14px] overflow-hidden bg-[#F5F0E8] border border-[#1F1714]/[0.08] shrink-0">
                 <ResilientImage
                   src={prod.image}
                   alt={prod.alt}
@@ -458,10 +458,10 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
                       {prod.category}
                     </span>
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                      className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${
                         prod.active
                           ? 'bg-[#E7F3EE] text-[#1E6B52]'
-                          : 'bg-[#F3EDE4] text-[#5C504A]'
+                          : 'bg-[#F5F0E8] text-[#5C504A]'
                       }`}
                     >
                       {prod.active ? 'Na vitrine' : 'Pausado'}
@@ -479,7 +479,7 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
                   <button
                     type="button"
                     onClick={() => openEditProduct(prod)}
-                    className="min-h-[36px] px-3 rounded-full bg-[#F3EDE4] hover:bg-[#1F1714] text-[#1F1714] hover:text-[#FFFDF9] text-xs font-semibold inline-flex items-center gap-1 transition-all active:scale-[0.985] cursor-pointer"
+                    className="min-h-[36px] px-3 rounded-[10px] bg-[#F5F0E8] hover:bg-[#1F1714] text-[#1F1714] hover:text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1 transition-all active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                   >
                     <Pencil className="w-3.5 h-3.5" />
                     <span>Editar</span>
@@ -488,7 +488,7 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
                     type="button"
                     onClick={() => openDuplicateProduct(prod)}
                     data-testid={`duplicate-product-${prod.id}`}
-                    className="min-h-[36px] px-3 rounded-full bg-[#FAF7F2] border border-[#1F1714]/[0.1] text-[#5C504A] hover:text-[#1F1714] hover:border-[#1F1714]/30 text-xs font-semibold inline-flex items-center gap-1 transition-all active:scale-[0.985] cursor-pointer"
+                    className="min-h-[36px] px-3 rounded-[10px] bg-[#FEFCF9] border border-[#1F1714]/[0.1] text-[#5C504A] hover:text-[#1F1714] hover:border-[#1F1714]/30 text-xs font-semibold inline-flex items-center gap-1 transition-all active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                   >
                     <CopySimple className="w-3.5 h-3.5" />
                     <span>Duplicar</span>
@@ -496,7 +496,7 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
                   <button
                     type="button"
                     onClick={() => toggleProductActive(prod.id)}
-                    className="min-h-[36px] px-3 rounded-full bg-[#FAF7F2] border border-[#1F1714]/[0.1] text-[#5C504A] hover:text-[#1F1714] text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                    className="min-h-[36px] px-3 rounded-[10px] bg-[#FEFCF9] border border-[#1F1714]/[0.1] text-[#5C504A] hover:text-[#1F1714] active:scale-[0.98] text-xs font-semibold inline-flex items-center gap-1 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                   >
                     {prod.active ? (
                       <>
@@ -514,7 +514,7 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
                     type="button"
                     onClick={() => deleteProduct(prod.id)}
                     aria-label={`Remover ${prod.name}`}
-                    className="min-h-[36px] px-2.5 rounded-full text-[#887B73] hover:bg-[#FEE2E2] hover:text-[#B91C1C] transition-colors cursor-pointer"
+                    className="min-h-[36px] w-9 rounded-[10px] text-[#887B73] hover:bg-[#FEE2E2] hover:text-[#B91C1C] active:scale-[0.98] inline-flex items-center justify-center transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -546,12 +546,12 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
               initial={{ opacity: 0, scale: 0.97, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.97, y: 10 }}
-              className="relative z-10 w-full max-w-lg max-h-[90vh] bg-[#FFFDF9] border border-[#1F1714]/[0.12] rounded-3xl shadow-2xl flex flex-col overflow-hidden"
+              className="relative z-10 w-full max-w-lg max-h-[90vh] bg-[#FEFCF9] border border-[#1F1714]/[0.12] rounded-[18px] shadow-2xl flex flex-col overflow-hidden"
             >
               <div className="px-6 py-4 border-b border-[#1F1714]/[0.09] flex items-center justify-between">
                 <h3
                   id="product-modal-title"
-                  className="font-display text-2xl font-medium text-[#1F1714]"
+                  className="font-display text-2xl font-bold text-[#1F1714]"
                 >
                   {editingId ? 'Editar doce' : 'Novo doce no cardápio'}
                 </h3>
@@ -559,7 +559,7 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
                   type="button"
                   onClick={() => setEditorOpen(false)}
                   aria-label="Fechar"
-                  className="w-9 h-9 rounded-full bg-[#F3EDE4] text-[#61554E] flex items-center justify-center cursor-pointer"
+                  className="w-9 h-9 rounded-[10px] bg-[#F5F0E8] hover:bg-[#1F1714] active:scale-[0.98] text-[#5C504A] hover:text-[#FEFCF9] flex items-center justify-center transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -570,7 +570,7 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
                 className="flex-1 overflow-y-auto px-6 py-5 space-y-4"
               >
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#61554E]">
+                  <label className="text-xs font-semibold text-[#5C504A]">
                     Nome do doce *
                   </label>
                   <input
@@ -579,19 +579,19 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
                     value={pName}
                     onChange={(e) => setPName(e.target.value)}
                     placeholder="Ex: Bolo Red Velvet com Frutas Vermelhas"
-                    className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714]"
+                    className="w-full min-h-[44px] px-3.5 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714] focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-[#61554E]">
+                    <label className="text-xs font-semibold text-[#5C504A]">
                       Categoria
                     </label>
                     <select
                       value={pCategory}
                       onChange={(e) => setPCategory(e.target.value)}
-                      className="w-full min-h-[44px] px-3 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-sm text-[#1F1714]"
+                      className="w-full min-h-[44px] px-3 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714] focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                     >
                       {CATEGORIES.map((c) => (
                         <option key={c} value={c}>
@@ -602,7 +602,7 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-[#61554E]">
+                    <label className="text-xs font-semibold text-[#5C504A]">
                       Preço inicial (R$) *
                     </label>
                     <input
@@ -611,19 +611,19 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
                       value={pPriceReais}
                       onChange={(e) => setPPriceReais(e.target.value)}
                       data-testid="product-price-input"
-                      className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-sm font-semibold tabular-nums text-[#1F1714]"
+                      className="w-full min-h-[44px] px-3.5 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.12] text-sm font-semibold tabular-nums text-[#1F1714] focus:outline-none focus:border-[#1F1714] focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                     />
                   </div>
                 </div>
 
                 {/* Optional Collapsed-by-Default Cost & Profit Mini-Calculator */}
-                <div className="rounded-2xl bg-[#FAF7F2] border border-[#1F1714]/[0.1] overflow-hidden">
+                <div className="rounded-[14px] bg-[#F5F0E8]/60 border border-[#1F1714]/[0.1] overflow-hidden">
                   <button
                     type="button"
                     onClick={() => setCalcOpen((prev) => !prev)}
                     aria-expanded={calcOpen}
                     data-testid="pricing-calc-toggle"
-                    className="w-full min-h-[42px] px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs font-semibold text-[#1F1714] hover:bg-[#F3EDE4]/70 transition-colors cursor-pointer"
+                    className="w-full min-h-[42px] px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs font-semibold text-[#1F1714] hover:bg-[#F5F0E8] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-inset"
                   >
                     <span className="inline-flex items-center gap-2">
                       <Calculator className="w-4 h-4 text-[#C92A4F]" weight="duotone" aria-hidden="true" />
@@ -659,7 +659,7 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
                             value={calcIngredients}
                             onChange={(e) => setCalcIngredients(e.target.value)}
                             placeholder="Ex: 42,00"
-                            className="w-full min-h-[38px] px-3 rounded-xl bg-[#FFFFFF] border border-[#1F1714]/[0.12] text-xs font-semibold tabular-nums text-[#1F1714]"
+                            className="w-full min-h-[38px] px-3 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.12] text-xs font-semibold tabular-nums text-[#1F1714] focus:outline-none focus:border-[#1F1714] focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                           />
                         </div>
                         <div className="space-y-1">
@@ -677,7 +677,7 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
                             value={calcPackaging}
                             onChange={(e) => setCalcPackaging(e.target.value)}
                             placeholder="Ex: 11,00"
-                            className="w-full min-h-[38px] px-3 rounded-xl bg-[#FFFFFF] border border-[#1F1714]/[0.12] text-xs font-semibold tabular-nums text-[#1F1714]"
+                            className="w-full min-h-[38px] px-3 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.12] text-xs font-semibold tabular-nums text-[#1F1714] focus:outline-none focus:border-[#1F1714] focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                           />
                         </div>
                       </div>
@@ -692,7 +692,7 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
                               key={mult}
                               type="button"
                               onClick={() => setCalcMultiplier(mult)}
-                              className={`min-h-[36px] rounded-xl text-xs font-semibold tabular-nums transition-colors cursor-pointer ${
+                              className={`min-h-[36px] rounded-[10px] text-xs font-semibold tabular-nums transition-all active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 ${
                                 calcMultiplier === mult
                                   ? 'bg-[#1F1714] text-[#FEFCF9]'
                                   : 'bg-[#FFFFFF] border border-[#1F1714]/[0.1] text-[#5C504A] hover:text-[#1F1714]'
@@ -705,7 +705,7 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
                       </div>
 
                       {calcResult.suggestedPriceCents > 0 ? (
-                        <div className="rounded-xl bg-[#E7F3EE]/65 border border-[#1E6B52]/20 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <div className="rounded-[14px] bg-[#E7F3EE]/65 border border-[#1E6B52]/20 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                           <div className="space-y-0.5 tabular-nums">
                             <p className="text-xs font-bold text-[#1E6B52]">
                               Sugerido: {formatBRL(calcResult.suggestedPriceCents)}
@@ -725,13 +725,13 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
                                 `Preço preenchido com ${formatBRL(calcResult.suggestedPriceCents)}.`
                               );
                             }}
-                            className="min-h-[36px] px-3.5 rounded-[10px] bg-[#1E6B52] hover:bg-[#16523F] text-[#FEFCF9] text-xs font-semibold whitespace-nowrap cursor-pointer shrink-0 transition-all active:scale-[0.985]"
+                            className="min-h-[36px] px-3.5 rounded-[10px] bg-[#1E6B52] hover:bg-[#16523F] text-[#FEFCF9] text-xs font-semibold whitespace-nowrap cursor-pointer shrink-0 transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                           >
                             Usar este preço
                           </button>
                         </div>
                       ) : (
-                        <p className="text-xs text-[#887B73]">
+                        <p className="text-xs font-medium text-[#5C504A]">
                           Coloca o custo aproximado dos ingredientes e da caixa pra ver o preço sugerido arredondado de R$ 5 em R$ 5.
                         </p>
                       )}
@@ -740,7 +740,7 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#61554E]">
+                  <label className="text-xs font-semibold text-[#5C504A]">
                     Descrição curta do item
                   </label>
                   <input
@@ -748,19 +748,19 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
                     value={pSubtitle}
                     onChange={(e) => setPSubtitle(e.target.value)}
                     placeholder="Massa úmida, cream cheese leve e frutas frescas"
-                    className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-sm text-[#1F1714]"
+                    className="w-full min-h-[44px] px-3.5 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.12] text-sm text-[#1F1714] focus:outline-none focus:border-[#1F1714] focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                   />
                 </div>
 
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-[#61554E]">
+                    <span className="text-xs font-semibold text-[#5C504A]">
                       Foto do cardápio
                     </span>
                     {pPhotoBytes !== null && (
                       <span
                         data-testid="product-photo-size-badge"
-                        className="px-2 py-0.5 rounded-full bg-[#E7F3EE] text-[#1E6B52] text-[11px] font-semibold tabular-nums"
+                        className="px-2.5 py-0.5 rounded-full bg-[#E7F3EE] text-[#1E6B52] text-xs font-semibold tabular-nums"
                       >
                         Otimizada · {formatFileSizeKb(pPhotoBytes)}
                       </span>
@@ -768,8 +768,8 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
                   </div>
 
                   {/* Tactile Camera / Gallery Uploader with Instant Preview */}
-                  <div className="rounded-2xl bg-[#FAF7F2] border border-[#1F1714]/[0.1] p-3 flex items-center gap-3.5">
-                    <div className="w-20 h-20 rounded-xl overflow-hidden bg-[#F3EDE4] border border-[#1F1714]/[0.08] shrink-0">
+                  <div className="rounded-[14px] bg-[#F5F0E8]/60 border border-[#1F1714]/[0.1] p-3 flex items-center gap-3.5">
+                    <div className="w-20 h-20 rounded-[10px] overflow-hidden bg-[#F5F0E8] border border-[#1F1714]/[0.08] shrink-0">
                       <ResilientImage
                         src={pImage}
                         alt={pName || 'Prévia da foto do doce'}
@@ -791,7 +791,7 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
                         type="button"
                         disabled={compressingPhoto}
                         onClick={() => photoInputRef.current?.click()}
-                        className="w-full min-h-[42px] px-3.5 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] disabled:opacity-60 text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                        className="w-full min-h-[42px] px-3.5 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] active:scale-[0.98] disabled:opacity-60 text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-2 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                       >
                         <Camera className="w-4 h-4 shrink-0" weight="bold" aria-hidden="true" />
                         <span>
@@ -801,7 +801,7 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
                         </span>
                       </button>
 
-                      <div className="flex items-center justify-between gap-2 text-[11px] text-[#5C504A]">
+                      <div className="flex items-center justify-between gap-2 text-xs font-medium text-[#5C504A]">
                         <span>Leve e rápida pro celular (até 110 KB)</span>
                         {pImage.startsWith('data:image/') && (
                           <button
@@ -825,7 +825,7 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
                   )}
 
                   <div className="space-y-1">
-                    <p className="text-[11px] font-medium text-[#887B73]">
+                    <p className="text-xs font-medium text-[#887B73]">
                       Ou escolha uma foto pronta de exemplo:
                     </p>
                     <div className="grid grid-cols-4 gap-2">
@@ -840,7 +840,7 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
                               setPPhotoBytes(null);
                               setPhotoError('');
                             }}
-                            className={`rounded-xl overflow-hidden border-2 aspect-square cursor-pointer transition-all ${
+                            className={`rounded-[10px] overflow-hidden border-2 aspect-square cursor-pointer transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 ${
                               active
                                 ? 'border-[#C92A4F] ring-2 ring-[#C92A4F]/25'
                                 : 'border-transparent opacity-75 hover:opacity-100'
@@ -859,38 +859,38 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#61554E]">
+                  <label className="text-xs font-semibold text-[#5C504A]">
                     Tamanhos (separados por vírgula)
                   </label>
                   <input
                     type="text"
                     value={pSizesText}
                     onChange={(e) => setPSizesText(e.target.value)}
-                    className="w-full min-h-[42px] px-3.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-xs text-[#1F1714]"
+                    className="w-full min-h-[42px] px-3.5 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.12] text-xs text-[#1F1714] focus:outline-none focus:border-[#1F1714] focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-[#61554E]">
+                    <label className="text-xs font-semibold text-[#5C504A]">
                       Massas
                     </label>
                     <input
                       type="text"
                       value={pBattersText}
                       onChange={(e) => setPBattersText(e.target.value)}
-                      className="w-full min-h-[42px] px-3.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-xs text-[#1F1714]"
+                      className="w-full min-h-[42px] px-3.5 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.12] text-xs text-[#1F1714] focus:outline-none focus:border-[#1F1714] focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-[#61554E]">
+                    <label className="text-xs font-semibold text-[#5C504A]">
                       Recheios
                     </label>
                     <input
                       type="text"
                       value={pFillingsText}
                       onChange={(e) => setPFillingsText(e.target.value)}
-                      className="w-full min-h-[42px] px-3.5 rounded-xl bg-[#FAF7F2] border border-[#1F1714]/[0.12] text-xs text-[#1F1714]"
+                      className="w-full min-h-[42px] px-3.5 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.12] text-xs text-[#1F1714] focus:outline-none focus:border-[#1F1714] focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                     />
                   </div>
                 </div>
@@ -899,13 +899,13 @@ export function LinkCatalogView({ onOpenStoryModal }: LinkCatalogViewProps) {
                   <button
                     type="button"
                     onClick={() => setEditorOpen(false)}
-                    className="min-h-[44px] px-5 rounded-full bg-[#F3EDE4] text-[#61554E] text-xs font-semibold cursor-pointer"
+                    className="min-h-[44px] px-5 rounded-[10px] bg-[#F5F0E8] hover:bg-[#EBE3D7] active:scale-[0.98] text-[#5C504A] hover:text-[#1F1714] text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                   >
                     Cancelar
                   </button>
                   <button
                     type="submit"
-                    className="min-h-[44px] px-6 rounded-full bg-[#C92A4F] hover:bg-[#AD2041] text-[#FFFDF9] text-xs font-semibold cursor-pointer"
+                    className="min-h-[44px] px-6 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] active:scale-[0.98] text-[#FEFCF9] text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
                   >
                     Salvar no cardápio
                   </button>

@@ -98,9 +98,9 @@ export function InstallPwaBanner() {
   return (
     <div
       data-testid="pwa-install-banner"
-      className="lg:hidden rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.1] shadow-[0_2px_10px_-4px_rgba(31,23,20,0.08)] p-3.5 flex items-start gap-3"
+      className="lg:hidden rounded-[14px] bg-[#FFFFFF] border border-[#1F1714]/[0.1] confeita-card-surface p-3.5 flex items-start gap-3"
     >
-      <div className="w-9 h-9 rounded-xl bg-[#FDF0F3] text-[#C92A4F] flex items-center justify-center shrink-0 mt-0.5">
+      <div className="w-9 h-9 rounded-[10px] bg-[#FDF0F3] text-[#C92A4F] flex items-center justify-center shrink-0 mt-0.5">
         <DeviceMobile className="w-4 h-4" weight="duotone" aria-hidden="true" />
       </div>
 
@@ -113,7 +113,7 @@ export function InstallPwaBanner() {
             type="button"
             onClick={handleDismiss}
             aria-label="Dispensar aviso de instalação"
-            className="w-7 h-7 -mt-1 -mr-1 rounded-lg text-[#887B73] hover:text-[#1F1714] hover:bg-[#F5F0E8] flex items-center justify-center cursor-pointer shrink-0"
+            className="w-7 h-7 -mt-1 -mr-1 rounded-[10px] text-[#887B73] hover:text-[#1F1714] hover:bg-[#F5F0E8] active:scale-[0.98] flex items-center justify-center cursor-pointer shrink-0 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
           >
             <X className="w-3.5 h-3.5" weight="bold" />
           </button>
@@ -127,7 +127,7 @@ export function InstallPwaBanner() {
             <button
               type="button"
               onClick={() => void handleInstallClick()}
-              className="min-h-[36px] px-3 rounded-[9px] bg-[#C92A4F] hover:bg-[#AD2041] text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+              className="min-h-[36px] px-3 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] active:scale-[0.98] text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
             >
               <DownloadSimple className="w-3.5 h-3.5" weight="bold" aria-hidden="true" />
               <span>Instalar</span>

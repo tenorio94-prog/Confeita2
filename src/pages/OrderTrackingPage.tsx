@@ -131,12 +131,12 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] text-[#1F1714]">
-      <header className="sticky top-0 z-30 h-14 bg-[#FAF7F2]/90 backdrop-blur-md border-b border-[#1F1714]/[0.08]">
+    <div className="min-h-screen bg-[#F6F1E9] text-[#1F1714]">
+      <header className="sticky top-0 z-30 h-14 bg-[#FEFCF9]/92 backdrop-blur-md border-b border-[#1F1714]/[0.08]">
         <div className="max-w-3xl mx-auto h-full px-5 sm:px-8 flex items-center justify-between gap-4">
           <AppLink
             to={`/p/${profile.slug}`}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#61554E] hover:text-[#1F1714]"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5C504A] hover:text-[#1F1714] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 rounded-[10px]"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Voltar para {profile.atelierName}</span>
@@ -144,7 +144,7 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
 
           <AppLink
             to="/app"
-            className="min-h-[34px] px-3 rounded-full bg-[#F3EDE4] hover:bg-[#1F1714] text-[#61554E] hover:text-[#FFFDF9] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+            className="min-h-[34px] px-3 rounded-[10px] bg-[#F5F0E8] hover:bg-[#1F1714] text-[#5C504A] hover:text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98]"
           >
             <Store className="w-3.5 h-3.5" />
             <span>Painel da confeiteira</span>
@@ -154,17 +154,17 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
 
       <main className="max-w-3xl mx-auto px-5 sm:px-8 py-8 sm:py-12 space-y-6">
         {!order || !balance ? (
-          <section className="rounded-3xl bg-[#FFFDF9] border border-[#1F1714]/[0.09] p-7 sm:p-10 space-y-5 text-center">
+          <section className="rounded-[18px] bg-[#FFFFFF] border border-[#1F1714]/[0.09] confeita-card-surface p-7 sm:p-10 space-y-5 text-center">
             <div className="space-y-2">
               <p className="text-xs font-semibold text-[#C92A4F]">
                 Acompanhar encomenda
               </p>
-              <h1 className="font-display text-3xl font-medium text-[#1F1714]">
+              <h1 className="font-display text-3xl font-semibold text-[#1F1714]">
                 {normalizedParam
                   ? `Não encontramos a encomenda #${normalizedParam}`
                   : 'Digite o código da sua encomenda'}
               </h1>
-              <p className="text-sm text-[#61554E]">
+              <p className="text-sm text-[#5C504A]">
                 Coloca o código que você recebeu na confirmação (por exemplo,{' '}
                 <strong className="text-[#1F1714]">CF-1042</strong>).
               </p>
@@ -175,18 +175,18 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
               className="max-w-sm mx-auto flex items-center gap-2"
             >
               <div className="relative flex-1">
-                <Search className="w-4 h-4 text-[#8C7E75] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-[#887B73] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={lookupCode}
                   onChange={(e) => setLookupCode(e.target.value)}
                   placeholder="CF-1042"
-                  className="w-full min-h-[46px] pl-10 pr-4 rounded-full bg-[#FAF7F2] border border-[#1F1714]/[0.14] text-sm font-semibold text-[#1F1714]"
+                  className="w-full min-h-[46px] pl-10 pr-4 rounded-[10px] bg-[#FEFCF9] border border-[#1F1714]/[0.14] text-sm font-semibold text-[#1F1714] focus:outline-none focus:ring-2 focus:ring-[#C92A4F] focus:border-transparent"
                 />
               </div>
               <button
                 type="submit"
-                className="min-h-[46px] px-5 rounded-full bg-[#C92A4F] hover:bg-[#AD2041] text-[#FFFDF9] text-sm font-semibold cursor-pointer"
+                className="min-h-[46px] px-5 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] text-[#FEFCF9] text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer"
               >
                 Buscar
               </button>
@@ -195,16 +195,16 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
         ) : (
           <>
             {/* Order Header */}
-            <section className="rounded-3xl bg-[#FFFDF9] border border-[#1F1714]/[0.09] p-6 sm:p-8 space-y-5">
+            <section className="rounded-[18px] bg-[#FFFFFF] border border-[#1F1714]/[0.09] confeita-card-surface p-6 sm:p-8 space-y-5">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="space-y-1">
-                  <p className="text-xs font-semibold text-[#8C7E75] tabular-nums">
+                  <p className="text-xs font-semibold text-[#887B73] tabular-nums">
                     {profile.atelierName} · Encomenda {order.code}
                   </p>
-                  <h1 className="font-display text-3xl font-medium tracking-[-0.02em] text-[#1F1714]">
+                  <h1 className="font-display text-3xl font-semibold tracking-[-0.02em] text-[#1F1714]">
                     Oi, {order.customerName.split(' ')[0]}!
                   </h1>
-                  <p className="text-sm text-[#61554E] tabular-nums">
+                  <p className="text-sm text-[#5C504A] tabular-nums">
                     {order.fulfillment} prevista para{' '}
                     <strong className="text-[#1F1714]">
                       {formatFriendlyDate(order.deliveryDate, todayIso)} às {order.time}
@@ -218,7 +218,7 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
                       ? 'bg-[#FEE2E2] text-[#B91C1C]'
                       : order.status === 'Pronto' || order.status === 'Entregue'
                         ? 'bg-[#E7F3EE] text-[#1E6B52]'
-                        : 'bg-[#F3EDE4] text-[#1F1714]'
+                        : 'bg-[#F5F0E8] text-[#1F1714]'
                   }`}
                 >
                   {order.status}
@@ -236,8 +236,8 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
                         <span
                           className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold ${
                             reached
-                              ? 'bg-[#1E6B52] text-[#FFFDF9]'
-                              : 'bg-[#F3EDE4] text-[#8C7E75]'
+                              ? 'bg-[#1E6B52] text-[#FEFCF9]'
+                              : 'bg-[#F5F0E8] text-[#887B73]'
                           }`}
                         >
                           {reached ? <Check className="w-3.5 h-3.5" /> : idx + 1}
@@ -249,12 +249,12 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
                                 ? 'text-[#1F1714]'
                                 : reached
                                   ? 'text-[#1F1714]/85'
-                                  : 'text-[#8C7E75]'
+                                  : 'text-[#887B73]'
                             }`}
                           >
                             {item.label}
                           </p>
-                          <p className="text-xs text-[#61554E]">{item.desc}</p>
+                          <p className="text-xs font-medium text-[#5C504A]">{item.desc}</p>
                         </div>
                       </li>
                     );
@@ -264,31 +264,31 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
             </section>
 
             {/* Pix Payment & "Já fiz o Pix" Action */}
-            <section className="rounded-3xl bg-[#FFFDF9] border border-[#1F1714]/[0.09] p-6 sm:p-8 space-y-5">
+            <section className="rounded-[18px] bg-[#FFFFFF] border border-[#1F1714]/[0.09] confeita-card-surface p-6 sm:p-8 space-y-5">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="font-display text-xl font-medium text-[#1F1714]">
+                <h2 className="font-display text-xl font-semibold text-[#1F1714]">
                   Pagamento via Pix
                 </h2>
-                <span className="text-xs font-semibold text-[#8C7E75] tabular-nums">
+                <span className="text-xs font-semibold text-[#887B73] tabular-nums">
                   Total: {formatBRL(balance.totalCents)}
                 </span>
               </div>
 
               <div className="grid grid-cols-3 gap-2.5 tabular-nums">
-                <div className="rounded-2xl bg-[#FAF7F2] p-3.5 border border-[#1F1714]/[0.07]">
-                  <p className="text-[11px] text-[#8C7E75]">Sinal ({order.depositPercent}%)</p>
+                <div className="rounded-[14px] bg-[#F6F1E9] p-3.5 border border-[#1F1714]/[0.07]">
+                  <p className="text-xs font-medium text-[#887B73]">Sinal ({order.depositPercent}%)</p>
                   <p className="text-sm font-bold text-[#1F1714] mt-0.5">
                     {formatBRL(balance.expectedDepositCents)}
                   </p>
                 </div>
-                <div className="rounded-2xl bg-[#E7F3EE]/60 p-3.5 border border-[#1E6B52]/15">
-                  <p className="text-[11px] text-[#1E6B52]">Confirmado</p>
+                <div className="rounded-[14px] bg-[#E7F3EE]/60 p-3.5 border border-[#1E6B52]/15">
+                  <p className="text-xs font-medium text-[#1E6B52]">Confirmado</p>
                   <p className="text-sm font-bold text-[#1E6B52] mt-0.5">
                     {formatBRL(balance.confirmedCents)}
                   </p>
                 </div>
-                <div className="rounded-2xl bg-[#FAF7F2] p-3.5 border border-[#1F1714]/[0.07]">
-                  <p className="text-[11px] text-[#8C7E75]">Falta pagar</p>
+                <div className="rounded-[14px] bg-[#F6F1E9] p-3.5 border border-[#1F1714]/[0.07]">
+                  <p className="text-xs font-medium text-[#887B73]">Falta pagar</p>
                   <p className="text-sm font-bold text-[#1F1714] mt-0.5">
                     {formatBRL(balance.dueCents)}
                   </p>
@@ -296,21 +296,21 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
               </div>
 
               {balance.dueCents === 0 ? (
-                <div className="rounded-2xl bg-[#E7F3EE] p-4 text-xs font-semibold text-[#1E6B52] flex items-center gap-2">
+                <div className="rounded-[14px] bg-[#E7F3EE] p-4 text-xs font-semibold text-[#1E6B52] flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>Encomenda quitada. Obrigada pela preferência.</span>
                 </div>
               ) : !isOrderAccepted ? (
                 <div
                   data-testid="tracking-pix-pending-approval"
-                  className="rounded-2xl bg-[#F3EDE4] border border-[#1F1714]/[0.08] p-4 space-y-1.5"
+                  className="rounded-[14px] bg-[#F5F0E8] border border-[#1F1714]/[0.08] p-4 space-y-1.5"
                 >
                   <p className="text-xs font-bold text-[#1F1714]">
                     {order.status === 'Cancelado'
                       ? 'Encomenda cancelada'
                       : 'Aguardando confirmação da confeitaria'}
                   </p>
-                  <p className="text-xs text-[#61554E] leading-relaxed">
+                  <p className="text-xs text-[#5C504A] leading-relaxed">
                     {order.status === 'Cancelado'
                       ? 'Esta encomenda foi cancelada e não possui cobrança ativa.'
                       : `Assim que a ${profile.atelierName} confirmar sua vaga na agenda, o Pix Copia e Cola com o valor exato (${formatBRL(amountToPayCents)}) vai aparecer aqui.`}
@@ -321,7 +321,7 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
                   {pixCopyPasteCode && (
                     <div
                       data-testid="tracking-pix-copia-cola"
-                      className="rounded-2xl bg-[#E7F3EE]/65 border border-[#1E6B52]/20 p-4 space-y-3"
+                      className="rounded-[14px] bg-[#E7F3EE]/65 border border-[#1E6B52]/20 p-4 space-y-3"
                     >
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div className="min-w-0">
@@ -335,7 +335,7 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
                         <button
                           type="button"
                           onClick={() => handleCopyText(pixCopyPasteCode, 'brcode')}
-                          className="min-h-[42px] px-4 rounded-full bg-[#1E6B52] hover:bg-[#16523F] text-[#FFFDF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0 transition-colors"
+                          className="min-h-[42px] px-4 rounded-[10px] bg-[#1E6B52] hover:bg-[#16523F] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98]"
                         >
                           {copiedId === 'brcode' ? (
                             <Check className="w-3.5 h-3.5" weight="bold" />
@@ -349,7 +349,7 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
                           </span>
                         </button>
                       </div>
-                      <p className="text-[11px] font-mono text-[#1F1714]/80 bg-[#FFFFFF]/85 border border-[#1E6B52]/15 rounded-xl px-3 py-2 truncate select-all">
+                      <p className="text-xs font-mono text-[#1F1714]/80 bg-[#FFFFFF]/85 border border-[#1E6B52]/15 rounded-[10px] px-3 py-2 truncate select-all">
                         {pixCopyPasteCode}
                       </p>
 
@@ -360,7 +360,7 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
                           onClick={() => setMobileQrOpen((prev) => !prev)}
                           aria-expanded={mobileQrOpen}
                           data-testid="tracking-toggle-qr-btn"
-                          className="w-full min-h-[40px] px-3.5 rounded-xl bg-[#FFFFFF]/90 border border-[#1E6B52]/20 text-xs font-semibold text-[#1E6B52] inline-flex items-center justify-between cursor-pointer"
+                          className="w-full min-h-[40px] px-3.5 rounded-[10px] bg-[#FFFFFF]/90 border border-[#1E6B52]/20 text-xs font-semibold text-[#1E6B52] inline-flex items-center justify-between transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer"
                         >
                           <span className="inline-flex items-center gap-1.5">
                             <QrCode className="w-4 h-4" weight="bold" aria-hidden="true" />
@@ -399,9 +399,9 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
                   )}
 
                   {authorizedPixKey && (
-                    <div className="rounded-2xl bg-[#F3EDE4] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="rounded-[14px] bg-[#F5F0E8] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-xs font-semibold text-[#61554E]">
+                        <p className="text-xs font-semibold text-[#5C504A]">
                           Chave Pix · {authorizedPixRecipient}
                         </p>
                         <p className="text-sm font-bold text-[#1F1714] truncate mt-0.5">
@@ -411,7 +411,7 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
                       <button
                         type="button"
                         onClick={() => handleCopyText(authorizedPixKey, 'key')}
-                        className="min-h-[40px] px-4 rounded-full bg-[#1F1714] text-[#FFFDF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+                        className="min-h-[40px] px-4 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer shrink-0"
                       >
                         {copiedId === 'key' ? (
                           <Check className="w-3.5 h-3.5" />
@@ -424,7 +424,7 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
                   )}
 
                   {balance.reportedCents > 0 || justReported ? (
-                    <div className="rounded-2xl bg-[#FEF3C7] border border-[#B45309]/20 p-4 space-y-1">
+                    <div className="rounded-[14px] bg-[#FEF3C7] border border-[#B45309]/20 p-4 space-y-1">
                       <p className="text-xs font-bold text-[#B45309] tabular-nums">
                         Aviso enviado. Pix de {formatBRL(balance.reportedCents)} aguardando conferência
                       </p>
@@ -436,7 +436,7 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
                     <button
                       type="button"
                       onClick={handleReportPix}
-                      className="w-full min-h-[48px] px-6 rounded-full bg-[#C92A4F] hover:bg-[#AD2041] text-[#FFFDF9] text-sm font-semibold shadow-[0_6px_18px_rgba(201,42,79,0.24)] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                      className="w-full min-h-[48px] px-6 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] text-[#FEFCF9] text-sm font-semibold shadow-[0_6px_18px_rgba(201,42,79,0.24)] inline-flex items-center justify-center gap-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer"
                     >
                       <CheckCircle2 className="w-4 h-4" />
                       <span>
@@ -449,8 +449,8 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
             </section>
 
             {/* Order Specs */}
-            <section className="rounded-3xl bg-[#FFFDF9] border border-[#1F1714]/[0.09] p-6 sm:p-8 space-y-4">
-              <h2 className="font-display text-xl font-medium text-[#1F1714]">
+            <section className="rounded-[18px] bg-[#FFFFFF] border border-[#1F1714]/[0.09] confeita-card-surface p-6 sm:p-8 space-y-4">
+              <h2 className="font-display text-xl font-semibold text-[#1F1714]">
                 Detalhes da encomenda
               </h2>
               <div className="space-y-1.5 text-sm">
@@ -458,25 +458,25 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
                   {order.productName} · {order.sizeLabel}
                 </p>
                 {(order.batter || order.filling) && (
-                  <p className="text-[#61554E]">
+                  <p className="text-[#5C504A]">
                     {[order.batter, order.filling].filter(Boolean).join(' · ')}
                   </p>
                 )}
                 {order.extras && order.extras.length > 0 && (
-                  <p className="text-[#61554E]">
+                  <p className="text-[#5C504A]">
                     Adicionais: {order.extras.join(', ')}
                   </p>
                 )}
                 {order.address && (
-                  <p className="text-[#61554E]">Endereço: {order.address}</p>
+                  <p className="text-[#5C504A]">Endereço: {order.address}</p>
                 )}
                 {order.notes && (
-                  <p className="text-[#61554E] pt-1">Observações: {order.notes}</p>
+                  <p className="text-[#5C504A] pt-1">Observações: {order.notes}</p>
                 )}
               </div>
 
               {allergies.length > 0 && (
-                <div className="px-3.5 py-2.5 rounded-2xl bg-[#FEE2E2] text-[#B91C1C] text-xs font-semibold flex items-center gap-2">
+                <div className="px-3.5 py-2.5 rounded-[14px] bg-[#FEE2E2] text-[#B91C1C] text-xs font-semibold flex items-center gap-2">
                   <AlertTriangle className="w-4 h-4 shrink-0" />
                   <span>
                     Restrição registrada para a cozinha: {allergies.join(', ')}
@@ -492,7 +492,7 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[44px] px-5 rounded-full bg-[#F3EDE4] hover:bg-[#1F1714] text-[#1F1714] hover:text-[#FFFDF9] text-xs font-semibold inline-flex items-center gap-2 transition-colors"
+                  className="min-h-[44px] px-5 rounded-[10px] bg-[#F5F0E8] hover:bg-[#1F1714] text-[#1F1714] hover:text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98]"
                 >
                   <MessageCircle className="w-4 h-4" />
                   <span>Falar com a confeitaria no WhatsApp</span>

@@ -63,11 +63,11 @@ export function PixQrCode({
   return (
     <figure
       data-testid="pix-qr-code"
-      className={`inline-flex flex-col items-center gap-2.5 rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.12] p-4 shadow-[0_6px_22px_-10px_rgba(31,23,20,0.16)] ${className}`}
+      className={`inline-flex flex-col items-center gap-2.5 rounded-[14px] bg-[#FFFFFF] border border-[#1F1714]/[0.12] confeita-card-surface p-4 ${className}`}
     >
       <div
         style={{ width: size, height: size }}
-        className="rounded-xl bg-[#FFFFFF] flex items-center justify-center overflow-hidden"
+        className="rounded-[10px] bg-[#FFFFFF] flex items-center justify-center overflow-hidden"
       >
         {dataUrl ? (
           <img
@@ -80,7 +80,7 @@ export function PixQrCode({
         ) : (
           <div
             aria-hidden="true"
-            className="w-full h-full rounded-xl bg-[#F5F0E8] confeita-shimmer"
+            className="w-full h-full rounded-[10px] bg-[#F5F0E8] confeita-shimmer"
           />
         )}
       </div>

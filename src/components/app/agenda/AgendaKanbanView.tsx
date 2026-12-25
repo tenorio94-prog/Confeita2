@@ -74,7 +74,7 @@ export function AgendaKanbanView({
                     }
                   : undefined
               }
-              className={`min-h-[40px] px-3 rounded-[11px] border text-xs font-semibold flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+              className={`min-h-[40px] px-3 rounded-[10px] border text-xs font-semibold flex items-center justify-between gap-2 transition-all active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 ${
                 active
                   ? 'shadow-[0_2px_8px_-4px_rgba(31,23,20,0.12)]'
                   : 'bg-[#FFFFFF] text-[#5C504A] border-[#1F1714]/[0.09]'
@@ -345,7 +345,7 @@ function KanbanOrderCard({
 
       {/* Allergy Pill */}
       {allergies.length > 0 && (
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-[#FEE2E2] text-[#B91C1C] text-xs font-semibold max-w-full">
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FEE2E2] text-[#B91C1C] text-xs font-semibold max-w-full">
           <Warning
             className="w-3.5 h-3.5 shrink-0"
             weight="fill"
@@ -381,7 +381,7 @@ function KanbanOrderCard({
             type="button"
             onClick={onOpen}
             aria-label={`Abrir encomenda de ${order.customerName} — ${order.productName}`}
-            className="min-h-[34px] px-2.5 rounded-[9px] bg-[#F6F1E9] hover:bg-[#EAE1D4] active:scale-[0.985] text-[#1F1714] text-xs font-semibold transition-all cursor-pointer whitespace-nowrap"
+            className="min-h-[34px] px-2.5 rounded-[10px] bg-[#F6F1E9] hover:bg-[#EAE1D4] active:scale-[0.98] text-[#1F1714] text-xs font-semibold transition-all cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
           >
             Abrir
           </button>
@@ -397,7 +397,7 @@ function KanbanOrderCard({
                   '--stage-hover-bg': statusTokens.buttonHoverBg,
                 } as CSSProperties
               }
-              className="kanban-stage-btn min-h-[34px] px-2.5 rounded-[9px] active:scale-[0.985] text-xs font-semibold inline-flex items-center justify-center cursor-pointer whitespace-nowrap"
+              className="kanban-stage-btn min-h-[34px] px-2.5 rounded-[10px] active:scale-[0.98] text-xs font-semibold inline-flex items-center justify-center cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
             >
               {advanceLabel}
             </button>
