@@ -243,7 +243,7 @@ export function ClientsView({
                     >
                       <div className="flex items-center justify-between text-xs tabular-nums">
                         <span className="font-bold text-[#1F1714]">
-                          {ord.code} · {formatFriendlyDate(ord.deliveryDate, todayIso)}
+                          {formatFriendlyDate(ord.deliveryDate, todayIso)} · {ord.time}
                         </span>
                         <span className="font-bold text-[#1F1714]">
                           {formatBRL(ord.totalCents)}

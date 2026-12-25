@@ -818,9 +818,9 @@ export function InteractiveStudio({
                             <div className="min-w-0 space-y-0.5">
                               <p className="text-xs text-[#8C7E75] tabular-nums">
                                 <span className="font-semibold text-[#1F1714]">
-                                  {order.code}
+                                  {order.deliveryLabel} às {order.time}
                                 </span>{' '}
-                                · {order.deliveryLabel} às {order.time} · {order.fulfillment}
+                                · {order.fulfillment}
                               </p>
                               <p className="text-sm font-bold text-[#1F1714]">
                                 {order.customerName}
@@ -946,7 +946,7 @@ export function InteractiveStudio({
                   <div className="pt-4 border-t border-[#1F1714]/[0.09] space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <span className="text-xs font-semibold text-[#1F1714] tabular-nums">
-                        Aviso de bolo pronto · #CF-1048
+                        Aviso de bolo pronto · Juliana Mendes
                       </span>
                       <div
                         role="group"

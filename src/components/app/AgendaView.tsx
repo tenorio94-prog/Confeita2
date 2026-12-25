@@ -1,16 +1,28 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
+  Cake,
   CaretRight,
   Check,
   CheckCircle,
+  Kanban,
   ListChecks,
   MagnifyingGlass,
   Plus,
+  Rows,
   Tray,
   Warning,
 } from '@phosphor-icons/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { CountFlow } from '../CurrencyFlow';
 import { useConfeitaStore } from '../../store/confeitaStore';
+import {
+  findOrderProductImage,
+  getKanbanAdvanceLabel,
+  getNextKanbanStatus,
+  hasOpenBalance,
+  KANBAN_COLUMNS,
+  type KanbanStageStatus,
+} from '../../utils/agendaKanban';
 import {
   addDaysIso,
   buildProductionList,
@@ -18,6 +30,7 @@ import {
   computeMoneyTag,
   formatFriendlyDate,
   formatShortDateParts,
+  getOrderBalance,
   getReportedPaidCents,
   type AppOrder,
 } from '../../utils/appEngine';
@@ -26,23 +39,51 @@ import { detectAllergyAlerts, formatBRL } from '../../utils/confeita';
 interface AgendaViewProps {
   onSelectOrder: (order: AppOrder) => void;
   onNewOrder: () => void;
+  onViewModeChange?: (mode: 'list' | 'kanban') => void;
 }
 
-type AgendaFilter = 'todos' | 'hoje' | 'amanha' | 'pendentes';
+type AgendaFilter = 'todos' | 'hoje' | 'amanha' | 'pendentes' | 'saldo';
+type AgendaViewMode = 'list' | 'kanban';
 
-export function AgendaView({ onSelectOrder, onNewOrder }: AgendaViewProps) {
+export function AgendaView({
+  onSelectOrder,
+  onNewOrder,
+  onViewModeChange,
+}: AgendaViewProps) {
   const {
     todayIso,
     profile,
+    products,
     orders,
     updateOrderStatus,
     confirmReportedPayments,
   } = useConfeitaStore();
 
+  const prefersReducedMotion = useReducedMotion();
   const [filter, setFilter] = useState<AgendaFilter>('todos');
+  const [viewMode, setViewMode] = useState<AgendaViewMode>('list');
+  const [mobileStage, setMobileStage] = useState<KanbanStageStatus>('Solicitado');
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [productionMode, setProductionMode] = useState(false);
+
+  const effectiveViewMode: AgendaViewMode =
+    !productionMode && viewMode === 'kanban' ? 'kanban' : 'list';
+
+  useEffect(() => {
+    onViewModeChange?.(effectiveViewMode);
+  }, [effectiveViewMode, onViewModeChange]);
+
+  useEffect(() => {
+    return () => {
+      onViewModeChange?.('list');
+    };
+  }, [onViewModeChange]);
+
+  function selectViewMode(mode: AgendaViewMode) {
+    setProductionMode(false);
+    setViewMode(mode);
+  }
 
   const tomorrowIso = useMemo(() => addDaysIso(todayIso, 1), [todayIso]);
 
@@ -83,6 +124,9 @@ export function AgendaView({ onSelectOrder, onNewOrder }: AgendaViewProps) {
         if (filter === 'pendentes') {
           return o.status === 'Solicitado' || getReportedPaidCents(o) > 0;
         }
+        if (filter === 'saldo') {
+          return hasOpenBalance(o);
+        }
         return true;
       })
       .filter((o) => {
@@ -114,6 +158,18 @@ export function AgendaView({ onSelectOrder, onNewOrder }: AgendaViewProps) {
       orders: dayOrders,
     }));
   }, [filteredOrders, todayIso]);
+
+  const kanbanColumns = useMemo(() => {
+    return KANBAN_COLUMNS.map((col) => ({
+      ...col,
+      orders: filteredOrders.filter((o) => o.status === col.status),
+    }));
+  }, [filteredOrders]);
+
+  const deliveredInFilterCount = useMemo(
+    () => filteredOrders.filter((o) => o.status === 'Entregue').length,
+    [filteredOrders]
+  );
 
   const productionGroups = useMemo(
     () => buildProductionList(orders, todayIso),
@@ -187,7 +243,7 @@ export function AgendaView({ onSelectOrder, onNewOrder }: AgendaViewProps) {
                       <span className="font-bold text-[#92400E]">{formatBRL(reported)}</span>
                     </p>
                     <p className="text-sm font-semibold text-[#1F1714] truncate">
-                      {order.customerName} · {order.code}
+                      {order.customerName} · {order.productName}
                     </p>
                   </button>
                   <button
@@ -300,8 +356,74 @@ export function AgendaView({ onSelectOrder, onNewOrder }: AgendaViewProps) {
         </div>
       </section>
 
-      {/* Filter Bar + Search + Production Checklist */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      {/* Controls Bar: View Switcher (Lista | Por etapa), Production, Search & Quick Filters */}
+      <div className="space-y-2.5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <div
+              role="tablist"
+              aria-label="Modo de visualização da agenda"
+              className="inline-flex items-center p-1 rounded-[11px] bg-[#F5F0E8] border border-[#1F1714]/[0.08]"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={!productionMode && viewMode === 'list'}
+                onClick={() => selectViewMode('list')}
+                className={`min-h-[32px] px-3 rounded-[8px] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                  !productionMode && viewMode === 'list'
+                    ? 'bg-[#FFFFFF] text-[#1F1714] shadow-[0_1px_2px_rgba(31,23,20,0.08)]'
+                    : 'text-[#5C504A] hover:text-[#1F1714]'
+                }`}
+              >
+                <Rows className="w-3.5 h-3.5" weight="bold" aria-hidden="true" />
+                <span>Lista</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={!productionMode && viewMode === 'kanban'}
+                onClick={() => selectViewMode('kanban')}
+                className={`min-h-[32px] px-3 rounded-[8px] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                  !productionMode && viewMode === 'kanban'
+                    ? 'bg-[#FFFFFF] text-[#1F1714] shadow-[0_1px_2px_rgba(31,23,20,0.08)]'
+                    : 'text-[#5C504A] hover:text-[#1F1714]'
+                }`}
+              >
+                <Kanban className="w-3.5 h-3.5" weight="bold" aria-hidden="true" />
+                <span>Por etapa</span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setProductionMode((v) => !v)}
+              className={`min-h-[40px] px-3.5 rounded-[10px] text-xs font-semibold border inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                productionMode
+                  ? 'bg-[#C92A4F] text-[#FEFCF9] border-[#C92A4F]'
+                  : 'bg-[#FFFFFF] text-[#1F1714] border-[#1F1714]/[0.12] hover:border-[#1F1714]/35'
+              }`}
+            >
+              <ListChecks className="w-4 h-4" aria-hidden="true" />
+              <span>Produção</span>
+            </button>
+          </div>
+
+          <div className="relative w-full sm:w-64">
+            <MagnifyingGlass
+              className="w-4 h-4 text-[#887B73] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Buscar cliente ou bolo"
+              className="w-full min-h-[40px] pl-9 pr-3.5 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.1] text-xs text-[#1F1714] placeholder:text-[#887B73] focus:outline-none focus:border-[#1F1714]"
+            />
+          </div>
+        </div>
+
         <div className="flex flex-wrap items-center gap-1.5">
           {(
             [
@@ -309,6 +431,7 @@ export function AgendaView({ onSelectOrder, onNewOrder }: AgendaViewProps) {
               { id: 'hoje', label: 'Hoje' },
               { id: 'amanha', label: 'Amanhã' },
               { id: 'pendentes', label: 'Pendentes' },
+              { id: 'saldo', label: 'Saldo em aberto' },
             ] as const
           ).map((tab) => {
             const active = !productionMode && !selectedDay && filter === tab.id;
@@ -321,7 +444,7 @@ export function AgendaView({ onSelectOrder, onNewOrder }: AgendaViewProps) {
                   setSelectedDay(null);
                   setFilter(tab.id);
                 }}
-                className={`min-h-[38px] px-3.5 rounded-[10px] text-xs font-semibold border transition-colors cursor-pointer ${
+                className={`min-h-[34px] px-3 rounded-[9px] text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
                   active
                     ? 'bg-[#1F1714] text-[#FEFCF9] border-[#1F1714]'
                     : 'bg-[#FFFFFF] text-[#5C504A] border-[#1F1714]/[0.09] hover:border-[#1F1714]/30 hover:text-[#1F1714]'
@@ -331,33 +454,6 @@ export function AgendaView({ onSelectOrder, onNewOrder }: AgendaViewProps) {
               </button>
             );
           })}
-
-          <button
-            type="button"
-            onClick={() => setProductionMode((v) => !v)}
-            className={`min-h-[38px] px-3.5 rounded-[10px] text-xs font-semibold border inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
-              productionMode
-                ? 'bg-[#C92A4F] text-[#FEFCF9] border-[#C92A4F]'
-                : 'bg-[#FFFFFF] text-[#1F1714] border-[#1F1714]/[0.12] hover:border-[#1F1714]/35'
-            }`}
-          >
-            <ListChecks className="w-4 h-4" />
-            <span>Produção</span>
-          </button>
-        </div>
-
-        <div className="relative w-full sm:w-64">
-          <MagnifyingGlass
-            className="w-4 h-4 text-[#887B73] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar cliente ou bolo"
-            className="w-full min-h-[38px] pl-9 pr-3.5 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.1] text-xs text-[#1F1714] placeholder:text-[#887B73] focus:outline-none focus:border-[#1F1714]"
-          />
         </div>
       </div>
 
@@ -462,6 +558,158 @@ export function AgendaView({ onSelectOrder, onNewOrder }: AgendaViewProps) {
             ))
           )}
         </section>
+      ) : viewMode === 'kanban' ? (
+        <section aria-label="Quadro de encomendas por etapa" className="space-y-4 pb-32">
+          {/* Mobile Stage Selector Tabs (1 column at a time, zero horizontal page overflow) */}
+          <div
+            role="tablist"
+            aria-label="Etapas de produção"
+            className="md:hidden grid grid-cols-2 gap-1.5"
+          >
+            {kanbanColumns.map((col) => {
+              const active = mobileStage === col.status;
+              return (
+                <button
+                  key={col.status}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setMobileStage(col.status)}
+                  className={`min-h-[40px] px-3 rounded-[10px] border text-xs font-semibold flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#1F1714] text-[#FEFCF9] border-[#1F1714]'
+                      : 'bg-[#FFFFFF] text-[#5C504A] border-[#1F1714]/[0.09]'
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-1.5 min-w-0">
+                    <span
+                      className="w-2 h-2 rounded-full shrink-0"
+                      style={{ backgroundColor: col.dotColor }}
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">{col.label}</span>
+                  </span>
+                  <span
+                    className={`text-[11px] font-bold tabular-nums shrink-0 ${
+                      active ? 'text-[#FEFCF9]/80' : 'text-[#887B73]'
+                    }`}
+                  >
+                    {col.orders.length}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Mobile Single Active Column */}
+          <div className="md:hidden">
+            {kanbanColumns
+              .filter((col) => col.status === mobileStage)
+              .map((col) => (
+                <div
+                  key={col.status}
+                  data-testid={`kanban-col-mobile-${col.status}`}
+                  className="rounded-2xl bg-[#F5F0E8]/60 border border-[#1F1714]/[0.08] p-3 space-y-2.5"
+                >
+                  <div className="flex items-center justify-between gap-2 px-0.5">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span
+                        className="w-2 h-2 rounded-full shrink-0"
+                        style={{ backgroundColor: col.dotColor }}
+                        aria-hidden="true"
+                      />
+                      <h2 className="text-xs font-semibold text-[#1F1714] truncate">
+                        {col.label}
+                      </h2>
+                    </div>
+                    <span className="text-[11px] font-bold text-[#5C504A] bg-[#FFFFFF] border border-[#1F1714]/[0.08] px-2 py-0.5 rounded-full tabular-nums">
+                      {col.orders.length}
+                    </span>
+                  </div>
+
+                  {col.orders.length === 0 ? (
+                    <div className="rounded-xl border border-dashed border-[#1F1714]/[0.12] bg-[#FEFCF9]/75 px-3 py-6 text-center text-xs text-[#887B73]">
+                      {col.emptyHint}
+                    </div>
+                  ) : (
+                    <div className="space-y-2.5">
+                      <AnimatePresence initial={false} mode="popLayout">
+                        {col.orders.map((order) => (
+                          <KanbanOrderCard
+                            key={order.id}
+                            order={order}
+                            todayIso={todayIso}
+                            imageUrl={findOrderProductImage(order, products)}
+                            prefersReducedMotion={Boolean(prefersReducedMotion)}
+                            onOpen={() => onSelectOrder(order)}
+                            onAdvance={(next) => updateOrderStatus(order.id, next)}
+                          />
+                        ))}
+                      </AnimatePresence>
+                    </div>
+                  )}
+                </div>
+              ))}
+          </div>
+
+          {/* Desktop 4-Column Board */}
+          <div className="hidden md:grid md:grid-cols-2 xl:grid-cols-4 gap-3.5 items-start">
+            {kanbanColumns.map((col) => (
+              <div
+                key={col.status}
+                data-testid={`kanban-col-${col.status}`}
+                className="rounded-2xl bg-[#F5F0E8]/60 border border-[#1F1714]/[0.08] p-3 space-y-2.5 min-w-0"
+              >
+                <div className="flex items-center justify-between gap-2 px-0.5">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span
+                      className="w-2 h-2 rounded-full shrink-0"
+                      style={{ backgroundColor: col.dotColor }}
+                      aria-hidden="true"
+                    />
+                    <h2 className="text-xs font-semibold text-[#1F1714] truncate">
+                      {col.label}
+                    </h2>
+                  </div>
+                  <span className="text-[11px] font-bold text-[#5C504A] bg-[#FFFFFF] border border-[#1F1714]/[0.08] px-2 py-0.5 rounded-full tabular-nums shrink-0">
+                    {col.orders.length}
+                  </span>
+                </div>
+
+                {col.orders.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-[#1F1714]/[0.12] bg-[#FEFCF9]/75 px-3 py-7 text-center text-xs text-[#887B73] leading-relaxed">
+                    {col.emptyHint}
+                  </div>
+                ) : (
+                  <div className="space-y-2.5">
+                    <AnimatePresence initial={false} mode="popLayout">
+                      {col.orders.map((order) => (
+                        <KanbanOrderCard
+                          key={order.id}
+                          order={order}
+                          todayIso={todayIso}
+                          imageUrl={findOrderProductImage(order, products)}
+                          prefersReducedMotion={Boolean(prefersReducedMotion)}
+                          onOpen={() => onSelectOrder(order)}
+                          onAdvance={(next) => updateOrderStatus(order.id, next)}
+                        />
+                      ))}
+                    </AnimatePresence>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+
+          {deliveredInFilterCount > 0 && (
+            <p className="text-xs text-[#887B73] text-center tabular-nums">
+              {deliveredInFilterCount}{' '}
+              {deliveredInFilterCount === 1
+                ? 'encomenda já entregue neste filtro — consulte na aba Lista.'
+                : 'encomendas já entregues neste filtro — consulte na aba Lista.'}
+            </p>
+          )}
+        </section>
       ) : (
         <section aria-label="Lista de encomendas por dia" className="space-y-6 pb-32">
           {timelineGroups.length === 0 ? (
@@ -547,7 +795,7 @@ export function AgendaView({ onSelectOrder, onNewOrder }: AgendaViewProps) {
                             <button
                               type="button"
                               onClick={() => onSelectOrder(order)}
-                              aria-label={`Abrir pedido ${order.code} de ${order.customerName}`}
+                              aria-label={`Abrir encomenda de ${order.customerName} — ${order.productName}`}
                               className="flex-1 min-w-0 text-left flex flex-col sm:flex-row sm:items-center justify-between gap-2 cursor-pointer group"
                             >
                               <div className="min-w-0 space-y-0.5">
@@ -564,10 +812,6 @@ export function AgendaView({ onSelectOrder, onNewOrder }: AgendaViewProps) {
                                   </span>
                                 </h3>
                                 <p className="text-xs text-[#887B73] tabular-nums flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                                  <span className="font-semibold text-[#5C504A]">
-                                    {order.code}
-                                  </span>
-                                  <span aria-hidden="true">·</span>
                                   <span>{order.fulfillment}</span>
                                   <span aria-hidden="true">·</span>
                                   <span
@@ -631,3 +875,148 @@ export function AgendaView({ onSelectOrder, onNewOrder }: AgendaViewProps) {
     </div>
   );
 }
+
+interface KanbanOrderCardProps {
+  order: AppOrder;
+  todayIso: string;
+  imageUrl: string | null;
+  prefersReducedMotion: boolean;
+  onOpen: () => void;
+  onAdvance: (nextStatus: AppOrder['status']) => void;
+}
+
+function KanbanOrderCard({
+  order,
+  todayIso,
+  imageUrl,
+  prefersReducedMotion,
+  onOpen,
+  onAdvance,
+}: KanbanOrderCardProps) {
+  const moneyTag = computeMoneyTag(order);
+  const balance = getOrderBalance(order);
+  const allergies = detectAllergyAlerts(order.notes);
+  const nextStatus = getNextKanbanStatus(order.status);
+  const advanceLabel = getKanbanAdvanceLabel(order.status);
+  const isReadyStage = order.status === 'Pronto';
+
+  const financeStatusText =
+    moneyTag.kind === 'paid'
+      ? 'Pago'
+      : moneyTag.kind === 'check'
+        ? 'Pix a conferir'
+        : balance.dueCents > 0
+          ? `Falta ${formatBRL(balance.dueCents)}`
+          : moneyTag.label;
+
+  return (
+    <motion.article
+      layout={!prefersReducedMotion}
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={
+        prefersReducedMotion
+          ? { opacity: 0 }
+          : { opacity: 0, y: -4, transition: { type: 'tween', duration: 0.16 } }
+      }
+      transition={
+        prefersReducedMotion
+          ? { duration: 0 }
+          : { type: 'tween', duration: 0.2, ease: [0.16, 1, 0.3, 1] }
+      }
+      className="rounded-xl bg-[#FFFFFF] border border-[#1F1714]/[0.09] hover:border-[#1F1714]/25 transition-colors p-3 space-y-2.5 shadow-[0_1px_2px_rgba(31,23,20,0.03)]"
+    >
+      {/* Top Row: Friendly Date & Time + Fulfillment */}
+      <div className="flex items-center justify-between gap-2 text-[11px] tabular-nums">
+        <span className="font-semibold text-[#5C504A] truncate">
+          {formatFriendlyDate(order.deliveryDate, todayIso)} · {order.time}
+        </span>
+        <span className="text-[#887B73] shrink-0">{order.fulfillment}</span>
+      </div>
+
+      {/* Body: 44x44 Product Thumbnail + Customer Name + Product/Size */}
+      <div className="flex items-start gap-2.5 min-w-0">
+        {imageUrl ? (
+          <img
+            src={imageUrl}
+            alt={order.productName}
+            loading="lazy"
+            className="w-11 h-11 rounded-[10px] object-cover shrink-0 bg-[#F5F0E8] border border-[#1F1714]/[0.06]"
+          />
+        ) : (
+          <div
+            aria-hidden="true"
+            className="w-11 h-11 rounded-[10px] shrink-0 bg-[#F5F0E8] border border-[#1F1714]/[0.06] flex items-center justify-center text-[#887B73]"
+          >
+            <Cake className="w-5 h-5" weight="duotone" />
+          </div>
+        )}
+
+        <div className="min-w-0 flex-1 space-y-0.5">
+          <h3 className="font-display text-[15px] font-medium text-[#1F1714] leading-snug truncate">
+            {order.customerName}
+          </h3>
+          <p className="text-xs text-[#5C504A] leading-snug line-clamp-2">
+            {order.productName} · {order.sizeLabel}
+          </p>
+        </div>
+      </div>
+
+      {/* Allergy Pill */}
+      {allergies.length > 0 && (
+        <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-[8px] bg-[#FEE2E2] text-[#B91C1C] text-[11px] font-semibold max-w-full">
+          <Warning className="w-3.5 h-3.5 shrink-0" weight="fill" aria-hidden="true" />
+          <span className="truncate">Restrição: {allergies.join(', ')}</span>
+        </div>
+      )}
+
+      {/* Footer: 2 Collision-Free Lines */}
+      <div className="pt-2 border-t border-[#1F1714]/[0.07] space-y-2">
+        <div className="flex items-center justify-between gap-2 text-xs tabular-nums">
+          <span className="font-bold text-[#1F1714] shrink-0">
+            {formatBRL(order.totalCents)}
+          </span>
+          <span
+            className={`font-semibold truncate ${
+              moneyTag.kind === 'paid'
+                ? 'text-[#1E6B52]'
+                : moneyTag.kind === 'check'
+                  ? 'text-[#B45309]'
+                  : moneyTag.kind === 'late'
+                    ? 'text-[#B91C1C]'
+                    : 'text-[#5C504A]'
+            }`}
+          >
+            {financeStatusText}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-[auto_1fr] gap-1.5">
+          <button
+            type="button"
+            onClick={onOpen}
+            aria-label={`Abrir encomenda de ${order.customerName} — ${order.productName}`}
+            className="min-h-[34px] px-2.5 rounded-[9px] bg-[#F5F0E8] hover:bg-[#EAE1D4] text-[#1F1714] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+          >
+            Abrir
+          </button>
+          {nextStatus && (
+            <button
+              type="button"
+              onClick={() => onAdvance(nextStatus)}
+              aria-label={`${advanceLabel} encomenda de ${order.customerName}`}
+              className={`min-h-[34px] px-2.5 rounded-[9px] text-xs font-semibold inline-flex items-center justify-center transition-colors cursor-pointer whitespace-nowrap ${
+                isReadyStage
+                  ? 'bg-[#E7F3EE] hover:bg-[#1E6B52] text-[#1E6B52] hover:text-[#FEFCF9]'
+                  : 'bg-[#1F1714] hover:bg-[#332722] text-[#FEFCF9]'
+              }`}
+            >
+              {advanceLabel}
+            </button>
+          )}
+        </div>
+      </div>
+    </motion.article>
+  );
+}
+

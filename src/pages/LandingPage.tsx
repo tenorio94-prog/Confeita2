@@ -401,7 +401,7 @@ export function LandingPage() {
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="text-xs text-[#61554E] tabular-nums">
-                        <span className="font-bold text-[#1F1714]">#CF-1042</span> · Sáb
+                        <span className="font-bold text-[#1F1714]">Camila Ferreira</span> · Sáb
                         às 15:00 · Retirada
                       </div>
                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#E7F3EE] text-[#1E6B52] text-[11px] font-semibold tabular-nums">

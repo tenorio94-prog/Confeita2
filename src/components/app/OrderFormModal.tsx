@@ -191,7 +191,7 @@ export function OrderFormModal({
         depositPercent,
         notes: notes.trim(),
       });
-      showToast(`Encomenda ${editingOrder.code} atualizada.`);
+      showToast(`Encomenda de ${editingOrder.customerName} atualizada.`);
       onClose();
       return;
     }
@@ -215,7 +215,7 @@ export function OrderFormModal({
       notes: notes.trim(),
       initialPaidCents: alreadyPaidDeposit ? split.depositCents : 0,
     });
-    showToast(`Comanda ${created.code} criada na agenda.`);
+    showToast(`Encomenda de ${created.customerName} salva na agenda.`);
     onSaved?.(created);
     onClose();
   }
@@ -247,7 +247,7 @@ export function OrderFormModal({
             <div className="px-5 sm:px-6 py-4 border-b border-[#1F1714]/[0.09] flex items-center justify-between gap-4 shrink-0 bg-[#FEFCF9]">
               <div>
                 <p className="text-xs font-semibold text-[#8C7E75]">
-                  {editingOrder ? `Editando ${editingOrder.code}` : 'Lançamento manual'}
+                  {editingOrder ? `Editando · ${editingOrder.customerName}` : 'Lançamento manual'}
                 </p>
                 <h2
                   id="order-form-title"

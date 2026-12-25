@@ -151,9 +151,9 @@ export function MoneyView({ onSelectOrder }: MoneyViewProps) {
                 className="text-left min-w-0 space-y-0.5 cursor-pointer group"
               >
                 <p className="text-xs text-[#887B73] tabular-nums flex flex-wrap items-center gap-x-1.5">
-                  <span className="font-bold text-[#1F1714]">{order.code}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{formatFriendlyDate(order.deliveryDate, todayIso)}</span>
+                  <span className="font-semibold text-[#1F1714]">
+                    {formatFriendlyDate(order.deliveryDate, todayIso)}
+                  </span>
                   <span aria-hidden="true">·</span>
                   <span
                     className={`font-semibold ${

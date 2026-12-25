@@ -2,11 +2,14 @@ import { useMemo, useState } from 'react';
 import {
   ArrowUpRight,
   CalendarBlank,
+  Check,
+  Copy,
   GearSix,
   LinkSimple,
   Plus,
   Users,
   Wallet,
+  WarningCircle,
 } from '@phosphor-icons/react';
 import { AgendaView } from '../components/app/AgendaView';
 import { ClientsView } from '../components/app/ClientsView';
@@ -17,7 +20,12 @@ import { OrderFormModal } from '../components/app/OrderFormModal';
 import { SettingsView } from '../components/app/SettingsView';
 import { usePitanga } from '../components/pitanga/PitangaProvider';
 import { useConfeitaStore } from '../store/confeitaStore';
-import { getReportedPaidCents, type AppOrder } from '../utils/appEngine';
+import {
+  computeMoneyTag,
+  getReportedPaidCents,
+  type AppOrder,
+} from '../utils/appEngine';
+import { getStorefrontDisplayUrl } from '../utils/brand';
 import { AppLink, useRouter } from '../utils/router';
 
 type BakerTab = 'agenda' | 'link' | 'clientes' | 'dinheiro' | 'ajustes';
@@ -44,11 +52,14 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
     cloudSeeded,
     seedExampleDataToCloud,
     signInWithGoogle,
+    showToast,
   } = useConfeitaStore();
   const { navigate } = useRouter();
   const { startOnboarding } = usePitanga();
 
   const [activeTab, setActiveTab] = useState<BakerTab>('agenda');
+  const [agendaViewMode, setAgendaViewMode] = useState<'list' | 'kanban'>('list');
+  const [copiedStorefrontLink, setCopiedStorefrontLink] = useState(false);
   const [seedingCloud, setSeedingCloud] = useState(false);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [orderModalOpen, setOrderModalOpen] = useState(false);
@@ -70,6 +81,35 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
     ).length;
     return linkRequests + pixChecks;
   }, [orders]);
+
+  const proactivePendingCount = useMemo(
+    () =>
+      orders.filter(
+        (o) =>
+          o.status !== 'Cancelado' &&
+          (o.status === 'Solicitado' || computeMoneyTag(o).kind === 'check')
+      ).length,
+    [orders]
+  );
+
+  const storefrontDisplayUrl = useMemo(
+    () => getStorefrontDisplayUrl(profile.slug),
+    [profile.slug]
+  );
+
+  const isWideKanban = activeTab === 'agenda' && agendaViewMode === 'kanban';
+
+  function handleCopyStorefrontLink() {
+    const fullUrl = `https://${storefrontDisplayUrl}`;
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(fullUrl).catch(() => {});
+    }
+    setCopiedStorefrontLink(true);
+    showToast('Link copiado. Agora é só colar na bio do Instagram.');
+    window.setTimeout(() => {
+      setCopiedStorefrontLink(false);
+    }, 2000);
+  }
 
   const tabMeta: Record<BakerTab, { title: string; subtitle: string }> = {
     agenda: {
@@ -167,17 +207,76 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
               );
             })}
           </nav>
+
+          {proactivePendingCount > 0 && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('agenda')}
+              data-testid="sidebar-pending-alert"
+              className="w-full text-left rounded-[12px] bg-[#FEF3C7]/65 hover:bg-[#FEF3C7]/90 border border-[#B45309]/20 p-3 transition-colors cursor-pointer space-y-0.5"
+            >
+              <p className="text-xs font-bold text-[#92400E] flex items-center gap-1.5 tabular-nums">
+                <WarningCircle
+                  className="w-4 h-4 text-[#B45309] shrink-0"
+                  weight="fill"
+                  aria-hidden="true"
+                />
+                <span>
+                  {proactivePendingCount}{' '}
+                  {proactivePendingCount === 1
+                    ? 'pendência na agenda'
+                    : 'pendências na agenda'}
+                </span>
+              </p>
+              <p className="text-[11px] text-[#92400E]/85 pl-[22px] leading-snug">
+                Revisar encomendas e conferir Pix
+              </p>
+            </button>
+          )}
         </div>
 
         <div className="space-y-2.5 pt-4 border-t border-[#1F1714]/[0.08]">
-          <button
-            type="button"
-            onClick={() => navigate(`/p/${profile.slug}`)}
-            className="w-full min-h-[40px] px-3 rounded-[10px] bg-[#F5F0E8] hover:bg-[#1F1714] text-[#1F1714] hover:text-[#FEFCF9] text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer"
-          >
-            <span className="truncate">Ver minha vitrine</span>
-            <ArrowUpRight className="w-3.5 h-3.5 shrink-0" weight="bold" />
-          </button>
+          <div className="rounded-[12px] bg-[#F5F0E8]/75 border border-[#1F1714]/[0.08] p-2.5 space-y-2">
+            <div className="min-w-0 px-0.5">
+              <p className="text-xs font-semibold text-[#1F1714] truncate">
+                {profile.atelierName}
+              </p>
+              <p className="text-[11px] text-[#887B73] truncate">
+                {storefrontDisplayUrl}
+              </p>
+            </div>
+            <div className="grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                onClick={handleCopyStorefrontLink}
+                className="min-h-[34px] px-2 rounded-[9px] bg-[#FFFFFF] border border-[#1F1714]/[0.1] hover:border-[#1F1714]/30 text-[11px] font-semibold text-[#1F1714] inline-flex items-center justify-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                {copiedStorefrontLink ? (
+                  <>
+                    <Check
+                      className="w-3.5 h-3.5 text-[#1E6B52] shrink-0"
+                      weight="bold"
+                      aria-hidden="true"
+                    />
+                    <span className="text-[#1E6B52]">Copiado</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5 text-[#5C504A] shrink-0" aria-hidden="true" />
+                    <span>Copiar link</span>
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate(`/p/${profile.slug}`)}
+                className="min-h-[34px] px-2 rounded-[9px] bg-[#1F1714] hover:bg-[#332722] text-[#FEFCF9] text-[11px] font-semibold inline-flex items-center justify-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <span>Vitrine</span>
+                <ArrowUpRight className="w-3 h-3 shrink-0" weight="bold" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
           {!cloudSynced && (
             <button
               type="button"
@@ -194,7 +293,11 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
       <div className="flex-1 min-w-0 flex flex-col pb-32 lg:pb-28">
         {/* Clean Single-Row Top Bar */}
         <header className="sticky top-0 z-30 bg-[#FEFCF9]/92 backdrop-blur-md border-b border-[#1F1714]/[0.08]">
-          <div className="max-w-4xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+          <div
+            className={`${
+              isWideKanban ? 'max-w-[1160px]' : 'max-w-4xl'
+            } mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4 transition-[max-width] duration-200`}
+          >
             <div className="min-w-0 flex items-center gap-3">
               <AppLink
                 to="/"
@@ -237,7 +340,11 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
         </header>
 
         {/* Active Workspace */}
-        <main className="max-w-4xl w-full mx-auto px-4 sm:px-8 lg:pr-28 xl:pr-24 py-6 space-y-6">
+        <main
+          className={`${
+            isWideKanban ? 'max-w-[1160px] lg:pr-12 xl:pr-10' : 'max-w-4xl lg:pr-28 xl:pr-24'
+          } w-full mx-auto px-4 sm:px-8 py-6 space-y-6 transition-[max-width] duration-200`}
+        >
           {cloudSynced && !cloudSeeded && products.length === 0 && orders.length === 0 && (
             <div className="rounded-2xl bg-[#FFFFFF] border border-[#1F1714]/[0.1] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1">
@@ -286,6 +393,7 @@ export function BakerAppPage({ isDemo = false }: { isDemo?: boolean }) {
             <AgendaView
               onSelectOrder={(o) => setSelectedOrderId(o.id)}
               onNewOrder={() => openNewOrder()}
+              onViewModeChange={setAgendaViewMode}
             />
           )}
           {activeTab === 'link' && <LinkCatalogView />}

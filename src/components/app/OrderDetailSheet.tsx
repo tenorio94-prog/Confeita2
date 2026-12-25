@@ -8,6 +8,7 @@ import {
   PencilSimple,
   Phone,
   Plus,
+  Printer,
   Storefront,
   Trash,
   Warning,
@@ -27,6 +28,7 @@ import {
   type OrderStatus,
 } from '../../utils/appEngine';
 import { detectAllergyAlerts, formatBRL } from '../../utils/confeita';
+import { printKitchenTicket } from '../../utils/kitchenPrint';
 import { useRouter } from '../../utils/router';
 
 interface OrderDetailSheetProps {
@@ -146,8 +148,6 @@ export function OrderDetailSheet({ order, onClose, onEdit }: OrderDetailSheetPro
               <div className="px-5 sm:px-6 pb-3 pt-1 border-b border-[#1F1714]/[0.08] flex items-start justify-between gap-4 shrink-0">
                 <div className="min-w-0 space-y-0.5">
                   <p className="text-xs tabular-nums flex flex-wrap items-center gap-1.5 text-[#887B73]">
-                    <span className="font-bold text-[#1F1714]">{order.code}</span>
-                    <span aria-hidden="true">·</span>
                     <span>{order.source === 'link' ? 'Pelo link' : 'Manual'}</span>
                     <span aria-hidden="true">·</span>
                     <span
@@ -163,6 +163,20 @@ export function OrderDetailSheet({ order, onClose, onEdit }: OrderDetailSheetPro
                     >
                       {moneyTag.label}
                     </span>
+                    <span aria-hidden="true">·</span>
+                    <button
+                      type="button"
+                      onClick={() => copyText(order.code, 'order-code', 'Código copiado.')}
+                      aria-label={`Copiar código ${order.code}`}
+                      className="text-[#887B73] hover:text-[#1F1714] font-medium inline-flex items-center gap-1 transition-colors cursor-pointer"
+                    >
+                      <span>{order.code}</span>
+                      {copiedId === 'order-code' ? (
+                        <Check className="w-3 h-3 text-[#1E6B52]" weight="bold" aria-hidden="true" />
+                      ) : (
+                        <Copy className="w-3 h-3" aria-hidden="true" />
+                      )}
+                    </button>
                   </p>
                   <Drawer.Title className="font-display text-2xl font-medium tracking-[-0.02em] text-[#1F1714] truncate leading-tight">
                     {order.customerName}
@@ -508,15 +522,35 @@ export function OrderDetailSheet({ order, onClose, onEdit }: OrderDetailSheetPro
               </div>
 
               {/* Footer Actions */}
-              <div className="px-5 sm:px-6 py-3.5 bg-[#FEFCF9] border-t border-[#1F1714]/[0.08] flex items-center justify-between gap-3 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => onEdit(order)}
-                  className="min-h-[40px] px-4 rounded-[10px] bg-[#F5F0E8] hover:bg-[#1F1714] text-[#1F1714] hover:text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  <PencilSimple className="w-3.5 h-3.5" weight="bold" />
-                  <span>Editar encomenda</span>
-                </button>
+              <div className="px-5 sm:px-6 py-3.5 bg-[#FEFCF9] border-t border-[#1F1714]/[0.08] flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onEdit(order)}
+                    className="min-h-[40px] px-3.5 rounded-[10px] bg-[#F5F0E8] hover:bg-[#1F1714] text-[#1F1714] hover:text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <PencilSimple className="w-3.5 h-3.5" weight="bold" aria-hidden="true" />
+                    <span>Editar</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const ok = printKitchenTicket({
+                        order,
+                        profile,
+                        todayIso,
+                      });
+                      if (!ok) {
+                        showToast('Não foi possível abrir a impressão agora.');
+                      }
+                    }}
+                    className="min-h-[40px] px-3.5 rounded-[10px] bg-[#FFFFFF] border border-[#1F1714]/[0.12] hover:border-[#1F1714]/35 text-[#1F1714] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <Printer className="w-3.5 h-3.5 text-[#5C504A]" weight="bold" aria-hidden="true" />
+                    <span>Imprimir comanda</span>
+                  </button>
+                </div>
 
                 {order.status !== 'Cancelado' && (
                   <button
@@ -525,9 +559,9 @@ export function OrderDetailSheet({ order, onClose, onEdit }: OrderDetailSheetPro
                       cancelOrderWithUndo(order.id);
                       onClose();
                     }}
-                    className="min-h-[40px] px-4 rounded-[10px] bg-[#FEE2E2]/70 hover:bg-[#FEE2E2] text-[#B91C1C] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                    className="min-h-[40px] px-3.5 rounded-[10px] bg-[#FEE2E2]/70 hover:bg-[#FEE2E2] text-[#B91C1C] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
                   >
-                    <Trash className="w-3.5 h-3.5" weight="bold" />
+                    <Trash className="w-3.5 h-3.5" weight="bold" aria-hidden="true" />
                     <span>Cancelar</span>
                   </button>
                 )}
