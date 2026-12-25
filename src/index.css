@@ -103,11 +103,41 @@
   animation: popConfirm 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+@keyframes pitangaSheen {
+  0% {
+    background-position: 120% 50%;
+  }
+  100% {
+    background-position: -120% 50%;
+  }
+}
+
+.pitanga-thinking-sheen {
+  background-image: linear-gradient(
+    90deg,
+    #887B73 0%,
+    #887B73 35%,
+    #1F1714 50%,
+    #887B73 65%,
+    #887B73 100%
+  );
+  background-size: 220% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: pitangaSheen 2.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   .animate-confirm {
     animation: none;
+  }
+  .pitanga-thinking-sheen {
+    animation: none;
+    background-image: none;
+    color: #5C504A;
   }
 }

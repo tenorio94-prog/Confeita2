@@ -11,6 +11,7 @@ import {
 import { toast as sonnerToast } from 'sonner';
 import { useConfeitaStore } from '../../store/confeitaStore';
 import { computeDayCapacity, computeMoneyTag, formatIsoDateLocal } from '../../utils/appEngine';
+import { getStorefrontDisplayUrl } from '../../utils/brand';
 import {
   buildOvenStatusSnapshot,
   parsePitangaPanelIntent,
@@ -20,9 +21,14 @@ import {
   PITANGA_DEFAULT_COLLAR,
   resolvePitangaRouteConfig,
   type PitangaLiveContext,
+  type PitangaMicroCard,
   type PitangaQuickChip,
   type PitangaRouteRole,
 } from '../../utils/pitangaContext';
+import {
+  resolvePresencePhase,
+  type PitangaPresencePhase,
+} from '../../utils/pitangaUi';
 import { useRouter } from '../../utils/router';
 import type { PitangaState } from './Pitanga3D';
 import type { PitangaToolKind } from './PitangaPanelTools';
@@ -35,6 +41,8 @@ export interface PitangaMessage {
   sender: 'pitanga' | 'user';
   text: string;
   tool?: PitangaToolKind;
+  cards?: PitangaMicroCard[];
+  stream?: boolean;
   createdAt: number;
 }
 
@@ -42,6 +50,7 @@ export type PitangaViewMode = 'chat' | 'onboarding';
 
 interface PitangaContextValue {
   state: PitangaState;
+  presencePhase: PitangaPresencePhase;
   collarColor: string;
   isVisible: boolean;
   hasBottomNav: boolean;
@@ -50,6 +59,10 @@ interface PitangaContextValue {
   mode: PitangaViewMode;
   isSleeping: boolean;
   isThinking: boolean;
+  isStreaming: boolean;
+  streamingMessageId: string | null;
+  todayBooked: number;
+  dailyLimit: number;
   pendingCount: number;
   bubbleVisible: boolean;
   bubbleText: string;
@@ -68,6 +81,8 @@ interface PitangaContextValue {
   pulseEmotion: (next?: PitangaState) => void;
   setCollarColor: (hex: string) => void;
   appendPitangaNote: (text: string) => void;
+  finishStreamingMessage: (id: string) => void;
+  executeMicroCard: (card: PitangaMicroCard) => void;
   sendMessage: (text: string, action?: PitangaQuickChip['action']) => void;
   triggerChip: (chip: PitangaQuickChip) => void;
 }
@@ -135,14 +150,16 @@ export function PitangaProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<PitangaViewMode>('chat');
   const [isSleeping, setIsSleeping] = useState(false);
   const [isThinking, setIsThinking] = useState(false);
+  const [streamingMessageId, setStreamingMessageId] = useState<string | null>(null);
   const [bubbleVisible, setBubbleVisible] = useState(false);
   const [customBubbleText, setCustomBubbleText] = useState<string | null>(null);
   const [messagesByRole, setMessagesByRole] = useState<Record<string, PitangaMessage[]>>({});
 
   const bubbleDismissedRef = useRef(false);
-  const bubbleShownScrollYRef = useRef(0);
   const replyTimerRef = useRef<number | null>(null);
   const celebrateTimerRef = useRef<number | null>(null);
+  const pendingNavigateRef = useRef<{ msgId: string; to: string } | null>(null);
+  const navTimerRef = useRef<number | null>(null);
   const autoOnboardingTriggeredRef = useRef(false);
 
   const onboardingKeySuffix = firebaseUser?.uid || profile.slug || 'local';
@@ -171,13 +188,16 @@ export function PitangaProvider({ children }: { children: ReactNode }) {
     [routeConfig.defaultState]
   );
 
-  // Sync default state & bubble behavior when route changes
+  // Sync default state & greeting messages when route changes
   useEffect(() => {
     setIsOpen(false);
     setMode('chat');
+    setIsThinking(false);
+    setStreamingMessageId(null);
     setBubbleVisible(false);
     setCustomBubbleText(null);
     bubbleDismissedRef.current = false;
+    pendingNavigateRef.current = null;
 
     if (!routeConfig.visible) {
       return;
@@ -196,6 +216,8 @@ export function PitangaProvider({ children }: { children: ReactNode }) {
             id: `greet-${routeConfig.role}`,
             sender: 'pitanga',
             text: routeConfig.greeting,
+            cards: routeConfig.greetingCards,
+            stream: false,
             createdAt: Date.now(),
           },
         ],
@@ -207,6 +229,7 @@ export function PitangaProvider({ children }: { children: ReactNode }) {
     routeConfig.visible,
     routeConfig.defaultState,
     routeConfig.greeting,
+    routeConfig.greetingCards,
     isSleeping,
   ]);
 
@@ -231,67 +254,6 @@ export function PitangaProvider({ children }: { children: ReactNode }) {
     }
   }, [routeConfig.role, search, cloudSynced, products.length, onboardingKeySuffix]);
 
-  // Contextual bubble timing: skip when showBubbleDelayMs is null; on landing wait for scroll + 2s
-  useEffect(() => {
-    if (
-      !routeConfig.visible ||
-      routeConfig.showBubbleDelayMs === null ||
-      isSleeping ||
-      isOpen ||
-      bubbleDismissedRef.current
-    ) {
-      return;
-    }
-
-    let delayTimer: number | null = null;
-    let scrollArmed = !routeConfig.requiresScrollForBubble;
-
-    const triggerBubble = () => {
-      if (bubbleDismissedRef.current || isSleeping || isOpen) return;
-      bubbleShownScrollYRef.current = window.scrollY;
-      setBubbleVisible(true);
-    };
-
-    const scheduleReveal = () => {
-      if (delayTimer !== null) return;
-      const wait = routeConfig.showBubbleDelayMs ?? 1500;
-      delayTimer = window.setTimeout(triggerBubble, wait);
-    };
-
-    if (scrollArmed) {
-      scheduleReveal();
-    }
-
-    const onScroll = () => {
-      if (!scrollArmed && window.scrollY > 140) {
-        scrollArmed = true;
-        scheduleReveal();
-        return;
-      }
-      if (
-        bubbleVisible &&
-        Math.abs(window.scrollY - bubbleShownScrollYRef.current) > 150
-      ) {
-        setBubbleVisible(false);
-        bubbleDismissedRef.current = true;
-      }
-    };
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      if (delayTimer !== null) window.clearTimeout(delayTimer);
-      window.removeEventListener('scroll', onScroll);
-    };
-  }, [
-    routeConfig.visible,
-    routeConfig.requiresScrollForBubble,
-    routeConfig.showBubbleDelayMs,
-    pathname,
-    isSleeping,
-    isOpen,
-    bubbleVisible,
-  ]);
-
   // On /cadastro and /entrar: react curiously when the baker focuses inputs
   useEffect(() => {
     if (routeConfig.role !== 'auth' || isSleeping || isOpen) return;
@@ -312,6 +274,7 @@ export function PitangaProvider({ children }: { children: ReactNode }) {
     return () => {
       if (replyTimerRef.current !== null) window.clearTimeout(replyTimerRef.current);
       if (celebrateTimerRef.current !== null) window.clearTimeout(celebrateTimerRef.current);
+      if (navTimerRef.current !== null) window.clearTimeout(navTimerRef.current);
     };
   }, []);
 
@@ -323,7 +286,6 @@ export function PitangaProvider({ children }: { children: ReactNode }) {
   const showBubble = useCallback((text: string) => {
     bubbleDismissedRef.current = false;
     setCustomBubbleText(text);
-    bubbleShownScrollYRef.current = window.scrollY;
     setBubbleVisible(true);
   }, []);
 
@@ -383,20 +345,54 @@ export function PitangaProvider({ children }: { children: ReactNode }) {
   const appendPitangaNote = useCallback(
     (text: string) => {
       const roleKey = routeConfig.role;
+      const msgId = `pit-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
       setMessagesByRole((prev) => ({
         ...prev,
         [roleKey]: [
           ...(prev[roleKey] ?? []),
           {
-            id: `pit-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            id: msgId,
             sender: 'pitanga',
             text,
+            stream: true,
             createdAt: Date.now(),
           },
         ],
       }));
+      setStreamingMessageId(msgId);
     },
     [routeConfig.role]
+  );
+
+  const finishStreamingMessage = useCallback(
+    (id: string) => {
+      setStreamingMessageId((current) => (current === id ? null : current));
+      setMessagesByRole((prev) => {
+        const roleKey = routeConfig.role;
+        const list = prev[roleKey];
+        if (!list) return prev;
+        let changed = false;
+        const updated = list.map((m) => {
+          if (m.id === id && m.stream) {
+            changed = true;
+            return { ...m, stream: false };
+          }
+          return m;
+        });
+        return changed ? { ...prev, [roleKey]: updated } : prev;
+      });
+
+      if (pendingNavigateRef.current?.msgId === id) {
+        const destination = pendingNavigateRef.current.to;
+        pendingNavigateRef.current = null;
+        sonnerToast('Abrindo painel de demonstração...');
+        navTimerRef.current = window.setTimeout(() => {
+          setIsOpen(false);
+          navigate(destination);
+        }, 420);
+      }
+    },
+    [navigate, routeConfig.role]
   );
 
   const sendMessage = useCallback(
@@ -417,6 +413,7 @@ export function PitangaProvider({ children }: { children: ReactNode }) {
         [roleKey]: [...(prev[roleKey] ?? []), userMsg],
       }));
 
+      setStreamingMessageId(null);
       setIsThinking(true);
       setEmotion('thinking');
 
@@ -425,6 +422,36 @@ export function PitangaProvider({ children }: { children: ReactNode }) {
       }
 
       replyTimerRef.current = window.setTimeout(() => {
+        const pushStreamedReply = (
+          payload: Omit<PitangaMessage, 'id' | 'sender' | 'createdAt' | 'stream'>,
+          nextEmotion: PitangaState,
+          navigateTo?: string
+        ) => {
+          const msgId = `pit-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+          setMessagesByRole((prev) => ({
+            ...prev,
+            [roleKey]: [
+              ...(prev[roleKey] ?? []),
+              {
+                id: msgId,
+                sender: 'pitanga',
+                ...payload,
+                stream: true,
+                createdAt: Date.now(),
+              },
+            ],
+          }));
+          setIsThinking(false);
+          setStreamingMessageId(msgId);
+
+          if (navigateTo) {
+            pendingNavigateRef.current = { msgId, to: navigateTo };
+            setEmotion('celebrating');
+          } else {
+            pulseEmotion(nextEmotion);
+          }
+        };
+
         // Real operational tools when inside the baker panel (/painel, /app, /demo)
         if (roleKey === 'panel') {
           const intent =
@@ -443,112 +470,64 @@ export function PitangaProvider({ children }: { children: ReactNode }) {
           }
 
           if (intent === 'pause-flavor') {
-            setMessagesByRole((prev) => ({
-              ...prev,
-              [roleKey]: [
-                ...(prev[roleKey] ?? []),
-                {
-                  id: `pit-${Date.now()}`,
-                  sender: 'pitanga',
-                  text: 'Toque no sabor abaixo para pausar ou reativar na sua vitrine:',
-                  tool: 'pause-flavor',
-                  createdAt: Date.now(),
-                },
-              ],
-            }));
-            setIsThinking(false);
-            setEmotion('curious');
+            pushStreamedReply(
+              {
+                text: 'Toque no sabor abaixo para pausar ou reativar na sua vitrine:',
+                tool: 'pause-flavor',
+              },
+              'curious'
+            );
             return;
           }
 
           if (intent === 'oven-status') {
             const snap = buildOvenStatusSnapshot(orders, profile);
-            setMessagesByRole((prev) => ({
-              ...prev,
-              [roleKey]: [
-                ...(prev[roleKey] ?? []),
-                {
-                  id: `pit-${Date.now()}`,
-                  sender: 'pitanga',
-                  text: snap.summaryText,
-                  tool: 'oven-status',
-                  createdAt: Date.now(),
-                },
-              ],
-            }));
-            setIsThinking(false);
-            setEmotion(snap.isHot ? 'alert' : 'idle');
+            pushStreamedReply(
+              {
+                text: snap.summaryText,
+                tool: 'oven-status',
+              },
+              snap.isHot ? 'alert' : 'idle'
+            );
             return;
           }
 
           if (intent === 'new-product') {
-            setMessagesByRole((prev) => ({
-              ...prev,
-              [roleKey]: [
-                ...(prev[roleKey] ?? []),
-                {
-                  id: `pit-${Date.now()}`,
-                  sender: 'pitanga',
-                  text: 'Preencha o nome e o valor aqui que eu já coloco direto no seu cardápio:',
-                  tool: 'new-product',
-                  createdAt: Date.now(),
-                },
-              ],
-            }));
-            setIsThinking(false);
-            setEmotion('curious');
+            pushStreamedReply(
+              {
+                text: 'Preencha o nome e o valor aqui que eu já coloco direto no seu cardápio:',
+                tool: 'new-product',
+              },
+              'curious'
+            );
             return;
           }
 
           if (intent === 'whatsapp-msg') {
-            setMessagesByRole((prev) => ({
-              ...prev,
-              [roleKey]: [
-                ...(prev[roleKey] ?? []),
-                {
-                  id: `pit-${Date.now()}`,
-                  sender: 'pitanga',
-                  text: `Preparei a mensagem no tom ${profile.whatsappTone === 'carinhoso' ? 'Carinhoso' : 'Direto'} do seu ateliê:`,
-                  tool: 'whatsapp-msg',
-                  createdAt: Date.now(),
-                },
-              ],
-            }));
-            setIsThinking(false);
-            pulseEmotion('celebrating');
+            pushStreamedReply(
+              {
+                text: `Preparei a mensagem no tom ${profile.whatsappTone === 'carinhoso' ? 'Carinhoso' : 'Direto'} do seu ateliê:`,
+                tool: 'whatsapp-msg',
+              },
+              'celebrating'
+            );
             return;
           }
         }
 
         // Standard conversational response (landing, auth, or general panel question)
         const reply = buildPitangaReply(trimmed, roleKey, liveContext, action);
-        setMessagesByRole((prev) => ({
-          ...prev,
-          [roleKey]: [
-            ...(prev[roleKey] ?? []),
-            {
-              id: `pit-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-              sender: 'pitanga',
-              text: reply.text,
-              createdAt: Date.now(),
-            },
-          ],
-        }));
-
-        setIsThinking(false);
-        if (reply.navigateTo) {
-          setEmotion('celebrating');
-          sonnerToast('Abrindo painel de demonstração...');
-          window.setTimeout(() => {
-            setIsOpen(false);
-            navigate(reply.navigateTo!);
-          }, 550);
-        } else {
-          pulseEmotion(reply.nextState);
-        }
-      }, 420);
+        pushStreamedReply(
+          {
+            text: reply.text,
+            cards: reply.cards,
+          },
+          reply.nextState,
+          reply.navigateTo
+        );
+      }, 480);
     },
-    [liveContext, navigate, orders, profile, pulseEmotion, routeConfig.role]
+    [liveContext, orders, profile, pulseEmotion, routeConfig.role]
   );
 
   const triggerChip = useCallback(
@@ -558,15 +537,66 @@ export function PitangaProvider({ children }: { children: ReactNode }) {
     [sendMessage]
   );
 
+  const executeMicroCard = useCallback(
+    (card: PitangaMicroCard) => {
+      const act = card.action;
+      if (act.type === 'navigate') {
+        pendingNavigateRef.current = null;
+        if (navTimerRef.current !== null) {
+          window.clearTimeout(navTimerRef.current);
+        }
+        setIsOpen(false);
+        navigate(act.to);
+        return;
+      }
+
+      if (act.type === 'scroll') {
+        setIsOpen(false);
+        const target = document.querySelector(act.selector);
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        return;
+      }
+
+      if (act.type === 'chip') {
+        sendMessage(act.prompt, act.chipAction);
+        return;
+      }
+
+      if (act.type === 'onboarding') {
+        startOnboarding();
+        return;
+      }
+
+      if (act.type === 'copy-link') {
+        const displayUrl = getStorefrontDisplayUrl(profile.slug || 'seu-atelie');
+        const fullUrl = `https://${displayUrl}`;
+        try {
+          void navigator.clipboard.writeText(fullUrl);
+        } catch {
+          // Fallback gracefully when clipboard permissions are restricted
+        }
+        pulseEmotion('celebrating');
+        sonnerToast('Link copiado. Agora é só colar na bio do Instagram.');
+      }
+    },
+    [navigate, profile.slug, pulseEmotion, sendMessage, startOnboarding]
+  );
+
   const effectiveState: PitangaState = isSleeping
     ? 'sleeping'
     : isThinking
       ? 'thinking'
       : emotion;
 
+  const isStreaming = streamingMessageId !== null;
+  const presencePhase = resolvePresencePhase({ isThinking, isStreaming });
+
   const value = useMemo<PitangaContextValue>(
     () => ({
       state: effectiveState,
+      presencePhase,
       collarColor,
       isVisible: routeConfig.visible,
       hasBottomNav: routeConfig.hasBottomNav,
@@ -575,6 +605,10 @@ export function PitangaProvider({ children }: { children: ReactNode }) {
       mode,
       isSleeping,
       isThinking,
+      isStreaming,
+      streamingMessageId,
+      todayBooked: liveContext.todayBooked,
+      dailyLimit: liveContext.dailyLimit,
       pendingCount: liveContext.pendingCount,
       bubbleVisible: bubbleVisible && !isOpen && !isSleeping,
       bubbleText: customBubbleText ?? routeConfig.bubbleText,
@@ -593,11 +627,14 @@ export function PitangaProvider({ children }: { children: ReactNode }) {
       pulseEmotion,
       setCollarColor,
       appendPitangaNote,
+      finishStreamingMessage,
+      executeMicroCard,
       sendMessage,
       triggerChip,
     }),
     [
       effectiveState,
+      presencePhase,
       collarColor,
       routeConfig.visible,
       routeConfig.hasBottomNav,
@@ -608,6 +645,10 @@ export function PitangaProvider({ children }: { children: ReactNode }) {
       mode,
       isSleeping,
       isThinking,
+      isStreaming,
+      streamingMessageId,
+      liveContext.todayBooked,
+      liveContext.dailyLimit,
       liveContext.pendingCount,
       bubbleVisible,
       customBubbleText,
@@ -624,6 +665,8 @@ export function PitangaProvider({ children }: { children: ReactNode }) {
       pulseEmotion,
       setCollarColor,
       appendPitangaNote,
+      finishStreamingMessage,
+      executeMicroCard,
       sendMessage,
       triggerChip,
     ]
