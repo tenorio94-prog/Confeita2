@@ -188,8 +188,14 @@ export function PitangaProvider({ children }: { children: ReactNode }) {
     [routeConfig.defaultState]
   );
 
-  // Sync default state & greeting messages when route changes
+  const routeConfigRef = useRef(routeConfig);
+  routeConfigRef.current = routeConfig;
+  const isSleepingRef = useRef(isSleeping);
+  isSleepingRef.current = isSleeping;
+
+  // Sync default state & greeting messages ONLY when navigating routes (never on profile/order edits)
   useEffect(() => {
+    const cfg = routeConfigRef.current;
     setIsOpen(false);
     setMode('chat');
     setIsThinking(false);
@@ -198,44 +204,38 @@ export function PitangaProvider({ children }: { children: ReactNode }) {
     setCustomBubbleText(null);
     bubbleDismissedRef.current = false;
     pendingNavigateRef.current = null;
+    autoOnboardingTriggeredRef.current = false;
 
-    if (!routeConfig.visible) {
+    if (!cfg.visible) {
       return;
     }
 
-    if (!isSleeping) {
-      setEmotion(routeConfig.defaultState);
+    if (!isSleepingRef.current) {
+      setEmotion(cfg.defaultState);
     }
 
     setMessagesByRole((prev) => {
-      if (prev[routeConfig.role]?.length) return prev;
+      if (prev[cfg.role]?.length) return prev;
       return {
         ...prev,
-        [routeConfig.role]: [
+        [cfg.role]: [
           {
-            id: `greet-${routeConfig.role}`,
+            id: `greet-${cfg.role}`,
             sender: 'pitanga',
-            text: routeConfig.greeting,
-            cards: routeConfig.greetingCards,
+            text: cfg.greeting,
+            cards: cfg.greetingCards,
             stream: false,
             createdAt: Date.now(),
           },
         ],
       };
     });
-  }, [
-    pathname,
-    routeConfig.role,
-    routeConfig.visible,
-    routeConfig.defaultState,
-    routeConfig.greeting,
-    routeConfig.greetingCards,
-    isSleeping,
-  ]);
+  }, [pathname, routeConfig.role, routeConfig.visible]);
 
   // Auto-open 4-step guided onboarding on first-time empty panel OR ?onboarding=1
   useEffect(() => {
     if (routeConfig.role !== 'panel') return;
+    if (autoOnboardingTriggeredRef.current) return;
     const params = new URLSearchParams(search);
     const explicitOnboarding = params.get('onboarding') === '1';
     const isFreshCloudStore =
@@ -243,7 +243,7 @@ export function PitangaProvider({ children }: { children: ReactNode }) {
       products.length === 0 &&
       !readOnboardingDone(onboardingKeySuffix);
 
-    if (explicitOnboarding || (isFreshCloudStore && !autoOnboardingTriggeredRef.current)) {
+    if (explicitOnboarding || isFreshCloudStore) {
       autoOnboardingTriggeredRef.current = true;
       setIsSleeping(false);
       setBubbleVisible(false);

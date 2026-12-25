@@ -11,12 +11,15 @@ import {
   Storefront,
   WhatsappLogo,
 } from '@phosphor-icons/react';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import type {
   PitangaMicroCard as PitangaMicroCardModel,
   PitangaMicroCardIcon,
 } from '../../utils/pitangaContext';
-import { PITANGA_SPRING } from '../../utils/pitangaUi';
+import {
+  PITANGA_CHIP_SPRING,
+  PITANGA_MESSAGE_SPRING,
+} from '../../utils/pitangaUi';
 
 function renderCardIcon(icon: PitangaMicroCardIcon) {
   switch (icon) {
@@ -49,19 +52,31 @@ interface PitangaMicroCardProps {
 
 export function PitangaMicroCard({
   card,
+  index = 0,
   onSelect,
 }: PitangaMicroCardProps) {
+  const prefersReducedMotion = useReducedMotion();
   const isNavigation = card.action.type === 'navigate';
+  const staggerDelay = Math.min(index * 0.045, 0.22);
 
   return (
     <motion.button
       type="button"
       data-testid={`pitanga-micro-card-${card.id}`}
       onClick={() => onSelect(card)}
-      initial={{ opacity: 0, y: 6, scale: 0.985 }}
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 6, scale: 0.985 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={PITANGA_SPRING}
-      whileTap={{ scale: 0.985 }}
+      transition={
+        prefersReducedMotion
+          ? { duration: 0 }
+          : { ...PITANGA_MESSAGE_SPRING, delay: staggerDelay }
+      }
+      whileHover={
+        prefersReducedMotion
+          ? undefined
+          : { y: -1, transition: PITANGA_CHIP_SPRING }
+      }
+      whileTap={prefersReducedMotion ? undefined : { scale: 0.985 }}
       className="group w-full min-h-[54px] px-3 py-2.5 rounded-[16px] bg-[#FFFFFF]/82 hover:bg-[#FFFFFF] border border-[#1F1714]/[0.09] hover:border-[#1F1714]/[0.22] shadow-[0_6px_18px_-12px_rgba(31,23,20,0.18)] flex items-center gap-3 text-left transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F]"
     >
       <span className="w-8 h-8 rounded-[10px] bg-[#F5F0E8]/90 group-hover:bg-[#FBECEF] text-[#1F1714] group-hover:text-[#C92A4F] flex items-center justify-center shrink-0 transition-colors">

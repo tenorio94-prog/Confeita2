@@ -108,6 +108,7 @@ export function PitangaSvgFallback({
 
 interface PitangaErrorBoundaryProps {
   children: ReactNode;
+  fallback?: ReactNode;
   size?: number;
   collarColor?: string;
   state?: PitangaState;
@@ -129,11 +130,14 @@ export class PitangaErrorBoundary extends Component<
   }
 
   componentDidCatch(_error: Error, _info: ErrorInfo) {
-    // Gracefully fall back to the lightweight SVG mascot without crashing the page
+    // Gracefully fall back to the lightweight mascot without crashing the page
   }
 
   render() {
     if (this.state.hasError) {
+      if (this.props.fallback) {
+        return this.props.fallback;
+      }
       return (
         <PitangaSvgFallback
           size={this.props.size}

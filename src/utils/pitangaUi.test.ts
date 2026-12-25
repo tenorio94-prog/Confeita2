@@ -2,6 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   PITANGA_SPRING,
+  PITANGA_SHELL_SPRING,
+  PITANGA_MESSAGE_SPRING,
+  PITANGA_CHIP_SPRING,
+  computeStreamUnitDelayMs,
   resolvePresencePhase,
   shouldStickToBottom,
   tokenizeStreamUnits,
@@ -15,6 +19,44 @@ test('PITANGA_SPRING matches exact spring physics spec (stiffness 300, damping 2
   assert.equal(PITANGA_SPRING.type, 'spring');
   assert.equal(PITANGA_SPRING.stiffness, 300);
   assert.equal(PITANGA_SPRING.damping, 28);
+});
+
+test('Specialized Pitanga springs have distinct mass/stiffness hierarchy', () => {
+  assert.deepEqual(PITANGA_SHELL_SPRING, {
+    type: 'spring',
+    stiffness: 260,
+    damping: 30,
+    mass: 0.95,
+  });
+  assert.deepEqual(PITANGA_MESSAGE_SPRING, {
+    type: 'spring',
+    stiffness: 380,
+    damping: 30,
+    mass: 0.72,
+  });
+  assert.deepEqual(PITANGA_CHIP_SPRING, {
+    type: 'spring',
+    stiffness: 500,
+    damping: 32,
+    mass: 0.65,
+  });
+  // Shell feels heaviest, chips feel snappiest
+  assert.ok(PITANGA_SHELL_SPRING.stiffness < PITANGA_MESSAGE_SPRING.stiffness);
+  assert.ok(PITANGA_MESSAGE_SPRING.stiffness < PITANGA_CHIP_SPRING.stiffness);
+});
+
+test('computeStreamUnitDelayMs applies organic cadence and punctuation micro-pauses', () => {
+  const plainDelay = computeStreamUnitDelayMs('Oi amiga ', 1);
+  assert.ok(plainDelay >= 26 && plainDelay <= 32);
+
+  const commaDelay = computeStreamUnitDelayMs('calma, ', 2);
+  assert.ok(commaDelay >= 81 && commaDelay <= 87);
+
+  const periodDelay = computeStreamUnitDelayMs('fechado. ', 3);
+  assert.ok(periodDelay >= 136 && periodDelay <= 142);
+
+  const newlineDelay = computeStreamUnitDelayMs('\n\n', 4);
+  assert.ok(newlineDelay >= 136 && newlineDelay <= 142);
 });
 
 test('resolvePresencePhase maps thinking, streaming, and rest states cleanly', () => {

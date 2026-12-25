@@ -215,6 +215,9 @@ export function Pitanga3D({
   const containerRef = useRef<HTMLDivElement>(null);
   const stateRef = useRef<PitangaState>(state);
   const hoveredRef = useRef<boolean>(hovered);
+  const sizeRef = useRef<number>(size);
+  const collarColorRef = useRef<string>(collarColor);
+  const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const collarMatRef = useRef<THREE.MeshPhysicalMaterial | null>(null);
   const faceApiRef = useRef<{
     setState: (s: PitangaState) => void;
@@ -236,6 +239,7 @@ export function Pitanga3D({
   }, [hovered]);
 
   useEffect(() => {
+    collarColorRef.current = collarColor;
     const mat = collarMatRef.current;
     if (!mat) return;
     mat.color.set(collarColor);
@@ -244,10 +248,21 @@ export function Pitanga3D({
     mat.needsUpdate = true;
   }, [collarColor]);
 
+  // Decoupled resize effect: updates renderer dimensions without recreating the WebGL context
+  useEffect(() => {
+    sizeRef.current = size;
+    const renderer = rendererRef.current;
+    if (!renderer) return;
+    renderer.setSize(size, size);
+    renderer.domElement.style.width = `${size}px`;
+    renderer.domElement.style.height = `${size}px`;
+  }, [size]);
+
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
 
+    const initialSize = sizeRef.current;
     const isSoftwareGl = detectSoftwareWebGL();
     let renderer: THREE.WebGLRenderer;
     try {
@@ -261,14 +276,15 @@ export function Pitanga3D({
       return;
     }
 
+    rendererRef.current = renderer;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.94;
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(size, size);
+    renderer.setSize(initialSize, initialSize);
     renderer.domElement.style.display = 'block';
-    renderer.domElement.style.width = `${size}px`;
-    renderer.domElement.style.height = `${size}px`;
+    renderer.domElement.style.width = `${initialSize}px`;
+    renderer.domElement.style.height = `${initialSize}px`;
     el.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -392,7 +408,12 @@ export function Pitanga3D({
     collarGeom.setIndex(cIdx);
     collarGeom.computeVertexNormals();
 
-    // Matte felted wool body with subtle velvety fleece sheen
+    // Matte felted wool body with subtle velvety fleece sheen & elastic swirl-tip shader
+    const tipUniforms = {
+      uBendX: { value: 0 },
+      uBendY: { value: 0 },
+    };
+
     const bodyMat = new THREE.MeshPhysicalMaterial({
       color: 0xffffff,
       map: woolColorMap,
@@ -406,10 +427,31 @@ export function Pitanga3D({
       sheenColor: new THREE.Color('#FFFBF2'),
       envMapIntensity: 0.28,
     });
+    bodyMat.customProgramCacheKey = () => 'pitanga-wool-tip-bend-v1';
+    bodyMat.onBeforeCompile = (shader) => {
+      shader.uniforms.uBendX = tipUniforms.uBendX;
+      shader.uniforms.uBendY = tipUniforms.uBendY;
+      shader.vertexShader = shader.vertexShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+          uniform float uBendX;
+          uniform float uBendY;`
+        )
+        .replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>
+          float pitangaV = clamp(uv.y * 0.5, 0.0, 1.0);
+          float pitangaTipMask = pow(max(0.0, (pitangaV - 0.56) / 0.44), 1.6);
+          transformed.x += uBendX * pitangaTipMask;
+          transformed.y += uBendY * pitangaTipMask;`
+        );
+    };
 
     // Rich saturated vermilion-coral plush band (never pale pastel salmon)
+    const initialCollar = collarColorRef.current;
     const collarMat = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color(collarColor),
+      color: new THREE.Color(initialCollar),
       bumpMap: woolBumpMap,
       bumpScale: 0.03,
       vertexColors: true,
@@ -417,7 +459,7 @@ export function Pitanga3D({
       metalness: 0.0,
       sheen: 0.3,
       sheenRoughness: 0.74,
-      sheenColor: new THREE.Color(collarColor).lerp(new THREE.Color('#FFD2BE'), 0.35),
+      sheenColor: new THREE.Color(initialCollar).lerp(new THREE.Color('#FFD2BE'), 0.35),
       envMapIntensity: 0.22,
     });
     collarMatRef.current = collarMat;
@@ -542,8 +584,17 @@ export function Pitanga3D({
       secondHopTimer: 0,
     };
 
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let prevEyeMode: 'normal' | 'happy' | 'sleep' | null = null;
+    let eyeSwapTimer = 0;
+
     const syncEyeVisibility = () => {
       const mode = resolvePitangaEyeMode(stateRef.current, spring.happyFlash > 0);
+      if (prevEyeMode !== null && prevEyeMode !== mode && !reducedMotion) {
+        // Trigger quick 80ms mini-squash on face to mask mesh swap organically
+        eyeSwapTimer = 0.08;
+      }
+      prevEyeMode = mode;
       normalEyes.visible = mode === 'normal';
       happyEyes.visible = mode === 'happy';
       sleepEyes.visible = mode === 'sleep';
@@ -598,12 +649,26 @@ export function Pitanga3D({
       renderer.compile(scene, camera);
     }
 
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let frameId = 0;
     let disposed = false;
     let last = performance.now();
+
+    // Asymmetric blink state (~60ms close + ~110ms open = 170ms)
     let blinkTimer = 3.0;
-    let blinkAmt = 0;
+    let blinkElapsed = -1;
+    const BLINK_CLOSE_S = 0.06;
+    const BLINK_OPEN_S = 0.11;
+    const BLINK_TOTAL_S = BLINK_CLOSE_S + BLINK_OPEN_S;
+
+    // Elastic swirl-tip secondary motion spring
+    const tipSpring = { bx: 0, vx: 0, by: 0, vy: 0 };
+    let prevRigRotZ = 0;
+
+    // Independent eye gaze micro-saccade state
+    const eyeGaze = { x: 0, y: 0 };
+    let saccadeTimer = 1.4;
+    let saccadeX = 0;
+    let saccadeY = 0;
 
     function afterDraw(cb: () => void) {
       const gl = renderer.getContext() as WebGL2RenderingContext;
@@ -704,23 +769,93 @@ export function Pitanga3D({
         rig.rotation.x += (targetRotX - rig.rotation.x) * rotLerp;
         rig.rotation.z += (targetRotZ - rig.rotation.z) * rotLerp;
 
+        // Secondary elastic follow-through on upper meringue swirl tip (v > 0.56)
+        if (!reducedMotion) {
+          const rigAngVelZ = (rig.rotation.z - prevRigRotZ) / dt;
+          prevRigRotZ = rig.rotation.z;
+          const targetBendX = Math.max(
+            -0.14,
+            Math.min(0.14, -rig.rotation.z * 0.42 - rigAngVelZ * 0.045)
+          );
+          const targetBendY = Math.max(-0.08, Math.min(0.08, -spring.vy * 0.018));
+
+          tipSpring.vx += ((targetBendX - tipSpring.bx) * 135 - tipSpring.vx * 11.5) * dt;
+          tipSpring.bx += tipSpring.vx * dt;
+          tipSpring.vy += ((targetBendY - tipSpring.by) * 145 - tipSpring.vy * 12) * dt;
+          tipSpring.by += tipSpring.vy * dt;
+
+          tipUniforms.uBendX.value = tipSpring.bx;
+          tipUniforms.uBendY.value = tipSpring.by;
+        } else {
+          tipUniforms.uBendX.value = 0;
+          tipUniforms.uBendY.value = 0;
+        }
+
+        // Quick 80ms mini-squash on face group when swapping eye meshes
+        if (eyeSwapTimer > 0 && !reducedMotion) {
+          eyeSwapTimer = Math.max(0, eyeSwapTimer - dt);
+          const p = 1 - eyeSwapTimer / 0.08;
+          const pulse = Math.sin(p * Math.PI);
+          face.scale.set(1 + pulse * 0.075, 1 - pulse * 0.16, 1);
+        } else {
+          face.scale.set(1, 1, 1);
+        }
+
+        // Independent eye gaze micro-saccade + asymmetric blink
         if (normalEyes.visible && !reducedMotion) {
+          saccadeTimer -= dt;
+          if (saccadeTimer <= 0) {
+            saccadeTimer = 1.1 + Math.random() * 1.4;
+            saccadeX = (Math.random() - 0.5) * 0.009;
+            saccadeY = (Math.random() - 0.5) * 0.006;
+          }
+          const baseEyeX =
+            s === 'thinking' ? 0.013 : s === 'sleeping' ? 0 : px * 0.018;
+          const baseEyeY =
+            s === 'thinking' ? 0.01 : s === 'sleeping' ? 0 : -py * 0.012;
+          const targetEyeX = Math.max(-0.02, Math.min(0.02, baseEyeX + saccadeX));
+          const targetEyeY = Math.max(-0.014, Math.min(0.014, baseEyeY + saccadeY));
+          const eyeLerp = 1 - Math.exp(-16 * dt);
+          eyeGaze.x += (targetEyeX - eyeGaze.x) * eyeLerp;
+          eyeGaze.y += (targetEyeY - eyeGaze.y) * eyeLerp;
+          normalEyes.position.set(eyeGaze.x, eyeGaze.y, 0);
+
           blinkTimer -= dt;
-          if (blinkTimer <= 0) {
-            blinkAmt = 1;
+          if (blinkTimer <= 0 && blinkElapsed < 0) {
+            blinkElapsed = 0;
             blinkTimer = 2.8 + Math.random() * 2.4;
           }
-          if (blinkAmt > 0) {
-            blinkAmt = Math.max(0, blinkAmt - dt * 10.5);
-            const blinkY = Math.max(0.06, 1 - Math.sin(blinkAmt * Math.PI) * 0.94);
+
+          if (blinkElapsed >= 0) {
+            blinkElapsed += dt;
+            let blinkY = 1;
+            if (blinkElapsed < BLINK_CLOSE_S) {
+              // Fast ~60ms ease-in lid close
+              const p = blinkElapsed / BLINK_CLOSE_S;
+              blinkY = Math.max(0.06, 1 - p * p * 0.94);
+            } else if (blinkElapsed < BLINK_TOTAL_S) {
+              // Smooth ~110ms ease-out lid open
+              const p = (blinkElapsed - BLINK_CLOSE_S) / BLINK_OPEN_S;
+              const eased = 1 - Math.pow(1 - p, 2.2);
+              blinkY = 0.06 + eased * 0.94;
+            } else {
+              blinkElapsed = -1;
+              blinkY = 1;
+            }
+            const blinkX = 1 + (1 - blinkY) * 0.08;
             normalEyes.children.forEach((eye) => {
-              eye.scale.y = blinkY;
+              eye.scale.set(blinkX, blinkY, 1);
             });
           } else {
             normalEyes.children.forEach((eye) => {
-              eye.scale.y = 1;
+              eye.scale.set(1, 1, 1);
             });
           }
+        } else {
+          normalEyes.position.set(0, 0, 0);
+          normalEyes.children.forEach((eye) => {
+            eye.scale.set(1, 1, 1);
+          });
         }
 
         renderer.render(scene, camera);
@@ -742,6 +877,9 @@ export function Pitanga3D({
 
     return () => {
       disposed = true;
+      rendererRef.current = null;
+      collarMatRef.current = null;
+      faceApiRef.current = null;
       cancelAnimationFrame(frameId);
       window.clearTimeout(frameId);
       io.disconnect();
@@ -777,11 +915,12 @@ export function Pitanga3D({
       contactShadowTex.dispose();
       envRT.dispose();
       renderer.dispose();
+      renderer.forceContextLoss();
       if (renderer.domElement.parentNode === el) {
         el.removeChild(renderer.domElement);
       }
     };
-  }, [size]);
+  }, []);
 
   if (webglFailed) {
     return (

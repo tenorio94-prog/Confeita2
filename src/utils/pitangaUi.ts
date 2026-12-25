@@ -7,6 +7,27 @@ export const PITANGA_SPRING = {
   mass: 0.88,
 };
 
+export const PITANGA_SHELL_SPRING = {
+  type: 'spring' as const,
+  stiffness: 260,
+  damping: 30,
+  mass: 0.95,
+};
+
+export const PITANGA_MESSAGE_SPRING = {
+  type: 'spring' as const,
+  stiffness: 380,
+  damping: 30,
+  mass: 0.72,
+};
+
+export const PITANGA_CHIP_SPRING = {
+  type: 'spring' as const,
+  stiffness: 500,
+  damping: 32,
+  mass: 0.65,
+};
+
 export interface PresencePhaseInput {
   isThinking: boolean;
   isStreaming: boolean;
@@ -90,4 +111,24 @@ export function tokenizeStreamUnits(text: string): string[] {
   }
 
   return units;
+}
+
+/**
+ * Computes the organic delay (in ms) before revealing the next streamed unit.
+ * Base cadence subtly breathes between 26ms and 32ms, pausing +110ms after
+ * sentence-ending punctuation or line breaks and +55ms after commas/semicolons.
+ */
+export function computeStreamUnitDelayMs(
+  previousUnit: string,
+  index: number
+): number {
+  const baseMs = 26 + (Math.abs(index * 7) % 7); // 26..32ms
+  if (!previousUnit) return baseMs;
+  if (previousUnit.includes('\n') || /[.!?:]\s*$/.test(previousUnit)) {
+    return baseMs + 110;
+  }
+  if (/[,;]\s*$/.test(previousUnit)) {
+    return baseMs + 55;
+  }
+  return baseMs;
 }

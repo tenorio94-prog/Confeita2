@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
-import { tokenizeStreamUnits } from '../../utils/pitangaUi';
+import { useReducedMotion } from 'motion/react';
+import {
+  computeStreamUnitDelayMs,
+  tokenizeStreamUnits,
+} from '../../utils/pitangaUi';
 
 interface PitangaStreamingTextProps {
   text: string;
@@ -10,9 +13,9 @@ interface PitangaStreamingTextProps {
 }
 
 /**
- * Renders Pitanga response copy with fluid, chunk-by-chunk opacity/blur fade
- * streaming when `stream` is active. Immediately settles when reduced motion
- * is preferred or for historical messages.
+ * Renders Pitanga response copy with organic punctuation-paced streaming
+ * using lightweight CSS keyframes (opacity + soft deblur + 2px settle).
+ * Immediately settles when reduced motion is preferred or for historical messages.
  */
 export function PitangaStreamingText({
   text,
@@ -48,39 +51,55 @@ export function PitangaStreamingText({
     completedRef.current = false;
     setVisibleCount(1);
 
-    const intervalId = window.setInterval(() => {
-      setVisibleCount((prev) => {
-        const next = Math.min(units.length, prev + 1);
+    let cancelled = false;
+    let current = 1;
+    let timerId = 0;
+
+    const scheduleNext = () => {
+      const prevUnit = units[current - 1] ?? '';
+      const delay = computeStreamUnitDelayMs(prevUnit, current);
+
+      timerId = window.setTimeout(() => {
+        if (cancelled) return;
+        current = Math.min(units.length, current + 1);
+        setVisibleCount(current);
         onChunkRef.current?.();
-        if (next >= units.length) {
-          window.clearInterval(intervalId);
+
+        if (current >= units.length) {
           if (!completedRef.current) {
             completedRef.current = true;
-            window.setTimeout(() => onCompleteRef.current?.(), 140);
+            timerId = window.setTimeout(() => {
+              if (!cancelled) onCompleteRef.current?.();
+            }, 140);
           }
+          return;
         }
-        return next;
-      });
-    }, 36);
 
-    return () => window.clearInterval(intervalId);
-  }, [shouldStream, units.length, text]);
+        scheduleNext();
+      }, delay);
+    };
+
+    scheduleNext();
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timerId);
+    };
+  }, [shouldStream, units, text]);
 
   if (!shouldStream) {
     return <span className="whitespace-pre-line">{text}</span>;
   }
 
   return (
-    <span className="whitespace-pre-line" data-streaming={visibleCount < units.length ? 'true' : 'false'}>
+    <span
+      className="whitespace-pre-line"
+      data-streaming={visibleCount < units.length ? 'true' : 'false'}
+    >
       {units.slice(0, visibleCount).map((unit, idx) => (
-        <motion.span
-          key={`${idx}-${unit.length}`}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-        >
+        <span key={`${idx}-${unit.length}`} className="pitanga-stream-unit">
           {unit}
-        </motion.span>
+        </span>
       ))}
     </span>
   );
