@@ -53,6 +53,8 @@ export interface AppOrder {
   authorizedPixKey?: string;
   authorizedPixRecipient?: string;
   authorizedPixPayload?: string;
+  /** Optional compressed photo of the finished cake attached by the baker. */
+  readyPhotoDataUrl?: string;
 }
 
 export interface ProductOption {
@@ -69,6 +71,7 @@ export interface StoreProduct {
   image: string;
   alt: string;
   active: boolean;
+  allowCustomPhrase?: boolean;
   sizes: ProductOption[];
   batters: string[];
   fillings: string[];

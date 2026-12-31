@@ -1,17 +1,26 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useState, type CSSProperties, type FormEvent } from 'react';
 import {
   ArrowLeft,
+  CalendarCheck,
+  Camera,
   CaretDown,
   ChatCircle as MessageCircle,
   Check,
   CheckCircle as CheckCircle2,
+  CookingPot,
   Copy,
+  Heart,
   MagnifyingGlass as Search,
   QrCode,
+  Receipt,
+  Sparkle,
   Storefront as Store,
   Warning as AlertTriangle,
+  WhatsappLogo,
 } from '@phosphor-icons/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { PixQrCode } from '../components/app/PixQrCode';
+import { STORE_PALETTES } from '../data/confeitaData';
 import { useConfeitaStore } from '../store/confeitaStore';
 import {
   buildWhatsAppHref,
@@ -22,23 +31,47 @@ import {
 import { detectAllergyAlerts, formatBRL } from '../utils/confeita';
 import { buildPixCopyPasteCode } from '../utils/pixPayload';
 import { AppLink, useRouter } from '../utils/router';
+import {
+  getTrackingStageIndex,
+  getTrackingStageMeta,
+  TRACKING_STAGES,
+} from '../utils/trackingJourney';
 
-const TIMELINE: Array<{ status: OrderStatus; label: string; desc: string }> = [
-  { status: 'Solicitado', label: 'Encomenda enviada', desc: 'Falta a confeitaria confirmar sua encomenda.' },
-  { status: 'Confirmado', label: 'Confirmado na agenda', desc: 'Data reservada no forno' },
-  { status: 'Em produção', label: 'Na cozinha', desc: 'Seu doce está sendo preparado' },
-  { status: 'Pronto', label: 'Pronto', desc: 'Liberado para retirada ou entrega' },
-  { status: 'Entregue', label: 'Entregue', desc: 'Bom apetite — agora é só aproveitar.' },
-];
+const STAGE_ICON_MAP: Record<
+  Exclude<OrderStatus, 'Cancelado'>,
+  typeof Receipt
+> = {
+  Solicitado: Receipt,
+  Confirmado: CalendarCheck,
+  'Em produção': CookingPot,
+  Pronto: Sparkle,
+  Entregue: Heart,
+};
 
 export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
   const { todayIso, cloudSynced, profile, orders, recordPayment } = useConfeitaStore();
   const { navigate } = useRouter();
+  const prefersReducedMotion = Boolean(useReducedMotion());
 
   const [lookupCode, setLookupCode] = useState(codeParam ?? '');
   const [copiedId, setCopiedId] = useState<'brcode' | 'key' | null>(null);
   const [justReported, setJustReported] = useState(false);
   const [mobileQrOpen, setMobileQrOpen] = useState(false);
+
+  const activePalette = useMemo(
+    () => STORE_PALETTES.find((p) => p.id === profile.paletteId) ?? STORE_PALETTES[0],
+    [profile.paletteId]
+  );
+
+  const scopedThemeStyle = useMemo(
+    () =>
+      ({
+        '--store-accent': activePalette.accentHex,
+        '--store-accent-hover': activePalette.accentHoverHex,
+        '--store-soft': activePalette.softHex,
+      }) as CSSProperties,
+    [activePalette]
+  );
 
   const normalizedParam = (codeParam ?? '').replace(/^#/, '').trim().toUpperCase();
 
@@ -96,9 +129,9 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
     return order.authorizedPixPayload?.trim() ?? '';
   }, [order, isOrderAccepted, authorizedPixKey, authorizedPixRecipient, profile.atelierName, amountToPayCents]);
 
-  const currentStepIdx = order
-    ? TIMELINE.findIndex((t) => t.status === order.status)
-    : -1;
+  const currentStepIdx = order ? getTrackingStageIndex(order.status) : -1;
+  const activeStageMeta = order ? getTrackingStageMeta(order.status) : null;
+  const ActiveStageIcon = activeStageMeta ? STAGE_ICON_MAP[activeStageMeta.status] : Receipt;
 
   function handleLookup(e: FormEvent) {
     e.preventDefault();
@@ -131,7 +164,7 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#F6F1E9] text-[#1F1714]">
+    <div style={scopedThemeStyle} className="min-h-screen bg-[#F6F1E9] text-[#1F1714]">
       <header className="sticky top-0 z-30 h-14 bg-[#FEFCF9]/92 backdrop-blur-md border-b border-[#1F1714]/[0.08]">
         <div className="max-w-3xl mx-auto h-full px-5 sm:px-8 flex items-center justify-between gap-4">
           <AppLink
@@ -156,7 +189,7 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
         {!order || !balance ? (
           <section className="rounded-[18px] bg-[#FFFFFF] border border-[#1F1714]/[0.09] confeita-card-surface p-7 sm:p-10 space-y-5 text-center">
             <div className="space-y-2">
-              <p className="text-xs font-semibold text-[#C92A4F]">
+              <p className="text-xs font-semibold store-accent-text">
                 Acompanhar encomenda
               </p>
               <h1 className="font-display text-3xl font-semibold text-[#1F1714]">
@@ -186,7 +219,7 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
               </div>
               <button
                 type="submit"
-                className="min-h-[46px] px-5 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] text-[#FEFCF9] text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer"
+                className="min-h-[46px] px-5 rounded-[10px] store-accent-btn text-[#FEFCF9] text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer"
               >
                 Buscar
               </button>
@@ -194,8 +227,11 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
           </section>
         ) : (
           <>
-            {/* Order Header */}
-            <section className="rounded-[18px] bg-[#FFFFFF] border border-[#1F1714]/[0.09] confeita-card-surface p-6 sm:p-8 space-y-5">
+            {/* Kitchen Live Journey Card ("iFood da cozinha") */}
+            <section
+              data-testid="tracking-journey-card"
+              className="rounded-[18px] bg-[#FFFFFF] border border-[#1F1714]/[0.09] confeita-card-surface p-6 sm:p-8 space-y-5"
+            >
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="space-y-1">
                   <p className="text-xs font-semibold text-[#887B73] tabular-nums">
@@ -218,52 +254,218 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
                       ? 'bg-[#FEE2E2] text-[#B91C1C]'
                       : order.status === 'Pronto' || order.status === 'Entregue'
                         ? 'bg-[#E7F3EE] text-[#1E6B52]'
-                        : 'bg-[#F5F0E8] text-[#1F1714]'
+                        : 'store-surface-soft store-accent-text'
                   }`}
                 >
                   {order.status}
                 </span>
               </div>
 
-              {/* Status Timeline */}
-              {order.status !== 'Cancelado' && (
-                <ol className="space-y-3 pt-4 border-t border-[#1F1714]/[0.08]">
-                  {TIMELINE.map((item, idx) => {
-                    const reached = idx <= currentStepIdx;
-                    const current = idx === currentStepIdx;
-                    return (
-                      <li key={item.status} className="flex items-start gap-3">
-                        <span
-                          className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold ${
-                            reached
-                              ? 'bg-[#1E6B52] text-[#FEFCF9]'
-                              : 'bg-[#F5F0E8] text-[#887B73]'
-                          }`}
+              {order.status === 'Cancelado' ? (
+                /* Calm Cancelled State (never shows a broken progress bar) */
+                <div
+                  data-testid="tracking-cancelled-card"
+                  className="rounded-[14px] bg-[#F6F1E9] border border-[#1F1714]/[0.09] p-5 space-y-3.5"
+                >
+                  <div className="space-y-1">
+                    <p className="font-display text-lg font-semibold text-[#1F1714]">
+                      Esta encomenda foi cancelada
+                    </p>
+                    <p className="text-sm text-[#5C504A] leading-relaxed">
+                      Se você quiser remarcar para outra data ou tirar alguma dúvida, pode chamar a{' '}
+                      <strong className="text-[#1F1714]">{profile.atelierName}</strong> direto no WhatsApp.
+                    </p>
+                  </div>
+                  <a
+                    href={buildWhatsAppHref(
+                      profile.whatsapp,
+                      `Oi, ${profile.atelierName}! Tudo bem? Gostaria de conversar sobre a encomenda ${order.code}.`
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="min-h-[44px] px-5 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98]"
+                  >
+                    <WhatsappLogo className="w-4 h-4 text-[#A7F3D0]" weight="fill" aria-hidden="true" />
+                    <span>Falar com a confeitaria no WhatsApp</span>
+                  </a>
+                </div>
+              ) : activeStageMeta ? (
+                <div className="space-y-5 pt-2">
+                  {/* Highlighted Current Status Hero */}
+                  <div
+                    data-testid="tracking-active-hero"
+                    className="rounded-[14px] bg-[#FEFCF9] border border-[#1F1714]/[0.09] p-4 sm:p-5 space-y-4"
+                  >
+                    <div className="flex items-start gap-3.5">
+                      <div
+                        className={`w-11 h-11 rounded-[14px] flex items-center justify-center shrink-0 ${
+                          order.status === 'Pronto' || order.status === 'Entregue'
+                            ? 'bg-[#E7F3EE] text-[#1E6B52]'
+                            : 'store-surface-soft store-accent-text'
+                        }`}
+                      >
+                        <ActiveStageIcon className="w-6 h-6" weight="duotone" aria-hidden="true" />
+                      </div>
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <h2 className="font-display text-lg sm:text-xl font-semibold text-[#1F1714] leading-snug">
+                            {activeStageMeta.title}
+                          </h2>
+                          <span className="text-xs font-bold text-[#887B73] tabular-nums shrink-0">
+                            {currentStepIdx + 1}/{TRACKING_STAGES.length}
+                          </span>
+                        </div>
+                        <p className="text-sm text-[#5C504A] leading-relaxed">
+                          {activeStageMeta.warmMessage}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Smooth Animated Progress Bar */}
+                    <div
+                      className="h-2 w-full rounded-full bg-[#F5F0E8] overflow-hidden"
+                      role="progressbar"
+                      aria-valuenow={activeStageMeta.progressPercent}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-label={`Progresso da encomenda: ${activeStageMeta.title}`}
+                    >
+                      <motion.div
+                        initial={
+                          prefersReducedMotion
+                            ? { width: `${activeStageMeta.progressPercent}%` }
+                            : { width: '0%' }
+                        }
+                        animate={{ width: `${activeStageMeta.progressPercent}%` }}
+                        transition={
+                          prefersReducedMotion
+                            ? { duration: 0 }
+                            : { duration: 0.65, ease: [0.16, 1, 0.3, 1] }
+                        }
+                        className={`h-full rounded-full ${
+                          order.status === 'Pronto' || order.status === 'Entregue'
+                            ? 'bg-[#1E6B52]'
+                            : 'store-accent-btn'
+                        }`}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Visual 5-Stage Kitchen Stepper */}
+                  <ol
+                    aria-label="Etapas na cozinha"
+                    className="grid grid-cols-5 gap-1.5 sm:gap-2 pt-1"
+                  >
+                    {TRACKING_STAGES.map((stage, idx) => {
+                      const StageIcon = STAGE_ICON_MAP[stage.status];
+                      const completed = idx < currentStepIdx;
+                      const current = idx === currentStepIdx;
+                      const reached = idx <= currentStepIdx;
+                      return (
+                        <li
+                          key={stage.status}
+                          aria-current={current ? 'step' : undefined}
+                          className="flex flex-col items-center text-center gap-1.5"
                         >
-                          {reached ? <Check className="w-3.5 h-3.5" /> : idx + 1}
-                        </span>
-                        <div>
-                          <p
-                            className={`text-sm font-semibold ${
+                          <div
+                            className={`relative w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-all ${
                               current
-                                ? 'text-[#1F1714]'
-                                : reached
-                                  ? 'text-[#1F1714]/85'
-                                  : 'text-[#887B73]'
+                                ? order.status === 'Pronto' || order.status === 'Entregue'
+                                  ? 'bg-[#1E6B52] text-[#FEFCF9] ring-4 ring-[#E7F3EE]'
+                                  : 'store-accent-btn text-[#FEFCF9] ring-4 ring-[#F5F0E8]'
+                                : completed
+                                  ? 'bg-[#1E6B52] text-[#FEFCF9]'
+                                  : 'bg-[#F5F0E8] text-[#887B73]'
                             }`}
                           >
-                            {item.label}
-                          </p>
-                          <p className="text-xs font-medium text-[#5C504A]">{item.desc}</p>
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ol>
-              )}
+                            {completed ? (
+                              <Check className="w-4 h-4" weight="bold" aria-hidden="true" />
+                            ) : (
+                              <StageIcon
+                                className="w-4 h-4 sm:w-[18px] sm:h-[18px]"
+                                weight={current ? 'fill' : 'regular'}
+                                aria-hidden="true"
+                              />
+                            )}
+                          </div>
+                          <span
+                            className={`text-xs leading-tight ${
+                              current
+                                ? 'font-bold text-[#1F1714]'
+                                : reached
+                                  ? 'font-semibold text-[#5C504A]'
+                                  : 'font-medium text-[#887B73]'
+                            }`}
+                          >
+                            {stage.shortLabel}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </div>
+              ) : null}
             </section>
 
-            {/* Pix Payment & "Já fiz o Pix" Action */}
+            {/* Polaroid / Vitrine Card: "Ficou pronto assim" */}
+            {order.readyPhotoDataUrl && order.status !== 'Cancelado' && (
+              <section
+                data-testid="tracking-ready-photo-card"
+                className="rounded-[18px] bg-[#FFFFFF] border border-[#1F1714]/[0.1] confeita-card-surface p-5 sm:p-6 space-y-4"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <div className="inline-flex items-center gap-2">
+                    <span className="w-8 h-8 rounded-[10px] store-surface-soft store-accent-text flex items-center justify-center shrink-0">
+                      <Camera className="w-4 h-4" weight="duotone" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <h2 className="font-display text-xl font-semibold text-[#1F1714] leading-tight">
+                        Ficou pronto assim
+                      </h2>
+                      <p className="text-xs font-medium text-[#5C504A]">
+                        Registro direto da bancada da {profile.atelierName}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Artisan Polaroid Frame */}
+                <figure className="mx-auto max-w-md rounded-[18px] bg-[#FEFCF9] border border-[#1F1714]/[0.1] p-3 pb-4 shadow-[0_14px_34px_-18px_rgba(31,23,20,0.22)] space-y-3">
+                  <div className="rounded-[14px] overflow-hidden bg-[#F6F1E9] aspect-[4/3]">
+                    <img
+                      src={order.readyPhotoDataUrl}
+                      alt={`Foto do bolo pronto: ${order.productName}`}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <figcaption className="px-1 flex items-baseline justify-between gap-3">
+                    <span className="font-display italic text-sm font-medium text-[#1F1714] truncate">
+                      {order.productName}
+                    </span>
+                    <span className="text-xs font-medium text-[#887B73] whitespace-nowrap shrink-0">
+                      {profile.atelierName}
+                    </span>
+                  </figcaption>
+                </figure>
+
+                <div className="flex justify-center">
+                  <a
+                    href={buildWhatsAppHref(
+                      profile.whatsapp,
+                      `Oi, ${profile.atelierName}! Vi a foto da minha encomenda ${order.code} (${order.productName}) e amei como ficou!`
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full sm:w-auto min-h-[44px] px-5 rounded-[10px] bg-[#1F1714] hover:bg-[#332722] text-[#FEFCF9] text-xs font-semibold inline-flex items-center justify-center gap-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98]"
+                  >
+                    <WhatsappLogo className="w-4 h-4 text-[#A7F3D0]" weight="fill" aria-hidden="true" />
+                    <span>Comentar no WhatsApp</span>
+                  </a>
+                </div>
+              </section>
+            )}
+
+            {/* Pix Payment & "Já fiz o Pix" Action (Strict Privacy Invariant Preserved) */}
             <section className="rounded-[18px] bg-[#FFFFFF] border border-[#1F1714]/[0.09] confeita-card-surface p-6 sm:p-8 space-y-5">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="font-display text-xl font-semibold text-[#1F1714]">
@@ -436,7 +638,7 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
                     <button
                       type="button"
                       onClick={handleReportPix}
-                      className="w-full min-h-[48px] px-6 rounded-[10px] bg-[#C92A4F] hover:bg-[#AD2041] text-[#FEFCF9] text-sm font-semibold shadow-[0_6px_18px_rgba(201,42,79,0.24)] inline-flex items-center justify-center gap-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer"
+                      className="w-full min-h-[48px] px-6 rounded-[10px] store-accent-btn text-[#FEFCF9] text-sm font-semibold shadow-[0_6px_18px_rgba(31,23,20,0.16)] inline-flex items-center justify-center gap-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1 active:scale-[0.98] cursor-pointer"
                     >
                       <CheckCircle2 className="w-4 h-4" />
                       <span>
@@ -471,7 +673,9 @@ export function OrderTrackingPage({ codeParam }: { codeParam?: string }) {
                   <p className="text-[#5C504A]">Endereço: {order.address}</p>
                 )}
                 {order.notes && (
-                  <p className="text-[#5C504A] pt-1">Observações: {order.notes}</p>
+                  <p className="text-[#5C504A] pt-1 whitespace-pre-line">
+                    Observações: {order.notes}
+                  </p>
                 )}
               </div>
 

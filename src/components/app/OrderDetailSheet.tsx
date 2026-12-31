@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import {
   ArrowUpRight,
+  Camera,
   Check,
   CheckCircle,
   Copy,
@@ -31,8 +32,10 @@ import {
   type OrderStatus,
 } from '../../utils/appEngine';
 import { detectAllergyAlerts, formatBRL } from '../../utils/confeita';
+import { compressImageFileToDataUrl, formatFileSizeKb } from '../../utils/imageCompress';
 import { printKitchenTicket } from '../../utils/kitchenPrint';
 import { buildPixCopyPasteCode } from '../../utils/pixPayload';
+import { canAttachReadyPhoto } from '../../utils/trackingJourney';
 import { useRouter } from '../../utils/router';
 
 interface OrderDetailSheetProps {
@@ -69,6 +72,7 @@ export function OrderDetailSheet({
   const {
     todayIso,
     profile,
+    updateOrder,
     updateOrderStatus,
     recordPayment,
     confirmReportedPayments,
@@ -77,11 +81,15 @@ export function OrderDetailSheet({
   } = useConfeitaStore();
   const { navigate } = useRouter();
 
+  const photoInputRef = useRef<HTMLInputElement | null>(null);
   const [waKind, setWaKind] = useState<'confirm' | 'deposit' | 'eve' | 'ready'>('confirm');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [customPayOpen, setCustomPayOpen] = useState(false);
   const [customPayValue, setCustomPayValue] = useState('');
   const [qrModalOpen, setQrModalOpen] = useState(false);
+  const [compressingPhoto, setCompressingPhoto] = useState(false);
+  const [photoError, setPhotoError] = useState('');
+  const [photoSizeLabel, setPhotoSizeLabel] = useState('');
 
   useEffect(() => {
     if (!order) {
@@ -91,6 +99,8 @@ export function OrderDetailSheet({
     setCustomPayOpen(false);
     setCustomPayValue('');
     setQrModalOpen(false);
+    setPhotoError('');
+    setPhotoSizeLabel('');
     if (order.status === 'Solicitado') setWaKind('confirm');
     else if (order.status === 'Pronto') setWaKind('ready');
     else setWaKind('deposit');
@@ -167,6 +177,30 @@ export function OrderDetailSheet({
     });
     setCustomPayValue('');
     setCustomPayOpen(false);
+  }
+
+  async function handleReadyPhotoChange(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || !order) return;
+    setPhotoError('');
+    setCompressingPhoto(true);
+    try {
+      const compressed = await compressImageFileToDataUrl(file, {
+        maxDimension: 840,
+        quality: 0.82,
+        maxBytes: 110 * 1024,
+      });
+      updateOrder(order.id, { readyPhotoDataUrl: compressed.dataUrl });
+      setPhotoSizeLabel(formatFileSizeKb(compressed.bytes));
+      showToast('Foto do bolo pronto anexada ao acompanhamento.');
+    } catch (err) {
+      setPhotoError(
+        err instanceof Error ? err.message : 'Não foi possível carregar essa foto.'
+      );
+    } finally {
+      setCompressingPhoto(false);
+    }
   }
 
   return (
@@ -287,6 +321,94 @@ export function OrderDetailSheet({
                     })}
                   </div>
                 </section>
+
+                {/* Optional Ready Cake Photo (only in Em produção, Pronto, or Entregue) */}
+                {canAttachReadyPhoto(order.status) && (
+                  <section
+                    data-testid="order-ready-photo-section"
+                    className="rounded-[14px] bg-[#FFFFFF] border border-[#1F1714]/[0.09] confeita-card-surface p-4 space-y-3"
+                  >
+                    <div className="flex items-start justify-between gap-2 text-xs">
+                      <div className="space-y-0.5">
+                        <p className="font-bold text-[#1F1714]">Foto do bolo pronto</p>
+                        <p className="text-xs font-medium text-[#5C504A]">
+                          Aparece no link de acompanhamento como &ldquo;Ficou pronto assim&rdquo;.
+                        </p>
+                      </div>
+                      {photoSizeLabel && (
+                        <span className="text-xs font-medium text-[#887B73] tabular-nums shrink-0">
+                          {photoSizeLabel}
+                        </span>
+                      )}
+                    </div>
+
+                    <input
+                      ref={photoInputRef}
+                      type="file"
+                      accept="image/*"
+                      data-testid="order-ready-photo-input"
+                      onChange={(e) => void handleReadyPhotoChange(e)}
+                      className="sr-only"
+                    />
+
+                    {order.readyPhotoDataUrl ? (
+                      <div className="space-y-2.5">
+                        <div
+                          data-testid="order-ready-photo-preview"
+                          className="rounded-[14px] overflow-hidden border border-[#1F1714]/[0.08] bg-[#F6F1E9] aspect-[4/3] max-h-48"
+                        >
+                          <img
+                            src={order.readyPhotoDataUrl}
+                            alt={`Foto do bolo pronto da encomenda ${order.code}`}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            disabled={compressingPhoto}
+                            onClick={() => photoInputRef.current?.click()}
+                            className="min-h-[38px] px-3.5 rounded-[10px] bg-[#F5F0E8] hover:bg-[#1F1714] text-[#1F1714] hover:text-[#FEFCF9] text-xs font-semibold inline-flex items-center gap-1.5 transition-all active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
+                          >
+                            <Camera className="w-3.5 h-3.5" weight="bold" aria-hidden="true" />
+                            <span>{compressingPhoto ? 'Otimizando foto...' : 'Trocar foto'}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              updateOrder(order.id, { readyPhotoDataUrl: undefined });
+                              setPhotoSizeLabel('');
+                              showToast('Foto removida da encomenda.');
+                            }}
+                            className="min-h-[38px] px-3 rounded-[10px] bg-[#FEE2E2]/70 hover:bg-[#FEE2E2] text-[#B91C1C] text-xs font-semibold inline-flex items-center gap-1.5 transition-all active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
+                          >
+                            <Trash className="w-3.5 h-3.5" weight="bold" aria-hidden="true" />
+                            <span>Remover</span>
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={compressingPhoto}
+                        data-testid="attach-ready-photo-btn"
+                        onClick={() => photoInputRef.current?.click()}
+                        className="w-full min-h-[44px] px-4 rounded-[10px] bg-[#F6F1E9] hover:bg-[#EBE3D7] border border-dashed border-[#1F1714]/[0.2] text-[#1F1714] text-xs font-semibold inline-flex items-center justify-center gap-2 transition-all active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C92A4F] focus-visible:ring-offset-1"
+                      >
+                        <Camera className="w-4 h-4 text-[#C92A4F]" weight="duotone" aria-hidden="true" />
+                        <span>
+                          {compressingPhoto ? 'Otimizando foto...' : 'Anexar foto do bolo pronto'}
+                        </span>
+                      </button>
+                    )}
+
+                    {photoError && (
+                      <p role="alert" className="text-xs font-semibold text-[#B91C1C]">
+                        {photoError}
+                      </p>
+                    )}
+                  </section>
+                )}
 
                 {/* Comanda Details */}
                 <section className="rounded-[14px] bg-[#FFFFFF] border border-[#1F1714]/[0.09] confeita-card-surface divide-y divide-[#1F1714]/[0.07] text-xs overflow-hidden">

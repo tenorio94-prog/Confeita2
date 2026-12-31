@@ -93,6 +93,7 @@ export interface FirestoreProductDoc {
   image: string;
   alt: string;
   active: boolean;
+  allowCustomPhrase?: boolean;
   sizes: Array<{ label: string; addCents: number }>;
   batters: string[];
   fillings: string[];
@@ -126,6 +127,7 @@ export interface FirestoreOrderDoc {
   authorizedPixKey?: string;
   authorizedPixRecipient?: string;
   authorizedPixPayload?: string;
+  readyPhotoDataUrl?: string;
   createdAt?: Timestamp;
   updatedAt?: Timestamp;
 }
@@ -181,6 +183,7 @@ export function mapFirestoreOrderToAppOrder(
     authorizedPixKey: isAccepted ? data.authorizedPixKey || undefined : undefined,
     authorizedPixRecipient: isAccepted ? data.authorizedPixRecipient || undefined : undefined,
     authorizedPixPayload: isAccepted ? data.authorizedPixPayload || undefined : undefined,
+    readyPhotoDataUrl: data.readyPhotoDataUrl || undefined,
   };
 }
 
@@ -197,6 +200,7 @@ export function mapFirestoreProductToStoreProduct(
     image: data.image,
     alt: data.alt,
     active: data.active,
+    allowCustomPhrase: data.allowCustomPhrase,
     sizes: data.sizes,
     batters: data.batters,
     fillings: data.fillings,

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties, type FormEvent } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -12,8 +12,11 @@ import {
   X,
 } from '@phosphor-icons/react';
 import { Drawer } from 'vaul';
+import { STORE_PALETTES } from '../../data/confeitaData';
 import { CurrencyFlow } from '../CurrencyFlow';
 import { ResilientImage } from '../ResilientImage';
+import { BentoCakeCustomizer } from './BentoCakeCustomizer';
+import { PortionGuideCard } from './PortionGuideCard';
 import { useConfeitaStore } from '../../store/confeitaStore';
 import {
   addDaysIso,
@@ -26,6 +29,13 @@ import {
   type AtelierProfile,
   type StoreProduct,
 } from '../../utils/appEngine';
+import {
+  DEFAULT_BENTO_CONFIG,
+  formatBentoOrderSummary,
+  isBentoCustomizableProduct,
+  mergeBentoIntoNotes,
+  type BentoCakeConfig,
+} from '../../utils/bentoCake';
 import {
   calculateDepositSplit,
   detectAllergyAlerts,
@@ -95,9 +105,30 @@ export function StorefrontOrderDrawer({
   const [customerName, setCustomerName] = useState('');
   const [phone, setPhone] = useState('');
   const [notes, setNotes] = useState('');
+  const [bentoConfig, setBentoConfig] = useState<BentoCakeConfig>(DEFAULT_BENTO_CONFIG);
   const [lgpdConsent, setLgpdConsent] = useState(false);
   const [formError, setFormError] = useState('');
   const [confirmedOrder, setConfirmedOrder] = useState<AppOrder | null>(null);
+
+  const activePalette = useMemo(
+    () => STORE_PALETTES.find((p) => p.id === profile.paletteId) ?? STORE_PALETTES[0],
+    [profile.paletteId]
+  );
+
+  const scopedThemeStyle = useMemo(
+    () =>
+      ({
+        '--store-accent': activePalette.accentHex,
+        '--store-accent-hover': activePalette.accentHoverHex,
+        '--store-soft': activePalette.softHex,
+      }) as CSSProperties,
+    [activePalette]
+  );
+
+  const isBentoProduct = useMemo(
+    () => isBentoCustomizableProduct(product),
+    [product]
+  );
 
   useEffect(() => {
     if (!product) return;
@@ -113,6 +144,7 @@ export function StorefrontOrderDrawer({
     setCustomerName('');
     setPhone('');
     setNotes('');
+    setBentoConfig(DEFAULT_BENTO_CONFIG);
     setLgpdConsent(false);
     setFormError('');
     setConfirmedOrder(null);
@@ -178,6 +210,9 @@ export function StorefrontOrderDrawer({
     }
 
     setFormError('');
+    const finalNotes = isBentoProduct
+      ? mergeBentoIntoNotes(bentoConfig, notes, true)
+      : notes.trim();
     const created = createOrder(
       {
         source: 'link',
@@ -196,7 +231,7 @@ export function StorefrontOrderDrawer({
         totalCents,
         depositPercent: profile.depositPercent,
         status: 'Solicitado',
-        notes: notes.trim(),
+        notes: finalNotes,
       },
       remoteStorefront
     );
@@ -214,7 +249,10 @@ export function StorefrontOrderDrawer({
     >
       <Drawer.Portal>
         <Drawer.Overlay className="fixed inset-0 z-50 bg-[#1F1714]/45 backdrop-blur-[2px]" />
-        <Drawer.Content className="fixed inset-x-0 bottom-0 z-50 mx-auto max-w-xl max-h-[92vh] flex flex-col rounded-t-[18px] bg-[#FEFCF9] border-t border-x border-[#1F1714]/[0.1] outline-none">
+        <Drawer.Content
+          style={scopedThemeStyle}
+          className="fixed inset-x-0 bottom-0 z-50 mx-auto max-w-xl max-h-[92vh] flex flex-col rounded-t-[18px] bg-[#FEFCF9] border-t border-x border-[#1F1714]/[0.1] outline-none"
+        >
           {/* Native Vaul Drag Handle */}
           <div className="pt-2.5 pb-1 flex justify-center shrink-0">
             <div className="w-10 h-1 rounded-full bg-[#1F1714]/15" />
@@ -470,7 +508,24 @@ export function StorefrontOrderDrawer({
                           );
                         })}
                       </div>
+
+                      {chosenSize && (
+                        <PortionGuideCard
+                          sizeLabel={chosenSize.label}
+                          productName={product.name}
+                          productCategory={product.category}
+                        />
+                      )}
                     </div>
+
+                    {/* Live Bento Cake Customizer (only for Bento / allowCustomPhrase products) */}
+                    {isBentoProduct && (
+                      <BentoCakeCustomizer
+                        value={bentoConfig}
+                        onChange={setBentoConfig}
+                        onToast={showToast}
+                      />
+                    )}
 
                     {/* Batters */}
                     <div className="space-y-2">
@@ -730,6 +785,14 @@ export function StorefrontOrderDrawer({
                         {(batter || filling) && (
                           <p className="text-[#5C504A]">
                             {[batter, filling].filter(Boolean).join(' · ')}
+                          </p>
+                        )}
+                        {isBentoProduct && (
+                          <p
+                            data-testid="drawer-review-bento-summary"
+                            className="text-xs font-medium text-[#1F1714] bg-[#F6F1E9] border border-[#1F1714]/[0.07] rounded-[10px] px-3 py-2"
+                          >
+                            {formatBentoOrderSummary(bentoConfig)}
                           </p>
                         )}
                         {extrasList.map((ext) => (
